@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -512,6 +509,66 @@ abstract class AppLocalizations {
   /// **'The new period overlaps an existing period'**
   String get errorPeriodOverlapsExisting;
 
+  /// No description provided for @errorRecurringAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is not valid'**
+  String get errorRecurringAmountInvalid;
+
+  /// No description provided for @errorRecurringCategoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get errorRecurringCategoryRequired;
+
+  /// No description provided for @errorRecurringEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date is before the start date'**
+  String get errorRecurringEndBeforeStart;
+
+  /// No description provided for @errorRecurringNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transaction not found'**
+  String get errorRecurringNotFound;
+
+  /// No description provided for @errorRecurringTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A title is required'**
+  String get errorRecurringTitleRequired;
+
+  /// No description provided for @errorSavingsAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is not valid'**
+  String get errorSavingsAmountInvalid;
+
+  /// No description provided for @errorSavingsInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is more than the saved balance'**
+  String get errorSavingsInsufficient;
+
+  /// No description provided for @errorSavingsNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A goal name is required'**
+  String get errorSavingsNameRequired;
+
+  /// No description provided for @errorSavingsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goal not found'**
+  String get errorSavingsNotFound;
+
+  /// No description provided for @errorSavingsTargetInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The target amount is not valid'**
+  String get errorSavingsTargetInvalid;
+
   /// No description provided for @errorTransactionAmountInvalid.
   ///
   /// In en, this message translates to:
@@ -601,6 +658,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset financial period'**
   String get homeResetButton;
+
+  /// No description provided for @homeSavingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get homeSavingsTitle;
 
   /// No description provided for @homeStartPeriodButton.
   ///
@@ -848,6 +911,168 @@ abstract class AppLocalizations {
   /// **'Financial periods'**
   String get periodsTitle;
 
+  /// No description provided for @recurringActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get recurringActive;
+
+  /// No description provided for @recurringAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New recurring transaction'**
+  String get recurringAddTitle;
+
+  /// No description provided for @recurringAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get recurringAmount;
+
+  /// No description provided for @recurringCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get recurringCategory;
+
+  /// No description provided for @recurringDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This recurring transaction will be deleted. Transactions already created will stay.'**
+  String get recurringDeleteBody;
+
+  /// No description provided for @recurringDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recurring transaction?'**
+  String get recurringDeleteTitle;
+
+  /// No description provided for @recurringDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transaction deleted'**
+  String get recurringDeleted;
+
+  /// No description provided for @recurringEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recurring transaction'**
+  String get recurringEditTitle;
+
+  /// No description provided for @recurringEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up rent, subscriptions or a salary to be recorded automatically when they are due.'**
+  String get recurringEmptyBody;
+
+  /// No description provided for @recurringEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recurring transactions yet'**
+  String get recurringEmptyTitle;
+
+  /// No description provided for @recurringEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date (optional)'**
+  String get recurringEndDate;
+
+  /// No description provided for @recurringEndDateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get recurringEndDateNone;
+
+  /// No description provided for @recurringFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get recurringFrequency;
+
+  /// No description provided for @recurringFrequencyDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get recurringFrequencyDaily;
+
+  /// No description provided for @recurringFrequencyMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get recurringFrequencyMonthly;
+
+  /// No description provided for @recurringFrequencyWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get recurringFrequencyWeekly;
+
+  /// No description provided for @recurringFrequencyYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get recurringFrequencyYearly;
+
+  /// No description provided for @recurringGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions created'**
+  String recurringGenerated(Object count);
+
+  /// No description provided for @recurringNeverGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not created yet'**
+  String get recurringNeverGenerated;
+
+  /// No description provided for @recurringNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due'**
+  String get recurringNextDue;
+
+  /// No description provided for @recurringNoDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming date'**
+  String get recurringNoDue;
+
+  /// No description provided for @recurringPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get recurringPaymentMethod;
+
+  /// No description provided for @recurringSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transaction saved'**
+  String get recurringSaved;
+
+  /// No description provided for @recurringStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get recurringStartDate;
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transactions'**
+  String get recurringTitle;
+
+  /// No description provided for @recurringTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get recurringTitleField;
+
+  /// No description provided for @recurringType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get recurringType;
+
   /// No description provided for @resetConfirm.
   ///
   /// In en, this message translates to:
@@ -926,6 +1151,174 @@ abstract class AppLocalizations {
   /// **'Reset financial period'**
   String get resetPeriodTitle;
 
+  /// No description provided for @savingsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New savings goal'**
+  String get savingsAddTitle;
+
+  /// No description provided for @savingsAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get savingsAmount;
+
+  /// No description provided for @savingsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get savingsCompleted;
+
+  /// No description provided for @savingsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal and its history will be deleted.'**
+  String get savingsDeleteBody;
+
+  /// No description provided for @savingsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete savings goal?'**
+  String get savingsDeleteTitle;
+
+  /// No description provided for @savingsDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add money'**
+  String get savingsDeposit;
+
+  /// No description provided for @savingsDepositTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add money to goal'**
+  String get savingsDepositTitle;
+
+  /// No description provided for @savingsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit savings goal'**
+  String get savingsEditTitle;
+
+  /// No description provided for @savingsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a goal to set money aside for something you want. Saving is not spending — your total balance does not change.'**
+  String get savingsEmptyBody;
+
+  /// No description provided for @savingsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No savings goals yet'**
+  String get savingsEmptyTitle;
+
+  /// No description provided for @savingsGoalDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goal deleted'**
+  String get savingsGoalDeleted;
+
+  /// No description provided for @savingsGoalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goal saved'**
+  String get savingsGoalSaved;
+
+  /// No description provided for @savingsInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you move to a goal is set aside from your balance. It is not counted as an expense, and your total balance does not change.'**
+  String get savingsInfoBody;
+
+  /// No description provided for @savingsMovementDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get savingsMovementDeposit;
+
+  /// No description provided for @savingsMovementWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get savingsMovementWithdraw;
+
+  /// No description provided for @savingsMovementsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No deposits or withdrawals yet.'**
+  String get savingsMovementsEmpty;
+
+  /// No description provided for @savingsMovementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get savingsMovementsTitle;
+
+  /// No description provided for @savingsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal name'**
+  String get savingsName;
+
+  /// No description provided for @savingsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get savingsNote;
+
+  /// No description provided for @savingsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get savingsRemaining;
+
+  /// No description provided for @savingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savingsSaved;
+
+  /// No description provided for @savingsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get savingsTarget;
+
+  /// No description provided for @savingsTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date (optional)'**
+  String get savingsTargetDate;
+
+  /// No description provided for @savingsTargetDateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No target date'**
+  String get savingsTargetDateNone;
+
+  /// No description provided for @savingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get savingsTitle;
+
+  /// No description provided for @savingsTotalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Total saved'**
+  String get savingsTotalSaved;
+
+  /// No description provided for @savingsWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get savingsWithdraw;
+
+  /// No description provided for @savingsWithdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw from goal'**
+  String get savingsWithdrawTitle;
+
   /// No description provided for @settingsCategories.
   ///
   /// In en, this message translates to:
@@ -949,6 +1342,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment methods'**
   String get settingsPaymentMethods;
+
+  /// No description provided for @settingsRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transactions'**
+  String get settingsRecurring;
+
+  /// No description provided for @settingsSavingsGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get settingsSavingsGoals;
 
   /// No description provided for @settingsTheme.
   ///

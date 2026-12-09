@@ -227,6 +227,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'الدورة الجديدة تتداخل مع دورة موجودة';
 
   @override
+  String get errorRecurringAmountInvalid => 'المبلغ غير صحيح';
+
+  @override
+  String get errorRecurringCategoryRequired => 'اختر تصنيفًا';
+
+  @override
+  String get errorRecurringEndBeforeStart => 'تاريخ النهاية قبل تاريخ البداية';
+
+  @override
+  String get errorRecurringNotFound => 'المعاملة المتكررة غير موجودة';
+
+  @override
+  String get errorRecurringTitleRequired => 'العنوان مطلوب';
+
+  @override
+  String get errorSavingsAmountInvalid => 'المبلغ غير صحيح';
+
+  @override
+  String get errorSavingsInsufficient => 'المبلغ أكبر من الرصيد المدخر';
+
+  @override
+  String get errorSavingsNameRequired => 'اسم الهدف مطلوب';
+
+  @override
+  String get errorSavingsNotFound => 'هدف الادخار غير موجود';
+
+  @override
+  String get errorSavingsTargetInvalid => 'المبلغ المستهدف غير صحيح';
+
+  @override
   String get errorTransactionAmountInvalid => 'المبلغ غير صحيح';
 
   @override
@@ -272,6 +302,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeResetButton => 'تصفير الدورة المالية';
+
+  @override
+  String get homeSavingsTitle => 'الادخار';
 
   @override
   String get homeStartPeriodButton => 'ابدأ دورتك المالية الأولى';
@@ -397,6 +430,91 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodsTitle => 'الدورات المالية';
 
   @override
+  String get recurringActive => 'نشط';
+
+  @override
+  String get recurringAddTitle => 'معاملة متكررة جديدة';
+
+  @override
+  String get recurringAmount => 'المبلغ';
+
+  @override
+  String get recurringCategory => 'التصنيف';
+
+  @override
+  String get recurringDeleteBody =>
+      'سيتم حذف هذه المعاملة المتكررة. المعاملات التي تم إنشاؤها ستبقى.';
+
+  @override
+  String get recurringDeleteTitle => 'حذف المعاملة المتكررة؟';
+
+  @override
+  String get recurringDeleted => 'تم حذف المعاملة المتكررة';
+
+  @override
+  String get recurringEditTitle => 'تعديل معاملة متكررة';
+
+  @override
+  String get recurringEmptyBody =>
+      'أضف الإيجار أو الاشتراكات أو الراتب ليُسجَّل تلقائيًا عند استحقاقه.';
+
+  @override
+  String get recurringEmptyTitle => 'لا توجد معاملات متكررة بعد';
+
+  @override
+  String get recurringEndDate => 'تاريخ النهاية (اختياري)';
+
+  @override
+  String get recurringEndDateNone => 'بدون تاريخ نهاية';
+
+  @override
+  String get recurringFrequency => 'التكرار';
+
+  @override
+  String get recurringFrequencyDaily => 'يومي';
+
+  @override
+  String get recurringFrequencyMonthly => 'شهري';
+
+  @override
+  String get recurringFrequencyWeekly => 'أسبوعي';
+
+  @override
+  String get recurringFrequencyYearly => 'سنوي';
+
+  @override
+  String recurringGenerated(Object count) {
+    return 'تم إنشاء $count من المعاملات';
+  }
+
+  @override
+  String get recurringNeverGenerated => 'لم يُنشأ بعد';
+
+  @override
+  String get recurringNextDue => 'الاستحقاق التالي';
+
+  @override
+  String get recurringNoDue => 'لا يوجد تاريخ قادم';
+
+  @override
+  String get recurringPaymentMethod => 'طريقة الدفع';
+
+  @override
+  String get recurringSaved => 'تم حفظ المعاملة المتكررة';
+
+  @override
+  String get recurringStartDate => 'تاريخ البداية';
+
+  @override
+  String get recurringTitle => 'المعاملات المتكررة';
+
+  @override
+  String get recurringTitleField => 'العنوان';
+
+  @override
+  String get recurringType => 'النوع';
+
+  @override
   String get resetConfirm => 'تأكيد التصفير';
 
   @override
@@ -437,6 +555,92 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resetPeriodTitle => 'تصفير الدورة المالية';
 
   @override
+  String get savingsAddTitle => 'هدف ادخار جديد';
+
+  @override
+  String get savingsAmount => 'المبلغ';
+
+  @override
+  String get savingsCompleted => 'مكتمل';
+
+  @override
+  String get savingsDeleteBody => 'سيتم حذف هذا الهدف وسجله.';
+
+  @override
+  String get savingsDeleteTitle => 'حذف هدف الادخار؟';
+
+  @override
+  String get savingsDeposit => 'أضف مبلغًا';
+
+  @override
+  String get savingsDepositTitle => 'إضافة مبلغ إلى الهدف';
+
+  @override
+  String get savingsEditTitle => 'تعديل هدف الادخار';
+
+  @override
+  String get savingsEmptyBody =>
+      'أنشئ هدفًا لتخصيص مال لشيء تريده. الادخار ليس مصروفًا — رصيدك الإجمالي لا يتغير.';
+
+  @override
+  String get savingsEmptyTitle => 'لا توجد أهداف ادخار بعد';
+
+  @override
+  String get savingsGoalDeleted => 'تم حذف هدف الادخار';
+
+  @override
+  String get savingsGoalSaved => 'تم حفظ هدف الادخار';
+
+  @override
+  String get savingsInfoBody =>
+      'المال الذي تنقله إلى هدف يُخصَّص من رصيدك. لا يُحتسب مصروفًا، ورصيدك الإجمالي لا يتغير.';
+
+  @override
+  String get savingsMovementDeposit => 'إيداع';
+
+  @override
+  String get savingsMovementWithdraw => 'سحب';
+
+  @override
+  String get savingsMovementsEmpty => 'لا توجد إيداعات أو سحوبات بعد.';
+
+  @override
+  String get savingsMovementsTitle => 'السجل';
+
+  @override
+  String get savingsName => 'اسم الهدف';
+
+  @override
+  String get savingsNote => 'ملاحظة (اختيارية)';
+
+  @override
+  String get savingsRemaining => 'المتبقي';
+
+  @override
+  String get savingsSaved => 'تم توفيره';
+
+  @override
+  String get savingsTarget => 'المبلغ المستهدف';
+
+  @override
+  String get savingsTargetDate => 'التاريخ المستهدف (اختياري)';
+
+  @override
+  String get savingsTargetDateNone => 'بدون تاريخ مستهدف';
+
+  @override
+  String get savingsTitle => 'أهداف الادخار';
+
+  @override
+  String get savingsTotalSaved => 'إجمالي المدخر';
+
+  @override
+  String get savingsWithdraw => 'اسحب';
+
+  @override
+  String get savingsWithdrawTitle => 'سحب مبلغ من الهدف';
+
+  @override
   String get settingsCategories => 'التصنيفات';
 
   @override
@@ -447,6 +651,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsPaymentMethods => 'طرق الدفع';
+
+  @override
+  String get settingsRecurring => 'المعاملات المتكررة';
+
+  @override
+  String get settingsSavingsGoals => 'أهداف الادخار';
 
   @override
   String get settingsTheme => 'المظهر';

@@ -6,6 +6,7 @@ import '../../data/repositories/budget_repository_impl.dart';
 import '../../data/repositories/category_repository_impl.dart';
 import '../../data/repositories/payment_method_repository_impl.dart';
 import '../../data/repositories/period_repository_impl.dart';
+import '../../data/repositories/recurring_repository_impl.dart';
 import '../../data/repositories/savings_repository_impl.dart';
 import '../../data/repositories/settings_repository_impl.dart';
 import '../../data/repositories/transaction_repository_impl.dart';
@@ -13,6 +14,7 @@ import '../../domain/repositories/budget_repository.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../../domain/repositories/payment_method_repository.dart';
 import '../../domain/repositories/period_repository.dart';
+import '../../domain/repositories/recurring_repository.dart';
 import '../../domain/repositories/savings_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
@@ -23,6 +25,8 @@ import '../../features/budgets/presentation/cubit/budgets_cubit.dart';
 import '../../features/categories/presentation/cubit/categories_cubit.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../features/periods/presentation/cubit/periods_cubit.dart';
+import '../../features/recurring/presentation/cubit/recurring_cubit.dart';
+import '../../features/savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
 import '../../features/statistics/presentation/cubit/statistics_cubit.dart';
 import '../../features/transactions/presentation/cubit/transactions_cubit.dart';
@@ -59,6 +63,9 @@ Future<void> setupLocator({
   );
   getIt.registerLazySingleton<SavingsRepository>(
     () => SavingsRepositoryImpl(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<RecurringRepository>(
+    () => RecurringRepositoryImpl(getIt<AppDatabase>()),
   );
   getIt.registerLazySingleton<StartFirstPeriod>(
     () => StartFirstPeriod(getIt<PeriodRepository>()),
@@ -104,5 +111,11 @@ Future<void> setupLocator({
       getIt<CategoryRepository>(),
       getIt<SavingsRepository>(),
     ),
+  );
+  getIt.registerFactory<SavingsGoalsCubit>(
+    () => SavingsGoalsCubit(getIt<SavingsRepository>()),
+  );
+  getIt.registerFactory<RecurringCubit>(
+    () => RecurringCubit(getIt<RecurringRepository>()),
   );
 }

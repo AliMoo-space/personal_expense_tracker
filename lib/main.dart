@@ -3,10 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'app.dart';
 import 'core/di/injection.dart';
+import 'domain/repositories/recurring_repository.dart';
 import 'features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'features/categories/presentation/cubit/categories_cubit.dart';
 import 'features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import 'features/periods/presentation/cubit/periods_cubit.dart';
+import 'features/recurring/presentation/cubit/recurring_cubit.dart';
+import 'features/savings_goals/presentation/cubit/savings_goals_cubit.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'features/statistics/presentation/cubit/statistics_cubit.dart';
 import 'features/transactions/presentation/cubit/transactions_cubit.dart';
@@ -14,6 +17,16 @@ import 'features/transactions/presentation/cubit/transactions_cubit.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupLocator();
+  // Generate due recurring transactions on startup. Generation is
+  // idempotent (the same due date is never created twice), so a
+  // restart can never duplicate a transaction. A failure here must
+  // never block the app from starting.
+  try {
+    await getIt<RecurringRepository>().generateDueOccurrences();
+  } catch (_) {
+    // Deliberately ignored: the recurring page retries generation
+    // whenever a rule is saved or resumed.
+  }
   runApp(
     MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
@@ -37,6 +50,12 @@ Future<void> main() async {
         ),
         BlocProvider<StatisticsCubit>(
           create: (_) => getIt<StatisticsCubit>()..load(),
+        ),
+        BlocProvider<SavingsGoalsCubit>(
+          create: (_) => getIt<SavingsGoalsCubit>()..load(),
+        ),
+        BlocProvider<RecurringCubit>(
+          create: (_) => getIt<RecurringCubit>()..load(),
         ),
       ],
       child: const ExpenseTrackerApp(),

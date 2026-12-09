@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/services/budget_math.dart';
@@ -17,6 +18,9 @@ import '../../../periods/presentation/cubit/periods_state.dart';
 import '../../../periods/presentation/pages/periods_page.dart';
 import '../../../periods/presentation/pages/reset_period_page.dart';
 import '../../../periods/presentation/pages/start_first_period_page.dart';
+import '../../../savings_goals/presentation/cubit/savings_goals_cubit.dart';
+import '../../../savings_goals/presentation/cubit/savings_goals_state.dart';
+import '../../../savings_goals/presentation/pages/savings_goals_page.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../transactions/presentation/cubit/transactions_cubit.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
@@ -224,6 +228,58 @@ class HomePage extends StatelessWidget {
                     ),
                   );
                 },
+              ),
+              const SizedBox(height: 16),
+              BlocBuilder<SavingsGoalsCubit, SavingsGoalsState>(
+                builder:
+                    (BuildContext context, SavingsGoalsState savingsState) {
+                      if (savingsState.goals.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      final pine = Theme.of(
+                        context,
+                      ).colorScheme.primary;
+                      return InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SavingsGoalsPage(),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: <Widget>[
+                              Icon(Icons.savings_outlined, color: pine),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  l10n.homeSavingsTitle,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
+                                ),
+                              ),
+                              Text(
+                                Money.format(
+                                  savingsState.totalSavedMinor,
+                                  currencyCode: currencyCode,
+                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(
+                                      color: pine,
+                                      fontFeatures:
+                                          AppTheme.tabularFigures,
+                                    ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.chevron_right),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
               ),
               const SizedBox(height: 16),
               Card(

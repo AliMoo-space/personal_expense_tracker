@@ -232,6 +232,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'The new period overlaps an existing period';
 
   @override
+  String get errorRecurringAmountInvalid => 'The amount is not valid';
+
+  @override
+  String get errorRecurringCategoryRequired => 'Choose a category';
+
+  @override
+  String get errorRecurringEndBeforeStart =>
+      'The end date is before the start date';
+
+  @override
+  String get errorRecurringNotFound => 'Recurring transaction not found';
+
+  @override
+  String get errorRecurringTitleRequired => 'A title is required';
+
+  @override
+  String get errorSavingsAmountInvalid => 'The amount is not valid';
+
+  @override
+  String get errorSavingsInsufficient =>
+      'The amount is more than the saved balance';
+
+  @override
+  String get errorSavingsNameRequired => 'A goal name is required';
+
+  @override
+  String get errorSavingsNotFound => 'Savings goal not found';
+
+  @override
+  String get errorSavingsTargetInvalid => 'The target amount is not valid';
+
+  @override
   String get errorTransactionAmountInvalid => 'The amount is not valid';
 
   @override
@@ -277,6 +309,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeResetButton => 'Reset financial period';
+
+  @override
+  String get homeSavingsTitle => 'Savings';
 
   @override
   String get homeStartPeriodButton => 'Start your first financial period';
@@ -404,6 +439,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodsTitle => 'Financial periods';
 
   @override
+  String get recurringActive => 'Active';
+
+  @override
+  String get recurringAddTitle => 'New recurring transaction';
+
+  @override
+  String get recurringAmount => 'Amount';
+
+  @override
+  String get recurringCategory => 'Category';
+
+  @override
+  String get recurringDeleteBody =>
+      'This recurring transaction will be deleted. Transactions already created will stay.';
+
+  @override
+  String get recurringDeleteTitle => 'Delete recurring transaction?';
+
+  @override
+  String get recurringDeleted => 'Recurring transaction deleted';
+
+  @override
+  String get recurringEditTitle => 'Edit recurring transaction';
+
+  @override
+  String get recurringEmptyBody =>
+      'Set up rent, subscriptions or a salary to be recorded automatically when they are due.';
+
+  @override
+  String get recurringEmptyTitle => 'No recurring transactions yet';
+
+  @override
+  String get recurringEndDate => 'End date (optional)';
+
+  @override
+  String get recurringEndDateNone => 'No end date';
+
+  @override
+  String get recurringFrequency => 'Repeat';
+
+  @override
+  String get recurringFrequencyDaily => 'Daily';
+
+  @override
+  String get recurringFrequencyMonthly => 'Monthly';
+
+  @override
+  String get recurringFrequencyWeekly => 'Weekly';
+
+  @override
+  String get recurringFrequencyYearly => 'Yearly';
+
+  @override
+  String recurringGenerated(Object count) {
+    return '$count transactions created';
+  }
+
+  @override
+  String get recurringNeverGenerated => 'Not created yet';
+
+  @override
+  String get recurringNextDue => 'Next due';
+
+  @override
+  String get recurringNoDue => 'No upcoming date';
+
+  @override
+  String get recurringPaymentMethod => 'Payment method';
+
+  @override
+  String get recurringSaved => 'Recurring transaction saved';
+
+  @override
+  String get recurringStartDate => 'Start date';
+
+  @override
+  String get recurringTitle => 'Recurring transactions';
+
+  @override
+  String get recurringTitleField => 'Title';
+
+  @override
+  String get recurringType => 'Type';
+
+  @override
   String get resetConfirm => 'Confirm reset';
 
   @override
@@ -444,6 +564,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetPeriodTitle => 'Reset financial period';
 
   @override
+  String get savingsAddTitle => 'New savings goal';
+
+  @override
+  String get savingsAmount => 'Amount';
+
+  @override
+  String get savingsCompleted => 'Completed';
+
+  @override
+  String get savingsDeleteBody => 'This goal and its history will be deleted.';
+
+  @override
+  String get savingsDeleteTitle => 'Delete savings goal?';
+
+  @override
+  String get savingsDeposit => 'Add money';
+
+  @override
+  String get savingsDepositTitle => 'Add money to goal';
+
+  @override
+  String get savingsEditTitle => 'Edit savings goal';
+
+  @override
+  String get savingsEmptyBody =>
+      'Create a goal to set money aside for something you want. Saving is not spending — your total balance does not change.';
+
+  @override
+  String get savingsEmptyTitle => 'No savings goals yet';
+
+  @override
+  String get savingsGoalDeleted => 'Savings goal deleted';
+
+  @override
+  String get savingsGoalSaved => 'Savings goal saved';
+
+  @override
+  String get savingsInfoBody =>
+      'Money you move to a goal is set aside from your balance. It is not counted as an expense, and your total balance does not change.';
+
+  @override
+  String get savingsMovementDeposit => 'Deposit';
+
+  @override
+  String get savingsMovementWithdraw => 'Withdrawal';
+
+  @override
+  String get savingsMovementsEmpty => 'No deposits or withdrawals yet.';
+
+  @override
+  String get savingsMovementsTitle => 'History';
+
+  @override
+  String get savingsName => 'Goal name';
+
+  @override
+  String get savingsNote => 'Note (optional)';
+
+  @override
+  String get savingsRemaining => 'Remaining';
+
+  @override
+  String get savingsSaved => 'Saved';
+
+  @override
+  String get savingsTarget => 'Target amount';
+
+  @override
+  String get savingsTargetDate => 'Target date (optional)';
+
+  @override
+  String get savingsTargetDateNone => 'No target date';
+
+  @override
+  String get savingsTitle => 'Savings goals';
+
+  @override
+  String get savingsTotalSaved => 'Total saved';
+
+  @override
+  String get savingsWithdraw => 'Withdraw';
+
+  @override
+  String get savingsWithdrawTitle => 'Withdraw from goal';
+
+  @override
   String get settingsCategories => 'Categories';
 
   @override
@@ -454,6 +660,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPaymentMethods => 'Payment methods';
+
+  @override
+  String get settingsRecurring => 'Recurring transactions';
+
+  @override
+  String get settingsSavingsGoals => 'Savings goals';
 
   @override
   String get settingsTheme => 'Theme';

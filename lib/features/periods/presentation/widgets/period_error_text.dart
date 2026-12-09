@@ -33,5 +33,16 @@ String periodErrorMessage(AppLocalizations l10n, String code) =>
       'payment_method_not_found' => l10n.errorPaymentMethodNotFound,
       'budget_limit_invalid' => l10n.errorBudgetLimitInvalid,
       'budget_not_found' => l10n.errorBudgetNotFound,
+      'savings_name_required' => l10n.errorSavingsNameRequired,
+      'savings_target_invalid' => l10n.errorSavingsTargetInvalid,
+      'savings_amount_invalid' => l10n.errorSavingsAmountInvalid,
+      'savings_not_found' => l10n.errorSavingsNotFound,
+      'savings_insufficient' => l10n.errorSavingsInsufficient,
+      'recurring_not_found' => l10n.errorRecurringNotFound,
+      'recurring_title_required' => l10n.errorRecurringTitleRequired,
+      'recurring_amount_invalid' => l10n.errorRecurringAmountInvalid,
+      'recurring_end_before_start' => l10n.errorRecurringEndBeforeStart,
+      'recurring_category_required' =>
+        l10n.errorRecurringCategoryRequired,
       _ => l10n.errorGeneric,
     };

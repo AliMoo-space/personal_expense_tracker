@@ -5,6 +5,8 @@ import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../categories/presentation/pages/categories_page.dart';
 import '../../../payment_methods/presentation/pages/payment_methods_page.dart';
+import '../../../recurring/presentation/pages/recurring_page.dart';
+import '../../../savings_goals/presentation/pages/savings_goals_page.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
 
@@ -102,6 +104,26 @@ class SettingsPage extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const PaymentMethodsPage(),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.savings_outlined),
+                title: Text(l10n.settingsSavingsGoals),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SavingsGoalsPage(),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.event_repeat_outlined),
+                title: Text(l10n.settingsRecurring),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const RecurringPage(),
                   ),
                 ),
               ),

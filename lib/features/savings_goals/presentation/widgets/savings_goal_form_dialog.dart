@@ -1,0 +1,244 @@
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/category_icons.dart';
+import '../../../../core/utils/money.dart';
+import '../../../../domain/entities/savings_goal.dart';
+import '../../../periods/presentation/widgets/period_error_text.dart';
+import '../cubit/savings_goals_cubit.dart';
+
+/// Icons offered for a savings goal.
+const List<String> _goalIcons = <String>[
+  'savings',
+  'flight',
+  'home',
+  'directions_car',
+  'school',
+  'card_giftcard',
+  'phone',
+  'laptop',
+  'sports',
+  'more_horiz',
+];
+
+/// Dialog to add or edit a savings goal: name, target amount,
+/// optional target date, optional icon. The saved amount is never
+/// edited here — only deposits and withdrawals change it.
+/// Returns true when the goal was saved.
+Future<bool?> showSavingsGoalFormDialog(
+  BuildContext context, {
+  SavingsGoal? existing,
+}) => showDialog<bool>(
+  context: context,
+  builder: (BuildContext dialogContext) =>
+      _SavingsGoalFormDialog(existing: existing),
+);
+
+class _SavingsGoalFormDialog extends StatefulWidget {
+  const _SavingsGoalFormDialog({this.existing});
+
+  final SavingsGoal? existing;
+
+  @override
+  State<_SavingsGoalFormDialog> createState() =>
+      _SavingsGoalFormDialogState();
+}
+
+class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
+  final _nameController = TextEditingController();
+  final _targetController = TextEditingController();
+  DateTime? _targetDate;
+  String _icon = 'savings';
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existing;
+    if (existing != null) {
+      _nameController.text = existing.name;
+      _targetController.text = Money.toMajor(
+        existing.targetMinor,
+      ).toStringAsFixed(2);
+      _targetDate = existing.targetDate;
+      _icon = existing.icon ?? 'savings';
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _targetController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    final dateFormat = DateFormat.yMMMd(locale);
+    final isEdit = widget.existing != null;
+    final pine = Theme.of(context).colorScheme.primary;
+    return AlertDialog(
+      title: Text(isEdit ? l10n.savingsEditTitle : l10n.savingsAddTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            TextFormField(
+              controller: _nameController,
+              decoration: InputDecoration(
+                labelText: l10n.savingsName,
+                border: const OutlineInputBorder(),
+              ),
+              textInputAction: TextInputAction.next,
+              autofocus: true,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _targetController,
+              decoration: InputDecoration(
+                labelText: l10n.savingsTarget,
+                border: const OutlineInputBorder(),
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              textInputAction: TextInputAction.done,
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.savingsTargetDate),
+              subtitle: Text(
+                _targetDate == null
+                    ? l10n.savingsTargetDateNone
+                    : dateFormat.format(_targetDate!),
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (_targetDate != null)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      tooltip: l10n.savingsTargetDateNone,
+                      onPressed: () =>
+                          setState(() => _targetDate = null),
+                    ),
+                  IconButton(
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate:
+                            _targetDate ?? DateTime.now(),
+                        firstDate: DateTime.now().subtract(
+                          const Duration(days: 365 * 5),
+                        ),
+                        lastDate: DateTime.now().add(
+                          const Duration(days: 365 * 20),
+                        ),
+                      );
+                      if (picked != null) {
+                        setState(() => _targetDate = picked);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 4,
+              children: <Widget>[
+                for (final iconName in _goalIcons)
+                  IconButton(
+                    icon: Icon(CategoryIcons.fromName(iconName)),
+                    color: _icon == iconName
+                        ? AppTheme.paper
+                        : pine,
+                    style: IconButton.styleFrom(
+                      backgroundColor: _icon == iconName
+                          ? pine
+                          : Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest,
+                    ),
+                    onPressed: () => setState(() => _icon = iconName),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () async {
+            final name = _nameController.text.trim();
+            if (name.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    periodErrorMessage(l10n, 'savings_name_required'),
+                  ),
+                ),
+              );
+              return;
+            }
+            final targetMinor = Money.tryParseMajorToMinor(
+              _targetController.text,
+            );
+            if (targetMinor == null || targetMinor <= 0) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    periodErrorMessage(l10n, 'savings_target_invalid'),
+                  ),
+                ),
+              );
+              return;
+            }
+            final cubit = context.read<SavingsGoalsCubit>();
+            final ok = widget.existing == null
+                ? await cubit.createGoal(
+                    name: name,
+                    targetMinor: targetMinor,
+                    targetDate: _targetDate,
+                    icon: _icon,
+                  )
+                : await cubit.updateGoal(
+                    id: widget.existing!.id,
+                    name: name,
+                    targetMinor: targetMinor,
+                    targetDate: _targetDate,
+                    icon: _icon,
+                  );
+            if (!context.mounted) return;
+            if (ok) {
+              Navigator.of(context).pop(true);
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    periodErrorMessage(
+                      l10n,
+                      cubit.state.errorCode ?? 'error_generic',
+                    ),
+                  ),
+                ),
+              );
+            }
+          },
+          child: Text(l10n.commonSave),
+        ),
+      ],
+    );
+  }
+}

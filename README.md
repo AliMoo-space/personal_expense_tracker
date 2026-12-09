@@ -72,7 +72,27 @@ over as the new period's opening balance.
   by later resets). The dashboard shows the active period's overall
   budget progress when one exists. `flutter analyze` clean,
   `flutter test` 111/111 passed.
-- **Phase 5 — Advanced:** savings goals, recurring transactions.
+- **Phase 5 — Advanced Features (done):** savings goals (create,
+  edit, delete; deposit/withdraw recorded in `goal_movements` in the
+  same DB transaction that updates the saved amount; progress % and
+  remaining amount; a goal's saved money is **not** an expense and
+  never changes period totals or the total balance — the savings
+  screen explains this difference; statistics now shows the real
+  total saved across all goals) and recurring transactions (daily /
+  weekly / monthly / yearly rules with optional end date and
+  pause/resume; generation is idempotent — `last_generated_date`
+  cursor plus the unique index on recurring + due date — so restarting
+  the app never duplicates; nothing is generated before its due date;
+  monthly/yearly steps clamp to the last day of the month
+  (Jan 31 → Feb 28 → Mar 31); a due date with no covering financial
+  period is recorded as skipped and never retried; creating a new
+  financial period never regenerates old occurrences; a generated
+  transaction belongs to the period covering its due date). Both
+  features are reachable from Settings (plus a savings summary row on
+  the dashboard when at least one goal exists); the bottom navigation
+  is unchanged. Notifications are **deferred by decision** — not
+  implemented in this phase. `flutter analyze` clean,
+  `flutter test` 159/159 passed.
 - **Phase 6 — Data Management:** backup/restore (JSON), CSV export.
 - **Phase 7 — QA:** tests, performance, Android + iOS builds.
 
@@ -97,3 +117,9 @@ flutter run
   Note: the `flutter: ^3.50.2` constraint means the project needs
   Flutter 3.50.2+ — upgrade Flutter on any machine still on an older
   version (e.g. 3.47) before running `flutter pub get` there.
+- Phase 5 bundles IBM Plex Sans Arabic (Regular/Medium/SemiBold/
+  Bold) in `assets/fonts/` for the app-wide type. The TTF files are
+  binary, so the snapshot-push used for GitHub cannot carry them —
+  they are in the local git history but not on GitHub yet; copy them
+  from the local project before building from a fresh clone, until
+  they are added to the repository (same as the launcher icons).
