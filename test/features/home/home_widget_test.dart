@@ -1,10 +1,11 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/core/utils/money.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/category.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
 
 import '../../test_helpers.dart';
@@ -22,14 +23,16 @@ void main() {
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 1000000,
     );
-    final categories = CategoryRepositoryImpl(db);
-    await categories.ensureDefaults();
-    final foodId = (await categories.getAllCategories())
-        .firstWhere((c) => c.name == 'Food')
-        .id;
-    final salaryId = (await categories.getAllCategories())
-        .firstWhere((c) => c.name == 'Salary')
-        .id;
+    final foodId = await createTestCategory(
+      db,
+      name: 'Food',
+      type: CategoryType.expense,
+    );
+    final salaryId = await createTestCategory(
+      db,
+      name: 'Salary',
+      type: CategoryType.income,
+    );
     final transactions = TransactionRepositoryImpl(db);
     await transactions.addTransaction(
       type: TransactionType.income,
@@ -118,5 +121,69 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('wiping all data from settings returns to the first-run '
+      'welcome', (WidgetTester tester) async {
+    db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch'), findsOneWidget);
+
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إدارة البيانات').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مسح كل البيانات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('امسح كل حاجة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تم مسح كل البيانات'), findsOneWidget);
+    // The app is back on the home tab, in its first-run state.
+    expect(find.text('ابدأ تتبّع مصروفك'), findsOneWidget);
+    expect(find.text('Lunch'), findsNothing);
+  });
+
+  testWidgets('first run shows a designed welcome, not a blank screen',
+      (WidgetTester tester) async {
+    db = await pumpTestApp(tester);
+    await tester.pumpAndSettle();
+
+    // One line explaining the idea, and a large button to start.
+    expect(find.text('ابدأ تتبّع مصروفك'), findsOneWidget);
+    expect(find.textContaining('دورات مالية'), findsOneWidget);
+    expect(find.text('ابدأ دورتك المالية الأولى'), findsOneWidget);
+    // No chart, no empty list — the welcome is the whole screen.
+    expect(find.byType(BarChart), findsNothing);
+  });
+
+  testWidgets('a period with no transactions shows a designed zero state',
+      (WidgetTester tester) async {
+    Future<void> seedPeriodOnly(AppDatabase db) async {
+      await PeriodRepositoryImpl(db).createFirstPeriod(
+        name: 'P1',
+        startDate: DateTime(2026, 1, 5),
+        openingBalanceMinor: 1000000,
+      );
+    }
+
+    db = await pumpTestApp(tester, seed: seedPeriodOnly);
+    await tester.pumpAndSettle();
+
+    // The hero and the opening balance are visible, and the zero
+    // state invites the first transaction instead of an empty chart.
+    expect(
+      find.text(Money.format(1000000, currencyCode: 'EGP')),
+      findsWidgets,
+    );
+    expect(find.text('لسه مفيش معاملات'), findsOneWidget);
+    expect(find.text('أضف أول معاملة'), findsOneWidget);
+    expect(find.byType(BarChart), findsNothing);
+    expect(find.text('آخر المعاملات'), findsNothing);
+
+    // The invitation opens the add form.
+    await tester.tap(find.text('أضف أول معاملة'));
+    await tester.pumpAndSettle();
+    expect(find.text('إضافة معاملة'), findsOneWidget);
   });
 }

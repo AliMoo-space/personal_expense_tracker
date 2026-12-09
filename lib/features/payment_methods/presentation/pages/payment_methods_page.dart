@@ -8,6 +8,7 @@ import '../../../periods/presentation/widgets/period_error_text.dart';
 import '../../../common/widgets/empty_state.dart';
 import '../cubit/payment_methods_cubit.dart';
 import '../cubit/payment_methods_state.dart';
+import '../widgets/payment_method_form_dialog.dart';
 
 /// Manage payment methods: add, rename, change type, enable/disable.
 /// Methods are disabled rather than deleted so old transactions keep
@@ -50,6 +51,11 @@ class PaymentMethodsPage extends StatelessWidget {
                 icon: Icons.payments_outlined,
                 title: l10n.paymentMethodsEmptyTitle,
                 body: l10n.paymentMethodsEmptyBody,
+                action: FilledButton.icon(
+                  onPressed: () => _showFormDialog(context),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.paymentMethodsAddTitle),
+                ),
               );
             }
             return ListView.builder(
@@ -69,7 +75,7 @@ class PaymentMethodsPage extends StatelessWidget {
                   title: Text(method.name),
                   subtitle: Text(
                     [
-                      _typeLabel(l10n, method.type),
+                      paymentMethodTypeLabel(l10n, method.type),
                       if (!method.isActive) l10n.paymentMethodsDisabled,
                     ].join(' · '),
                   ),
@@ -99,129 +105,17 @@ class PaymentMethodsPage extends StatelessWidget {
     );
   }
 
-  static String _typeLabel(
-    AppLocalizations l10n,
-    PaymentMethodType type,
-  ) => switch (type) {
-    PaymentMethodType.cash => l10n.paymentMethodsTypeCash,
-    PaymentMethodType.bank => l10n.paymentMethodsTypeBank,
-    PaymentMethodType.credit => l10n.paymentMethodsTypeCredit,
-    PaymentMethodType.debit => l10n.paymentMethodsTypeDebit,
-    PaymentMethodType.wallet => l10n.paymentMethodsTypeWallet,
-    PaymentMethodType.other => l10n.paymentMethodsTypeOther,
-  };
-
   Future<void> _showFormDialog(
     BuildContext context, {
     PaymentMethod? existing,
   }) async {
-    final l10n = AppLocalizations.of(context)!;
-    final nameController = TextEditingController(
-      text: existing?.name ?? '',
+    final saved = await showPaymentMethodFormDialog(
+      context,
+      existing: existing,
     );
-    var type = existing?.type ?? PaymentMethodType.cash;
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => StatefulBuilder(
-        builder: (BuildContext context, StateSetter setDialogState) =>
-            AlertDialog(
-              title: Text(
-                existing == null
-                    ? l10n.paymentMethodsAddTitle
-                    : l10n.paymentMethodsEditTitle,
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  TextFormField(
-                    controller: nameController,
-                    decoration: InputDecoration(
-                      labelText: l10n.paymentMethodsName,
-                      border: const OutlineInputBorder(),
-                    ),
-                    autofocus: true,
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<PaymentMethodType>(
-                    key: ValueKey<PaymentMethodType>(type),
-                    initialValue: type,
-                    decoration: InputDecoration(
-                      labelText: l10n.paymentMethodsType,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: <DropdownMenuItem<PaymentMethodType>>[
-                      for (final t in PaymentMethodType.values)
-                        DropdownMenuItem<PaymentMethodType>(
-                          value: t,
-                          child: Text(_typeLabel(l10n, t)),
-                        ),
-                    ],
-                    onChanged: (PaymentMethodType? value) {
-                      if (value != null) {
-                        setDialogState(() => type = value);
-                      }
-                    },
-                  ),
-                ],
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: Text(l10n.commonCancel),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    final name = nameController.text.trim();
-                    if (name.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            periodErrorMessage(
-                              l10n,
-                              'payment_method_name_required',
-                            ),
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-                    final cubit = context.read<PaymentMethodsCubit>();
-                    final ok = existing == null
-                        ? await cubit.addPaymentMethod(
-                            name: name,
-                            type: type,
-                          )
-                        : await cubit.updatePaymentMethod(
-                            id: existing.id,
-                            name: name,
-                            type: type,
-                          );
-                    if (!context.mounted) return;
-                    if (ok) {
-                      Navigator.of(dialogContext).pop(true);
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            periodErrorMessage(
-                              l10n,
-                              cubit.state.errorCode ?? 'error_generic',
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: Text(l10n.commonSave),
-                ),
-              ],
-            ),
-      ),
-    );
-    nameController.dispose();
     if (saved == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.paymentMethodsSaved)),
+        SnackBar(content: Text(AppLocalizations.of(context)!.paymentMethodsSaved)),
       );
     }
   }

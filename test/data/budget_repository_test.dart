@@ -6,6 +6,7 @@ import 'package:personal_expense_tracker/data/repositories/budget_repository_imp
 import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/category.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
 import 'package:personal_expense_tracker/domain/repositories/budget_repository.dart';
 import 'package:personal_expense_tracker/domain/services/budget_math.dart';
@@ -39,10 +40,18 @@ void main() {
   }
 
   Future<int> categoryId(String name, String type) async {
-    await categories.ensureDefaults();
-    return (await categories.getAllCategories())
-        .firstWhere((c) => c.name == name)
-        .id;
+    // No categories are seeded: create the one this test needs,
+    // reusing it when the same test asks for it again.
+    final existing = await categories.getAllCategories();
+    final found = existing.where((c) => c.name == name).firstOrNull;
+    if (found != null) return found.id;
+    final created = await categories.addCategory(
+      name: name,
+      type: type == 'income' ? CategoryType.income : CategoryType.expense,
+      icon: 'circle',
+      color: 0xFF0F766E,
+    );
+    return created.id;
   }
 
   Future<void> addExpense({

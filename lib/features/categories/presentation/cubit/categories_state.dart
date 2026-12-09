@@ -29,16 +29,12 @@ class CategoriesState extends Equatable {
       .toList();
 
   /// Replacement candidates for deleting [category]: same-type
-  /// categories except itself, preferring "Other" first.
+  /// categories except itself, ordered by name.
   List<Category> moveTargetsFor(Category category) {
     final sameType = categories
         .where((c) => c.type == category.type && c.id != category.id)
         .toList();
-    sameType.sort((a, b) {
-      if (a.name == 'Other' && b.name != 'Other') return -1;
-      if (b.name == 'Other' && a.name != 'Other') return 1;
-      return a.name.compareTo(b.name);
-    });
+    sameType.sort((a, b) => a.name.compareTo(b.name));
     return sameType;
   }
 

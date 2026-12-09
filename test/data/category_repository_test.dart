@@ -25,30 +25,52 @@ void main() {
     await db.close();
   });
 
-  test('ensureDefaults seeds 10 expense and 6 income categories', () async {
-    await categories.ensureDefaults();
+  Future<int> addFood() async {
+    final created = await categories.addCategory(
+      name: 'Food',
+      type: CategoryType.expense,
+      icon: 'restaurant',
+      color: 0xFFEF6C00,
+    );
+    return created.id;
+  }
+
+  Future<int> addSalary() async {
+    final created = await categories.addCategory(
+      name: 'Salary',
+      type: CategoryType.income,
+      icon: 'work',
+      color: 0xFF1B5E20,
+    );
+    return created.id;
+  }
+
+  test('starts empty — no categories are seeded', () async {
+    expect(await categories.getAllCategories(), isEmpty);
+    expect(
+      await categories.getCategoriesByType(CategoryType.expense),
+      isEmpty,
+    );
+    expect(
+      await categories.getCategoriesByType(CategoryType.income),
+      isEmpty,
+    );
+  });
+
+  test('added categories are listed income first, ordered by name',
+      () async {
+    await addFood();
+    await addSalary();
     final all = await categories.getAllCategories();
-    expect(all, hasLength(16));
-    expect(
-      all.where((c) => c.type == CategoryType.expense),
-      hasLength(10),
-    );
-    expect(
-      all.where((c) => c.type == CategoryType.income),
-      hasLength(6),
-    );
-    expect(all.every((c) => c.isDefault), isTrue);
-    expect(
-      all.map((c) => c.name),
-      containsAll(<String>['Food', 'Salary', 'Other']),
-    );
-    // Second call is a no-op.
-    await categories.ensureDefaults();
-    expect(await categories.getAllCategories(), hasLength(16));
+    expect(all, hasLength(2));
+    expect(all.first.name, 'Salary');
+    expect(all.last.name, 'Food');
+    // User-created categories are never flagged as defaults.
+    expect(all.every((c) => !c.isDefault), isTrue);
   });
 
   test('duplicate names are rejected per type, case-insensitive', () async {
-    await categories.ensureDefaults();
+    await addFood();
     await expectLater(
       () => categories.addCategory(
         name: 'food',
@@ -87,11 +109,9 @@ void main() {
   });
 
   test('update renames a category', () async {
-    await categories.ensureDefaults();
-    final food = (await categories.getCategoriesByType(CategoryType.expense))
-        .firstWhere((c) => c.name == 'Food');
+    final foodId = await addFood();
     final updated = await categories.updateCategory(
-      id: food.id,
+      id: foodId,
       name: 'Groceries',
       icon: 'shopping_bag',
       color: 0xFF0000FF,
@@ -102,35 +122,31 @@ void main() {
   });
 
   test('deleting an unused category just deletes it', () async {
-    await categories.ensureDefaults();
-    final food = (await categories.getCategoriesByType(CategoryType.expense))
-        .firstWhere((c) => c.name == 'Food');
-    await categories.deleteCategory(food.id);
-    expect(await categories.getCategoryById(food.id), isNull);
+    final foodId = await addFood();
+    await categories.deleteCategory(foodId);
+    expect(await categories.getCategoryById(foodId), isNull);
     expect(
-      await categories.countTransactionsForCategory(food.id),
+      await categories.countTransactionsForCategory(foodId),
       0,
     );
   });
 
   test('deleting a used category without a move target fails', () async {
-    await categories.ensureDefaults();
+    final foodId = await addFood();
     await periods.createFirstPeriod(
       name: 'P1',
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 0,
     );
-    final food = (await categories.getCategoriesByType(CategoryType.expense))
-        .firstWhere((c) => c.name == 'Food');
     await transactions.addTransaction(
       type: TransactionType.expense,
       amountMinor: 10000,
-      categoryId: food.id,
+      categoryId: foodId,
       title: 'Lunch',
       date: DateTime(2026, 1, 10),
     );
     await expectLater(
-      () => categories.deleteCategory(food.id),
+      () => categories.deleteCategory(foodId),
       throwsA(
         isA<ValidationFailure>().having(
           (f) => f.message,
@@ -139,56 +155,55 @@ void main() {
         ),
       ),
     );
-    expect(await categories.getCategoryById(food.id), isNotNull);
+    expect(await categories.getCategoryById(foodId), isNotNull);
   });
 
   test('deleting a used category moves its transactions first', () async {
-    await categories.ensureDefaults();
+    final foodId = await addFood();
+    final other = await categories.addCategory(
+      name: 'Other',
+      type: CategoryType.expense,
+      icon: 'more_horiz',
+      color: 0xFF757575,
+    );
     await periods.createFirstPeriod(
       name: 'P1',
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 0,
     );
-    final food = (await categories.getCategoriesByType(CategoryType.expense))
-        .firstWhere((c) => c.name == 'Food');
-    final other = (await categories.getCategoriesByType(CategoryType.expense))
-        .firstWhere((c) => c.name == 'Other');
     await transactions.addTransaction(
       type: TransactionType.expense,
       amountMinor: 10000,
-      categoryId: food.id,
+      categoryId: foodId,
       title: 'Lunch',
       date: DateTime(2026, 1, 10),
     );
-    await categories.deleteCategory(food.id, moveTransactionsToId: other.id);
-    expect(await categories.getCategoryById(food.id), isNull);
+    await categories.deleteCategory(foodId, moveTransactionsToId: other.id);
+    expect(await categories.getCategoryById(foodId), isNull);
     final remaining = await transactions.getAllTransactions();
     expect(remaining, hasLength(1));
     expect(remaining.first.categoryId, other.id);
   });
 
   test('moving to a category of the other type fails', () async {
-    await categories.ensureDefaults();
+    final foodId = await addFood();
+    final salaryId = await addSalary();
     await periods.createFirstPeriod(
       name: 'P1',
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 0,
     );
-    final food = (await categories.getCategoriesByType(CategoryType.expense))
-        .firstWhere((c) => c.name == 'Food');
-    final salary = (await categories.getCategoriesByType(CategoryType.income))
-        .firstWhere((c) => c.name == 'Salary');
     await transactions.addTransaction(
       type: TransactionType.expense,
       amountMinor: 10000,
-      categoryId: food.id,
+      categoryId: foodId,
       title: 'Lunch',
       date: DateTime(2026, 1, 10),
     );
     await expectLater(
       () => categories.deleteCategory(
-        food.id,
-        moveTransactionsToId: salary.id,
+        foodId,
+        moveTransactionsToId: salaryId,
       ),
       throwsA(isA<ValidationFailure>()),
     );

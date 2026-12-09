@@ -24,10 +24,12 @@ import '../../../savings_goals/presentation/cubit/savings_goals_state.dart';
 import '../../../savings_goals/presentation/pages/savings_goals_page.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../transactions/presentation/cubit/transactions_cubit.dart';
+import '../../../transactions/presentation/pages/add_edit_transaction_page.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
 import '../../../transactions/presentation/pages/transaction_details_page.dart';
 
-/// Home dashboard (Phase 3, restyled in Phase 7).
+/// Home dashboard (Phase 3, restyled in Phase 7, redesigned after
+/// first real use in Dec 2026).
 ///
 /// Every number depends on the currently active financial period:
 /// total real balance (never zeroed by a reset), the period's income,
@@ -36,6 +38,12 @@ import '../../../transactions/presentation/pages/transaction_details_page.dart';
 /// real data, updating automatically after any add/edit/delete. The
 /// budget summary (Phase 4) shows the active period's overall budget
 /// when one exists, and stays hidden otherwise.
+///
+/// First run (no period yet) shows a designed welcome with one line
+/// explaining the idea and a large button to start the first period.
+/// A period with no transactions yet shows a designed zero state
+/// (opening balance visible, invitation to add the first
+/// transaction) instead of an empty chart and list.
 ///
 /// Layout follows the frontend-design direction: the balance is the
 /// one big figure (brass, tabular figures); sections are separated by
@@ -70,27 +78,22 @@ class HomePage extends StatelessWidget {
           final active = overview.activePeriod;
           final summary = overview.activeSummary;
           if (active == null || summary == null) {
-            return Column(
-              children: <Widget>[
-                Expanded(
-                  child: EmptyState(
-                    icon: Icons.account_balance_wallet_outlined,
-                    title: l10n.homeEmptyTitle,
-                    body: l10n.homeEmptyBody,
+            return EmptyState(
+              icon: Icons.account_balance_wallet_outlined,
+              title: l10n.homeWelcomeTitle,
+              body: l10n.homeWelcomeBody,
+              action: FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const StartFirstPeriodPage(),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const StartFirstPeriodPage(),
-                      ),
-                    ),
-                    child: Text(l10n.homeStartPeriodButton),
-                  ),
+                icon: const Icon(Icons.play_arrow_outlined),
+                label: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(l10n.homeStartPeriodButton),
                 ),
-              ],
+              ),
             );
           }
           final categories = context
@@ -143,6 +146,11 @@ class HomePage extends StatelessWidget {
                   ),
                   Text(range),
                   const SizedBox(height: 12),
+                  _AmountRow(
+                    label: l10n.periodOpeningBalance,
+                    minor: summary.period.openingBalanceMinor,
+                    currencyCode: currencyCode,
+                  ),
                   _AmountRow(
                     label: l10n.periodIncome,
                     minor: summary.totalIncomeMinor,
@@ -289,72 +297,75 @@ class HomePage extends StatelessWidget {
                       );
                     },
               ),
-              LedgerSection(
-                title: l10n.homeExpensesChart,
-                child: !hasExpenses
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: Center(
-                          child: Text(l10n.homeNoExpensesYet),
-                        ),
-                      )
-                    : SizedBox(
-                        height: 180,
-                        child: _ExpensesChart(
-                          bars: bars,
-                          currencyCode: currencyCode,
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 16),
-              if (byCategory.isNotEmpty)
+              if (periodTx.isEmpty)
+                _ZeroTransactions(
+                  openingBalanceMinor: summary.period.openingBalanceMinor,
+                  currencyCode: currencyCode,
+                )
+              else ...<Widget>[
                 LedgerSection(
-                  title: l10n.homeExpensesByCategory,
+                  title: l10n.homeExpensesChart,
+                  child: !hasExpenses
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24),
+                          child: Center(
+                            child: Text(l10n.homeNoExpensesYet),
+                          ),
+                        )
+                      : SizedBox(
+                          height: 180,
+                          child: _ExpensesChart(
+                            bars: bars,
+                            currencyCode: currencyCode,
+                          ),
+                        ),
+                ),
+                const SizedBox(height: 16),
+                if (byCategory.isNotEmpty)
+                  LedgerSection(
+                    title: l10n.homeExpensesByCategory,
+                    child: Column(
+                      children: <Widget>[
+                        for (final entry in byCategory)
+                          _CategoryExpenseRow(
+                            entry: entry,
+                            currencyCode: currencyCode,
+                          ),
+                      ],
+                    ),
+                  ),
+                if (byCategory.isNotEmpty) const SizedBox(height: 16),
+                LedgerSection(
+                  title: l10n.homeRecentTransactions,
+                  trailing: TextButton(
+                    onPressed: onViewAllTransactions,
+                    child: Text(l10n.homeViewAll),
+                  ),
                   child: Column(
                     children: <Widget>[
-                      for (final entry in byCategory)
-                        _CategoryExpenseRow(
-                          entry: entry,
+                      for (final transaction in recent)
+                        TransactionTile(
+                          transaction: transaction,
+                          category: categories
+                              .where(
+                                (c) => c.id == transaction.categoryId,
+                              )
+                              .firstOrNull,
+                          paymentMethod: null,
                           currencyCode: currencyCode,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TransactionDetailsPage(
+                                transaction: transaction,
+                              ),
+                            ),
+                          ),
                         ),
                     ],
                   ),
                 ),
-              if (byCategory.isNotEmpty) const SizedBox(height: 16),
-              LedgerSection(
-                title: l10n.homeRecentTransactions,
-                trailing: recent.isEmpty
-                    ? null
-                    : TextButton(
-                        onPressed: onViewAllTransactions,
-                        child: Text(l10n.homeViewAll),
-                      ),
-                child: recent.isEmpty
-                    ? Text(l10n.homeNoTransactionsYet)
-                    : Column(
-                        children: <Widget>[
-                          for (final transaction in recent)
-                            TransactionTile(
-                              transaction: transaction,
-                              category: categories
-                                  .where(
-                                    (c) => c.id == transaction.categoryId,
-                                  )
-                                  .firstOrNull,
-                              paymentMethod: null,
-                              currencyCode: currencyCode,
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => TransactionDetailsPage(
-                                    transaction: transaction,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
+              ],
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -377,6 +388,67 @@ class HomePage extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Designed zero state for a period that has no transactions yet:
+/// the opening balance is shown in the period summary above, and
+/// this block invites the user to add the first transaction instead
+/// of leaving an empty chart and an empty list.
+class _ZeroTransactions extends StatelessWidget {
+  const _ZeroTransactions({
+    required this.openingBalanceMinor,
+    required this.currencyCode,
+  });
+
+  final int openingBalanceMinor;
+  final String currencyCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: <Widget>[
+          Icon(
+            Icons.receipt_long_outlined,
+            size: 56,
+            color: theme.colorScheme.primary.withValues(alpha: 0.6),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.homeZeroTransactionsTitle,
+            style: theme.textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.homeZeroTransactionsBody(
+              Money.format(openingBalanceMinor, currencyCode: currencyCode),
+            ),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AddEditTransactionPage(),
+              ),
+            ),
+            icon: const Icon(Icons.add),
+            label: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(l10n.homeAddFirstTransaction),
+            ),
+          ),
+        ],
       ),
     );
   }

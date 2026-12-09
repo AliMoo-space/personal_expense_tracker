@@ -142,6 +142,8 @@ void main() {
     expect(find.text('تصدير المعاملات (CSV)'), findsOneWidget);
     expect(find.text('حول التطبيق'), findsOneWidget);
     expect(find.text('الخصوصية'), findsOneWidget);
+    expect(find.text('منطقة الخطر'), findsOneWidget);
+    expect(find.text('مسح كل البيانات'), findsOneWidget);
   });
 
   testWidgets('exporting a backup saves valid JSON', (
@@ -207,5 +209,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ملف النسخة الاحتياطية غير صالح.'), findsOneWidget);
     expect((await db.select(db.transactions).get()).length, 2);
+  });
+
+  testWidgets('clear all data asks first and wipes every table',
+      (WidgetTester tester) async {
+    await pumpPage(tester);
+    await seed();
+    expect((await db.select(db.transactions).get()).length, 2);
+    expect((await db.select(db.categories).get()).length, 2);
+    expect((await db.select(db.financialPeriods).get()).length, 1);
+
+    await tester.tap(find.text('مسح كل البيانات'));
+    await tester.pumpAndSettle();
+    // The dialog spells out what is deleted and what survives.
+    expect(find.textContaining('هيمسح كل حاجة'), findsOneWidget);
+    expect(find.textContaining('هتفضل زي ما هي'), findsOneWidget);
+
+    await tester.tap(find.text('امسح كل حاجة'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم مسح كل البيانات'), findsOneWidget);
+    expect((await db.select(db.financialPeriods).get()), isEmpty);
+    expect((await db.select(db.transactions).get()), isEmpty);
+    expect((await db.select(db.categories).get()), isEmpty);
+  });
+
+  testWidgets('cancelling the wipe dialog keeps all the data',
+      (WidgetTester tester) async {
+    await pumpPage(tester);
+    await seed();
+
+    await tester.tap(find.text('مسح كل البيانات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect((await db.select(db.transactions).get()).length, 2);
+    expect((await db.select(db.categories).get()).length, 2);
+    expect((await db.select(db.financialPeriods).get()).length, 1);
   });
 }

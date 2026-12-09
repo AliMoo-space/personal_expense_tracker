@@ -5,6 +5,8 @@ import 'package:personal_expense_tracker/data/repositories/category_repository_i
 import 'package:personal_expense_tracker/data/repositories/payment_method_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/category.dart';
+import 'package:personal_expense_tracker/domain/entities/payment_method.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction_filter.dart';
 import 'package:personal_expense_tracker/features/transactions/presentation/cubit/transactions_cubit.dart';
@@ -29,8 +31,22 @@ void main() {
       TransactionRepositoryImpl(db),
       periods,
     );
-    await CategoryRepositoryImpl(db).ensureDefaults();
-    await PaymentMethodRepositoryImpl(db).ensureDefaults();
+    await CategoryRepositoryImpl(db).addCategory(
+      name: 'Food',
+      type: CategoryType.expense,
+      icon: 'restaurant',
+      color: 0xFFEF6C00,
+    );
+    await CategoryRepositoryImpl(db).addCategory(
+      name: 'Salary',
+      type: CategoryType.income,
+      icon: 'work',
+      color: 0xFF1B5E20,
+    );
+    await PaymentMethodRepositoryImpl(db).addPaymentMethod(
+      name: 'Cash',
+      type: PaymentMethodType.cash,
+    );
     await cubit.load();
     final categories = await CategoryRepositoryImpl(db).getAllCategories();
     foodId = categories.firstWhere((c) => c.name == 'Food').id;
@@ -66,16 +82,21 @@ void main() {
     );
   }
 
-  test('load seeds defaults and defaults the filter to the active period',
-      () async {
+  test('load starts from an empty store and defaults the filter '
+      'to the active period', () async {
     expect(cubit.state.isLoading, isFalse);
     expect(cubit.state.transactions, isEmpty);
     expect(cubit.state.filter.periodId, periodId);
+    // Nothing is seeded: only the categories and methods this test
+    // created exist.
     final categories = await CategoryRepositoryImpl(db).getAllCategories();
-    expect(categories, hasLength(16));
+    expect(
+      categories.map((c) => c.name),
+      <String>['Salary', 'Food'],
+    );
     final methods = await PaymentMethodRepositoryImpl(db)
         .getActivePaymentMethods();
-    expect(methods, hasLength(5));
+    expect(methods.map((m) => m.name), <String>['Cash']);
   });
 
   test('add reloads the list and exposes it filtered', () async {

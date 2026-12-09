@@ -8,7 +8,9 @@ import '../../../../domain/entities/backup.dart';
 /// raw text — the page maps them to localized strings. [pendingImport]
 /// holds a decoded, validated backup file waiting for the user to
 /// confirm the replacement. [restoredAt] changes on every successful
-/// restore so the shell can reload every other cubit.
+/// restore so the shell can reload every other cubit; [clearedAt]
+/// does the same after a successful wipe, and additionally sends the
+/// user back to the home tab.
 class DataManagementState extends Equatable {
   const DataManagementState({
     this.isBusy = false,
@@ -16,6 +18,7 @@ class DataManagementState extends Equatable {
     this.error,
     this.pendingImport,
     this.restoredAt,
+    this.clearedAt,
   });
 
   final bool isBusy;
@@ -23,6 +26,7 @@ class DataManagementState extends Equatable {
   final String? error;
   final BackupDocument? pendingImport;
   final DateTime? restoredAt;
+  final DateTime? clearedAt;
 
   DataManagementState copyWith({
     bool? isBusy,
@@ -30,6 +34,7 @@ class DataManagementState extends Equatable {
     String? error,
     BackupDocument? pendingImport,
     DateTime? restoredAt,
+    DateTime? clearedAt,
     bool clearPendingImport = false,
     bool clearMessage = false,
     bool clearError = false,
@@ -41,6 +46,7 @@ class DataManagementState extends Equatable {
         ? null
         : (pendingImport ?? this.pendingImport),
     restoredAt: restoredAt ?? this.restoredAt,
+    clearedAt: clearedAt ?? this.clearedAt,
   );
 
   @override
@@ -50,5 +56,6 @@ class DataManagementState extends Equatable {
     error,
     pendingImport,
     restoredAt,
+    clearedAt,
   ];
 }

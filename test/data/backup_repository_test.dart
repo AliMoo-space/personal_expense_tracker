@@ -256,4 +256,34 @@ void main() {
     expect(periodsCsv, contains('Jan'));
     expect(periodsCsv, contains('Feb'));
   });
+
+  test('clearAllData empties every data table but keeps the settings',
+      () async {
+    await seed();
+    expect(await count(db.financialPeriods), 2);
+    expect(await count(db.transactions), 3);
+    expect(await count(db.categories), 2);
+    expect(await count(db.budgets), 1);
+    expect(await count(db.savingsGoals), 1);
+    expect(await count(db.goalMovements), 1);
+    expect(await count(db.recurringTransactions), 1);
+    expect(await count(db.recurringOccurrences), 1);
+    expect(await count(db.paymentMethods), 1);
+
+    await backup.clearAllData();
+
+    expect(await count(db.financialPeriods), 0);
+    expect(await count(db.transactions), 0);
+    expect(await count(db.categories), 0);
+    expect(await count(db.budgets), 0);
+    expect(await count(db.savingsGoals), 0);
+    expect(await count(db.goalMovements), 0);
+    expect(await count(db.recurringTransactions), 0);
+    expect(await count(db.recurringOccurrences), 0);
+    expect(await count(db.paymentMethods), 0);
+    // Settings survive the wipe: currency is still USD.
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('currency'), 'USD');
+    expect(await PeriodRepositoryImpl(db).getTotalBalanceMinor(), 0);
+  });
 }

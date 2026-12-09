@@ -5,6 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/app.dart';
 import 'package:personal_expense_tracker/core/di/injection.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
+import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
+import 'package:personal_expense_tracker/data/repositories/payment_method_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/category.dart';
+import 'package:personal_expense_tracker/domain/entities/payment_method.dart';
 import 'package:personal_expense_tracker/domain/services/biometric_lock_service.dart';
 import 'package:personal_expense_tracker/features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'package:personal_expense_tracker/features/categories/presentation/cubit/categories_cubit.dart';
@@ -95,4 +99,37 @@ Future<AppDatabase> pumpTestApp(
 Future<void> tearDownTestApp(AppDatabase db) async {
   await db.close();
   await getIt.reset();
+}
+
+/// Creates one category the way a user would and returns its id.
+/// The app seeds nothing any more, so every test that needs a
+/// category creates exactly the ones it needs with this helper.
+Future<int> createTestCategory(
+  AppDatabase db, {
+  required String name,
+  required CategoryType type,
+  String icon = 'circle',
+  int color = 0xFF0F766E,
+}) async {
+  final created = await CategoryRepositoryImpl(db).addCategory(
+    name: name,
+    type: type,
+    icon: icon,
+    color: color,
+  );
+  return created.id;
+}
+
+/// Creates one payment method the way a user would and returns its
+/// id. No methods are seeded any more.
+Future<int> createTestPaymentMethod(
+  AppDatabase db, {
+  required String name,
+  required PaymentMethodType type,
+}) async {
+  final created = await PaymentMethodRepositoryImpl(db).addPaymentMethod(
+    name: name,
+    type: type,
+  );
+  return created.id;
 }

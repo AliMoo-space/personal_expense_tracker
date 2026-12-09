@@ -2,9 +2,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/category.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
 import 'package:personal_expense_tracker/features/transactions/presentation/pages/add_edit_transaction_page.dart';
 
@@ -20,14 +20,16 @@ void main() {
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 1000000,
     );
-    final categories = CategoryRepositoryImpl(db);
-    await categories.ensureDefaults();
-    final foodId = (await categories.getAllCategories())
-        .firstWhere((c) => c.name == 'Food')
-        .id;
-    final salaryId = (await categories.getAllCategories())
-        .firstWhere((c) => c.name == 'Salary')
-        .id;
+    final foodId = await createTestCategory(
+      db,
+      name: 'Food',
+      type: CategoryType.expense,
+    );
+    final salaryId = await createTestCategory(
+      db,
+      name: 'Salary',
+      type: CategoryType.income,
+    );
     final transactions = TransactionRepositoryImpl(db);
     await transactions.addTransaction(
       type: TransactionType.income,
@@ -46,6 +48,22 @@ void main() {
   }
 
   Future<void> seedPeriodOnly(AppDatabase db) async {
+    final periods = PeriodRepositoryImpl(db);
+    await periods.createFirstPeriod(
+      name: 'P1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    // One category, so the add-flow test can pick it from the
+    // dropdown; the inline-creation tests below use a bare period.
+    await createTestCategory(
+      db,
+      name: 'Food',
+      type: CategoryType.expense,
+    );
+  }
+
+  Future<void> seedBarePeriod(AppDatabase db) async {
     final periods = PeriodRepositoryImpl(db);
     await periods.createFirstPeriod(
       name: 'P1',
@@ -145,8 +163,8 @@ void main() {
     expect(find.text('Test lunch'), findsOneWidget);
   });
 
-  testWidgets('categories page lists the seeded defaults',
-      (WidgetTester tester) async {
+  testWidgets('categories page shows a designed empty state with '
+      'create actions', (WidgetTester tester) async {
     db = await pumpTestApp(tester);
     await tester.pumpAndSettle();
 
@@ -156,9 +174,81 @@ void main() {
     // the tile is the last match.
     await tester.tap(find.text('التصنيفات').last);
     await tester.pumpAndSettle();
-    expect(find.text('تصنيفات الدخل'), findsOneWidget);
-    expect(find.text('تصنيفات المصروفات'), findsOneWidget);
+    expect(find.text('لا توجد تصنيفات بعد'), findsOneWidget);
+    expect(find.textContaining('أنشئ أول تصنيف'), findsOneWidget);
+    expect(find.text('تصنيف مصروف جديد'), findsOneWidget);
+    expect(find.text('تصنيف دخل جديد'), findsOneWidget);
+
+    // The create button opens the category form.
+    await tester.tap(find.text('تصنيف مصروف جديد'));
+    await tester.pumpAndSettle();
+    expect(find.text('تصنيف جديد'), findsWidgets);
+    expect(find.text('الاسم'), findsOneWidget);
+  });
+
+  testWidgets('add flow creates a category inline when none exists',
+      (WidgetTester tester) async {
+    db = await pumpTestApp(tester, seed: seedBarePeriod);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('إضافة معاملة'));
+    await tester.pumpAndSettle();
+    expect(find.text('إضافة معاملة'), findsOneWidget);
+
+    final fields = find.descendant(
+      of: find.byType(AddEditTransactionPage),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(fields.at(0), '250');
+    await tester.enterText(fields.at(1), 'Test lunch');
+
+    // No categories exist, so the dropdown is empty — create one
+    // inline instead of leaving the form.
+    await tester.tap(find.text('تصنيف جديد'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).last, 'Food');
+    await tester.tap(find.widgetWithText(FilledButton, 'حفظ').last);
+    await tester.pumpAndSettle();
+    // The new category is auto-selected in the form.
     expect(find.text('Food'), findsOneWidget);
-    expect(find.text('Salary'), findsOneWidget);
+
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم حفظ المعاملة'), findsOneWidget);
+    expect(find.text('Test lunch'), findsOneWidget);
+  });
+
+  testWidgets('add flow creates a payment method inline when none exists',
+      (WidgetTester tester) async {
+    db = await pumpTestApp(tester, seed: seedPeriodOnly);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('إضافة معاملة'));
+    await tester.pumpAndSettle();
+
+    final fields = find.descendant(
+      of: find.byType(AddEditTransactionPage),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(fields.at(0), '250');
+    await tester.enterText(fields.at(1), 'Test lunch');
+    await tester.tap(find.text('التصنيف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Food'));
+    await tester.pumpAndSettle();
+
+    // No payment methods exist — create one inline.
+    await tester.tap(find.text('طريقة دفع جديدة'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).last, 'Cash');
+    await tester.tap(find.widgetWithText(FilledButton, 'حفظ').last);
+    await tester.pumpAndSettle();
+    // The new method is auto-selected in the form.
+    expect(find.text('Cash'), findsOneWidget);
+
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(find.text('تم حفظ المعاملة'), findsOneWidget);
+    expect(find.text('Test lunch'), findsOneWidget);
   });
 }

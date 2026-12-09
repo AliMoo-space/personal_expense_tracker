@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -287,7 +284,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoriesEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Categories will appear here once they are seeded.'**
+  /// **'Create your first category to organize your spending — for example Food or Transport.'**
   String get categoriesEmptyBody;
 
   /// No description provided for @categoriesEmptyTitle.
@@ -606,7 +603,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorCategoryHasTransactions.
   ///
   /// In en, this message translates to:
-  /// **'This category is used by transactions. Move them to another category first.'**
+  /// **'This category is used by transactions. Create a replacement category of the same type and move them to it first.'**
   String get errorCategoryHasTransactions;
 
   /// No description provided for @errorCategoryMoveTargetInvalid.
@@ -789,18 +786,6 @@ abstract class AppLocalizations {
   /// **'Budget'**
   String get homeBudgetTitle;
 
-  /// No description provided for @homeEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Start your first financial period to see your balance, income and expenses here.'**
-  String get homeEmptyBody;
-
-  /// No description provided for @homeEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No financial period yet'**
-  String get homeEmptyTitle;
-
   /// No description provided for @homeExpensesByCategory.
   ///
   /// In en, this message translates to:
@@ -824,12 +809,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expenses in this period yet'**
   String get homeNoExpensesYet;
-
-  /// No description provided for @homeNoTransactionsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No transactions in this period yet'**
-  String get homeNoTransactionsYet;
 
   /// No description provided for @homeRecentTransactions.
   ///
@@ -930,7 +909,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentMethodsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Payment methods will appear here once they are seeded.'**
+  /// **'Add your first payment method — for example Cash or your bank account.'**
   String get paymentMethodsEmptyBody;
 
   /// No description provided for @paymentMethodsEmptyTitle.
@@ -1970,6 +1949,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction updated'**
   String get transactionsUpdated;
+
+  /// No description provided for @homeWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start tracking your money'**
+  String get homeWelcomeTitle;
+
+  /// No description provided for @homeWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your money moves in financial periods you start yourself — add your income and expenses, and always know where you stand.'**
+  String get homeWelcomeBody;
+
+  /// No description provided for @homeZeroTransactionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get homeZeroTransactionsTitle;
+
+  /// No description provided for @homeZeroTransactionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opening balance is {amount}. Add your first transaction to start tracking this period.'**
+  String homeZeroTransactionsBody(Object amount);
+
+  /// No description provided for @homeAddFirstTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first transaction'**
+  String get homeAddFirstTransaction;
+
+  /// No description provided for @categoriesDeleteNeedsReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is used by {count} transactions, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.'**
+  String categoriesDeleteNeedsReplacement(Object count);
+
+  /// No description provided for @dataManagementDangerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger zone'**
+  String get dataManagementDangerTitle;
+
+  /// No description provided for @dataManagementClearAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all data'**
+  String get dataManagementClearAllTitle;
+
+  /// No description provided for @dataManagementClearAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes everything: financial periods, transactions, categories, budgets, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.'**
+  String get dataManagementClearAllBody;
+
+  /// No description provided for @dataManagementClearAllConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get dataManagementClearAllConfirm;
+
+  /// No description provided for @dataManagementCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'All data cleared'**
+  String get dataManagementCleared;
+
+  /// No description provided for @categoriesAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'New expense category'**
+  String get categoriesAddExpense;
+
+  /// No description provided for @categoriesAddIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'New income category'**
+  String get categoriesAddIncome;
 }
 
 class _AppLocalizationsDelegate

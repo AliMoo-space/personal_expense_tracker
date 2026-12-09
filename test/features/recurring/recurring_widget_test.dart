@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/recurring_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/category.dart';
 import 'package:personal_expense_tracker/domain/entities/recurring_transaction.dart';
 
 import '../../test_helpers.dart';
@@ -19,11 +19,11 @@ void main() {
       startDate: now.subtract(const Duration(days: 30)),
       openingBalanceMinor: 0,
     );
-    final categories = CategoryRepositoryImpl(db);
-    await categories.ensureDefaults();
-    final foodId = (await categories.getAllCategories())
-        .firstWhere((c) => c.name == 'Food')
-        .id;
+    final foodId = await createTestCategory(
+      db,
+      name: 'Food',
+      type: CategoryType.expense,
+    );
     final rules = RecurringRepositoryImpl(db);
     await rules.createRecurring(
       title: 'Rent',

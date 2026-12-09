@@ -20,4 +20,13 @@ abstract class BackupRepository {
   /// One row per financial period: income, expenses, net and
   /// transaction count.
   Future<String> exportPeriodsCsv();
+
+  /// Deletes all user data — periods, transactions, categories,
+  /// budgets, savings goals and their movements, recurring
+  /// transactions and their occurrences, and payment methods — inside
+  /// a single database transaction. The app settings table and the
+  /// settings in SharedPreferences (currency, language, theme) are
+  /// left untouched, so the app returns to its first-run state with
+  /// the user's preferences intact.
+  Future<void> clearAllData();
 }

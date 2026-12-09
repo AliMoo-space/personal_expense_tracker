@@ -54,9 +54,9 @@ over as the new period's opening balance.
   add/edit transaction screen (type, amount, category, title,
   description, date, time, payment method, notes; category required,
   zero amounts rejected, new category inline), transaction details
-  with edit/delete, categories (10 expense + 6 income defaults, icon
+  with edit/delete, categories (icon
   and color, delete-with-move to another category), payment methods
-  (5 defaults, add/edit/enable/disable, linked to transactions),
+  (add/edit/enable/disable, linked to transactions),
   central quick-add button in the shell. Budget summary stays hidden
   until budgets exist (Phase 4). `flutter analyze` clean,
   `flutter test` 82/82 passed.
@@ -126,6 +126,57 @@ over as the new period's opening balance.
   (commit e7892f6), Android release build attempted on this VM (see
   Definition of Done below), iOS build steps documented for Ali's Mac.
   `flutter analyze` clean, `flutter test` 191/191 passed.
+
+- **Post-launch polish (done 2026-12-09):** after Ali's first run of
+  the app, four changes, no financial logic touched.
+  1. **Palettes redesigned (light + dark).** The first palette was
+     too washed-out in light mode and too close to pure black with
+     neon-bright accents in dark mode. The ledger identity
+     (ink/paper/pine/brass/coral/mist) is kept, with corrected
+     values — light: ink `#14211A`, paper `#F7F6F0`, white surfaces
+     `#FFFFFF`, pine `#0E5A40` (≈7:1 on paper), brass `#966E1F`
+     (large balance figure only, ≈3.8:1 on paper), coral `#A94A26`,
+     hairlines `#DCE0D6`, muted text `#5A6A60`; dark: warm
+     green-charcoal ground `#101B15`, surfaces `#17251D`, text
+     `#E8EEE9`, pine `#63B184`, brass `#D2AC59`, coral `#DE7A52`,
+     hairlines `#2B3D32` — no pure black, no neon. One hardcoded
+     light color (`AppTheme.paper` as an icon color in the savings
+     goal dialog) now uses the theme's `onPrimary`. The full token
+     list lives in `lib/core/theme/app_theme.dart`.
+  2. **No more test/seed data — the app starts empty.** All seeding
+     is deleted: the 16 default categories, the 5 default payment
+     methods, `ensureDefaults()` and its three call sites, and the
+     "will appear here once they are seeded" copy. The app starts
+     with zero categories and zero payment methods. From-zero flows
+     still work: the transaction form creates a category inline
+     (as before) and now also creates a payment method inline; the
+     Categories and Payment Methods screens have designed empty
+     states with create buttons. Deleting a category whose
+     transactions have no replacement is blocked with a dialog
+     that explains the situation and offers to create a replacement
+     first — there is no seeded "Other" to fall back to any more
+     (the repository still moves transactions to a chosen
+     replacement of the same type, in one DB transaction).
+  3. **Home redesigned.** First run shows a designed welcome (one
+     line explaining the idea: manual financial periods, track your
+     spending) with a large button to start the first period. A
+     period with no transactions shows a designed zero state — the
+     opening balance is visible in the period summary and the block
+     invites the first transaction — instead of an empty chart and
+     list. The normal dashboard keeps the balance as the single
+     bold element, sections separated by hairlines, and now shows
+     the period's opening balance in its summary.
+  4. **"Clear all data" in Settings → Data management** (danger
+     zone, error-colored). Two steps: tapping it opens a dialog
+     that lists exactly what is deleted — periods, transactions,
+     categories, budgets, savings goals and their movements,
+     recurring transactions, payment methods — and that the
+     settings (currency, language, theme) stay as they are; only
+     the danger button inside the dialog wipes. The wipe deletes
+     all nine data tables in one DB transaction, then every cubit
+     reloads and the app returns to the home tab's first-run
+     welcome. `flutter analyze` clean, `flutter test` 203/203
+     passed (was 191/191 before this polish).
 
 ## Definition of Done
 
@@ -237,6 +288,27 @@ flutter run
   `^3.5.0` on his Mac; `flutter_bloc` stays at `^9.1.2` as he set it).
   Note: the `flutter: >=3.47.7 <4.0.0` constraint means the project
   supports Flutter 3.47.7+ through the 3.x release line.
+- **Generated localizations:** `lib/l10n/app_localizations.dart` is
+  produced by `flutter gen-l10n`. Ali's regen on Flutter 3.47.7
+  (commit `e87619b`) switched its delegates to stock
+  `flutter_localizations` — but those delegates do **not** support
+  Arabic, so `AppBar` finds no `MaterialLocalizations` in the `ar`
+  locale and the data-management tests fail. The `material_ui`
+  delegates are kept deliberately: `material_ui` is the fork that
+  adds Arabic support, and `gen-l10n` on Flutter 3.50.2 generates
+  them. If Ali regens on 3.47.7 again, re-apply the `material_ui`
+  delegates block afterwards.
+- **No seeding (decided 2026-12-09, post-launch polish):** the app
+  ships with zero categories and zero payment methods; the user
+  creates what they need. `isDefault` on `Category` is a legacy
+  flag kept only for old backups — no code creates default
+  categories any more. Deleting a used category always needs a
+  same-type replacement chosen by the user; nothing is created
+  implicitly.
+- **Palette revision (2026-12-09):** see the post-launch polish
+  section above for the light/dark hex values; the original
+  `#12261F/#F5F4EE/#14634A/#C19A3D/#C4552D` values were retired
+  for low contrast (light) and near-black/neon (dark).
 - Phase 5 bundles IBM Plex Sans Arabic (Regular/Medium/SemiBold/
   Bold) in `assets/fonts/` for the app-wide type. The TTF files are
   binary, so the snapshot-push used for GitHub cannot carry them —

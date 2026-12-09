@@ -18,28 +18,16 @@ void main() {
     await db.close();
   });
 
-  test('ensureDefaults seeds the five default methods', () async {
-    await methods.ensureDefaults();
-    final all = await methods.getAllPaymentMethods();
-    expect(all, hasLength(5));
-    expect(
-      all.map((m) => m.name),
-      containsAll(<String>[
-        'Cash',
-        'Bank Account',
-        'Credit Card',
-        'Debit Card',
-        'Mobile Wallet',
-      ]),
-    );
-    expect(all.every((m) => m.isActive), isTrue);
-    // Second call is a no-op.
-    await methods.ensureDefaults();
-    expect(await methods.getAllPaymentMethods(), hasLength(5));
+  test('starts empty — no payment methods are seeded', () async {
+    expect(await methods.getAllPaymentMethods(), isEmpty);
+    expect(await methods.getActivePaymentMethods(), isEmpty);
   });
 
   test('duplicate names are rejected, case-insensitive', () async {
-    await methods.ensureDefaults();
+    await methods.addPaymentMethod(
+      name: 'Cash',
+      type: PaymentMethodType.cash,
+    );
     await expectLater(
       () => methods.addPaymentMethod(
         name: 'cash',
@@ -66,7 +54,6 @@ void main() {
   });
 
   test('add, update and disable round-trip', () async {
-    await methods.ensureDefaults();
     final added = await methods.addPaymentMethod(
       name: 'InstaPay',
       type: PaymentMethodType.wallet,

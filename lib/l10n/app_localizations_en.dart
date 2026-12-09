@@ -107,7 +107,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesEmptyBody =>
-      'Categories will appear here once they are seeded.';
+      'Create your first category to organize your spending — for example Food or Transport.';
 
   @override
   String get categoriesEmptyTitle => 'No categories yet';
@@ -281,7 +281,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCategoryHasTransactions =>
-      'This category is used by transactions. Move them to another category first.';
+      'This category is used by transactions. Create a replacement category of the same type and move them to it first.';
 
   @override
   String get errorCategoryMoveTargetInvalid =>
@@ -384,13 +384,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeBudgetTitle => 'Budget';
 
   @override
-  String get homeEmptyBody =>
-      'Start your first financial period to see your balance, income and expenses here.';
-
-  @override
-  String get homeEmptyTitle => 'No financial period yet';
-
-  @override
   String get homeExpensesByCategory => 'Expenses by category';
 
   @override
@@ -401,9 +394,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNoExpensesYet => 'No expenses in this period yet';
-
-  @override
-  String get homeNoTransactionsYet => 'No transactions in this period yet';
 
   @override
   String get homeRecentTransactions => 'Recent transactions';
@@ -455,7 +445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentMethodsEmptyBody =>
-      'Payment methods will appear here once they are seeded.';
+      'Add your first payment method — for example Cash or your bank account.';
 
   @override
   String get paymentMethodsEmptyTitle => 'No payment methods yet';
@@ -991,4 +981,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionsUpdated => 'Transaction updated';
+
+  @override
+  String get homeWelcomeTitle => 'Start tracking your money';
+
+  @override
+  String get homeWelcomeBody =>
+      'Your money moves in financial periods you start yourself — add your income and expenses, and always know where you stand.';
+
+  @override
+  String get homeZeroTransactionsTitle => 'No transactions yet';
+
+  @override
+  String homeZeroTransactionsBody(Object amount) {
+    return 'Your opening balance is $amount. Add your first transaction to start tracking this period.';
+  }
+
+  @override
+  String get homeAddFirstTransaction => 'Add your first transaction';
+
+  @override
+  String categoriesDeleteNeedsReplacement(Object count) {
+    return 'This category is used by $count transactions, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.';
+  }
+
+  @override
+  String get dataManagementDangerTitle => 'Danger zone';
+
+  @override
+  String get dataManagementClearAllTitle => 'Clear all data';
+
+  @override
+  String get dataManagementClearAllBody =>
+      'This deletes everything: financial periods, transactions, categories, budgets, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.';
+
+  @override
+  String get dataManagementClearAllConfirm => 'Delete everything';
+
+  @override
+  String get dataManagementCleared => 'All data cleared';
+
+  @override
+  String get categoriesAddExpense => 'New expense category';
+
+  @override
+  String get categoriesAddIncome => 'New income category';
 }

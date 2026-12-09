@@ -71,7 +71,7 @@ void main() {
     expect(find.text('الإعدادات'), findsOneWidget);
 
     // With no period yet, Home offers to start the first one.
-    expect(find.text('لا توجد دورة مالية بعد'), findsOneWidget);
+    expect(find.text('ابدأ تتبّع مصروفك'), findsOneWidget);
     expect(find.text('ابدأ دورتك المالية الأولى'), findsOneWidget);
 
     // The Settings screen is functional in Phase 1.

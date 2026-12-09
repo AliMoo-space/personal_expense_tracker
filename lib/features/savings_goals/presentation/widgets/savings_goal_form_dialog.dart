@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/savings_goal.dart';
@@ -158,7 +157,7 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
                   IconButton(
                     icon: Icon(CategoryIcons.fromName(iconName)),
                     color: _icon == iconName
-                        ? AppTheme.paper
+                        ? Theme.of(context).colorScheme.onPrimary
                         : pine,
                     style: IconButton.styleFrom(
                       backgroundColor: _icon == iconName

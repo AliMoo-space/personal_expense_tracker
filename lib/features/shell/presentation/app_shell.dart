@@ -41,6 +41,11 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
 
+  /// The last wipe the shell already reacted to, so a later restore
+  /// (which also reloads the cubits) does not send the user home
+  /// again.
+  DateTime? _lastClearedAt;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -57,12 +62,16 @@ class _AppShellState extends State<AppShell> {
     return BlocListener<DataManagementCubit, DataManagementState>(
       listenWhen:
           (DataManagementState previous, DataManagementState current) =>
-              previous.restoredAt != current.restoredAt &&
-              current.restoredAt != null,
+              (previous.restoredAt != current.restoredAt &&
+                  current.restoredAt != null) ||
+              (previous.clearedAt != current.clearedAt &&
+                  current.clearedAt != null),
       listener: (BuildContext context, DataManagementState state) {
-        // A restore replaces the whole database, so every cubit
-        // reloads from scratch; otherwise the screens would keep
-        // showing the pre-restore data.
+        // A restore or a wipe replaces the whole database, so every
+        // cubit reloads from scratch; otherwise the screens would
+        // keep showing the pre-restore data. A wipe additionally
+        // returns to the home tab, which now shows the first-run
+        // welcome.
         context.read<SettingsCubit>().load();
         context.read<PeriodsCubit>().load();
         context.read<TransactionsCubit>().load();
@@ -72,6 +81,10 @@ class _AppShellState extends State<AppShell> {
         context.read<StatisticsCubit>().load();
         context.read<SavingsGoalsCubit>().load();
         context.read<RecurringCubit>().load();
+        if (state.clearedAt != null && state.clearedAt != _lastClearedAt) {
+          _lastClearedAt = state.clearedAt;
+          setState(() => _currentIndex = 0);
+        }
       },
       child: BlocListener<TransactionsCubit, TransactionsState>(
       listenWhen:

@@ -17,7 +17,6 @@ class PaymentMethodsCubit extends Cubit<PaymentMethodsState> {
   Future<void> load() async {
     emit(state.copyWith(isLoading: true, clearError: true));
     try {
-      await _repository.ensureDefaults();
       final methods = await _repository.getAllPaymentMethods();
       emit(state.copyWith(methods: methods, isLoading: false));
     } on Failure catch (failure) {

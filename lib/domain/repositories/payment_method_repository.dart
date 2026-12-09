@@ -1,13 +1,9 @@
 import '../entities/payment_method.dart';
 
-/// Abstract store for payment methods. Default methods are seeded on
-/// first use. Methods are disabled rather than deleted so old
-/// transactions keep their link.
+/// Abstract store for payment methods. The app starts with no
+/// methods: the user creates them. Methods are disabled rather than
+/// deleted so old transactions keep their link.
 abstract class PaymentMethodRepository {
-  /// Seeds the default methods (Cash, Bank Account, Credit Card, Debit
-  /// Card, Mobile Wallet) when the table is empty. No-op otherwise.
-  Future<void> ensureDefaults();
-
   /// All methods, active first, ordered by name.
   Future<List<PaymentMethod>> getAllPaymentMethods();
 

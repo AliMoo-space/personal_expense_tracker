@@ -106,7 +106,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoriesEditTitle => 'تعديل التصنيف';
 
   @override
-  String get categoriesEmptyBody => 'ستظهر التصنيفات هنا بعد إنشائها.';
+  String get categoriesEmptyBody =>
+      'أنشئ أول تصنيف عشان تنظّم مصروفك — زي الأكل أو المواصلات.';
 
   @override
   String get categoriesEmptyTitle => 'لا توجد تصنيفات بعد';
@@ -279,7 +280,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorCategoryHasTransactions =>
-      'هذا التصنيف مستخدم في معاملات. انقلها إلى تصنيف آخر أولًا.';
+      'هذا التصنيف مستخدم في معاملات. أنشئ تصنيفًا بديلًا من نفس النوع وانقلها إليه أولًا.';
 
   @override
   String get errorCategoryMoveTargetInvalid => 'التصنيف البديل غير صحيح';
@@ -377,13 +378,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeBudgetTitle => 'الميزانية';
 
   @override
-  String get homeEmptyBody =>
-      'ابدأ دورتك المالية الأولى لعرض رصيدك ودخلك ومصروفاتك هنا.';
-
-  @override
-  String get homeEmptyTitle => 'لا توجد دورة مالية بعد';
-
-  @override
   String get homeExpensesByCategory => 'المصروفات حسب التصنيف';
 
   @override
@@ -394,9 +388,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeNoExpensesYet => 'لا توجد مصروفات في هذه الدورة بعد';
-
-  @override
-  String get homeNoTransactionsYet => 'لا توجد معاملات في هذه الدورة بعد';
 
   @override
   String get homeRecentTransactions => 'آخر المعاملات';
@@ -447,7 +438,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentMethodsEditTitle => 'تعديل طريقة الدفع';
 
   @override
-  String get paymentMethodsEmptyBody => 'ستظهر طرق الدفع هنا بعد إنشائها.';
+  String get paymentMethodsEmptyBody =>
+      'أضف أول طريقة دفع — زي الكاش أو حسابك البنكي.';
 
   @override
   String get paymentMethodsEmptyTitle => 'لا توجد طرق دفع بعد';
@@ -980,4 +972,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionsUpdated => 'تم تحديث المعاملة';
+
+  @override
+  String get homeWelcomeTitle => 'ابدأ تتبّع مصروفك';
+
+  @override
+  String get homeWelcomeBody =>
+      'مصروفك بيمشي في دورات مالية بتبدأها بنفسك — سجّل دخلك ومصروفك، واعرف دايمًا فلوسك رايحة فين.';
+
+  @override
+  String get homeZeroTransactionsTitle => 'لسه مفيش معاملات';
+
+  @override
+  String homeZeroTransactionsBody(Object amount) {
+    return 'رصيد البداية $amount. أضف أول معاملة عشان تبدأ تتبّع الدورة دي.';
+  }
+
+  @override
+  String get homeAddFirstTransaction => 'أضف أول معاملة';
+
+  @override
+  String categoriesDeleteNeedsReplacement(Object count) {
+    return 'التصنيف ده مستخدم في $count معاملة، ومفيش تصنيف تاني من نفس النوع تنقلهم عليه. أنشئ تصنيف بديل الأول، وبعدين احذف ده.';
+  }
+
+  @override
+  String get dataManagementDangerTitle => 'منطقة الخطر';
+
+  @override
+  String get dataManagementClearAllTitle => 'مسح كل البيانات';
+
+  @override
+  String get dataManagementClearAllBody =>
+      'هيمسح كل حاجة: الدورات المالية، المعاملات، التصنيفات، الميزانيات، أهداف الادخار وحركاتها، المعاملات المتكررة، وطرق الدفع. إعداداتك (العملة واللغة والمظهر) هتفضل زي ما هي. الإجراء ده مينفعش يتراجع عنه.';
+
+  @override
+  String get dataManagementClearAllConfirm => 'امسح كل حاجة';
+
+  @override
+  String get dataManagementCleared => 'تم مسح كل البيانات';
+
+  @override
+  String get categoriesAddExpense => 'تصنيف مصروف جديد';
+
+  @override
+  String get categoriesAddIncome => 'تصنيف دخل جديد';
 }

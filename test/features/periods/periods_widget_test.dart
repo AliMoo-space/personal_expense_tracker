@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
-import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/category.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
 
 import '../../test_helpers.dart';
@@ -22,11 +22,11 @@ void main() {
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 0,
     );
-    final categories = CategoryRepositoryImpl(db);
-    await categories.ensureDefaults();
-    final salaryId = (await categories.getAllCategories())
-        .firstWhere((c) => c.name == 'Salary')
-        .id;
+    final salaryId = await createTestCategory(
+      db,
+      name: 'Salary',
+      type: CategoryType.income,
+    );
     await TransactionRepositoryImpl(db).addTransaction(
       type: TransactionType.income,
       amountMinor: 1000000,
@@ -47,11 +47,11 @@ void main() {
       startDate: DateTime(2026, 1, 5),
       openingBalanceMinor: 0,
     );
-    final categories = CategoryRepositoryImpl(db);
-    await categories.ensureDefaults();
-    final salaryId = (await categories.getAllCategories())
-        .firstWhere((c) => c.name == 'Salary')
-        .id;
+    final salaryId = await createTestCategory(
+      db,
+      name: 'Salary',
+      type: CategoryType.income,
+    );
     await TransactionRepositoryImpl(db).addTransaction(
       type: TransactionType.income,
       amountMinor: 1000000,
@@ -100,7 +100,7 @@ void main() {
     db = await pumpTestApp(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text('لا توجد دورة مالية بعد'), findsOneWidget);
+    expect(find.text('ابدأ تتبّع مصروفك'), findsOneWidget);
     await tester.tap(find.text('ابدأ دورتك المالية الأولى'));
     await tester.pumpAndSettle();
 

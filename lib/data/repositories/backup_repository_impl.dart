@@ -236,6 +236,24 @@ class BackupRepositoryImpl implements BackupRepository {
   }
 
   @override
+  Future<void> clearAllData() async {
+    await _db.transaction(() async {
+      // Children first, same order as the import's delete phase.
+      await _db.delete(_db.recurringOccurrences).go();
+      await _db.delete(_db.goalMovements).go();
+      await _db.delete(_db.transactions).go();
+      await _db.delete(_db.budgets).go();
+      await _db.delete(_db.recurringTransactions).go();
+      await _db.delete(_db.savingsGoals).go();
+      await _db.delete(_db.categories).go();
+      await _db.delete(_db.paymentMethods).go();
+      await _db.delete(_db.financialPeriods).go();
+      // AppSettings rows are intentionally kept: they belong to the
+      // settings, which survive a wipe by design.
+    });
+  }
+
+  @override
   Future<String> exportTransactionsCsv() async {
     final settings = await _settingsRepository.load();
     final transactions = await (_db.select(_db.transactions)

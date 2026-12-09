@@ -6,9 +6,10 @@ enum CategoryType { income, expense }
 /// A transaction category.
 ///
 /// [icon] is the stored name of a Material icon (see
-/// core/utils/category_icons.dart) and [color] is an ARGB color value. [isDefault] marks the categories seeded on first
-/// launch; they can still be renamed, recolored or deleted like any
-/// other category.
+/// core/utils/category_icons.dart) and [color] is an ARGB color value.
+/// [isDefault] is a legacy flag: categories restored from an old
+/// backup may carry it, but the app never creates default categories
+/// — every category is created by the user.
 class Category extends Equatable {
   const Category({
     required this.id,

@@ -103,6 +103,24 @@ class DataManagementPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 child: Text(l10n.dataManagementPrivacyBody),
               ),
+              _SectionHeader(l10n.dataManagementDangerTitle),
+              ListTile(
+                leading: Icon(
+                  Icons.delete_forever_outlined,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(
+                  l10n.dataManagementClearAllTitle,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: state.isBusy
+                    ? null
+                    : () => _showClearAllDialog(context, l10n),
+              ),
+              const SizedBox(height: 24),
             ],
           );
         },
@@ -115,8 +133,49 @@ class DataManagementPage extends StatelessWidget {
     'dataManagementBackupShared' => l10n.dataManagementBackupShared,
     'dataManagementExported' => l10n.dataManagementExported,
     'dataManagementImportDone' => l10n.dataManagementImportDone,
+    'dataManagementCleared' => l10n.dataManagementCleared,
     _ => l10n.commonDone,
   };
+
+  /// Two-step wipe confirmation: the tile tap opens this dialog,
+  /// which spells out exactly what is deleted and what survives;
+  /// only the danger button inside it wipes anything. After a
+  /// successful wipe the page pops back to the shell, whose listener
+  /// has already reloaded every cubit and switched to the home tab —
+  /// so the app lands on the designed first-run welcome.
+  Future<void> _showClearAllDialog(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    final cubit = context.read<DataManagementCubit>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(l10n.dataManagementClearAllTitle),
+        content: Text(l10n.dataManagementClearAllBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.dataManagementClearAllConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await cubit.clearAllData();
+    if (context.mounted && cubit.state.error == null) {
+      Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
+    }
+  }
 
   Future<void> _showImportDialog(
     BuildContext context,

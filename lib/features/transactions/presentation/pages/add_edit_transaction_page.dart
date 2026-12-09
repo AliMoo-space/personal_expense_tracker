@@ -13,6 +13,7 @@ import '../../../categories/presentation/cubit/categories_state.dart';
 import '../../../categories/presentation/widgets/category_form_dialog.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_state.dart';
+import '../../../payment_methods/presentation/widgets/payment_method_form_dialog.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
 import '../cubit/transactions_cubit.dart';
 import '../cubit/transactions_state.dart';
@@ -345,6 +346,37 @@ class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
                             ],
                             onChanged: (int? value) =>
                                 setState(() => _paymentMethodId = value),
+                          ),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              onPressed: () async {
+                                final created =
+                                    await showPaymentMethodFormDialog(
+                                      context,
+                                    );
+                                if (created == true && context.mounted) {
+                                  // PaymentMethodsCubit already
+                                  // reloaded; pick the newly created
+                                  // method (highest id).
+                                  final fresh = context
+                                      .read<PaymentMethodsCubit>()
+                                      .state
+                                      .methods;
+                                  if (fresh.isNotEmpty) {
+                                    final newest = fresh.reduce(
+                                      (a, b) => a.id > b.id ? a : b,
+                                    );
+                                    setState(
+                                      () =>
+                                          _paymentMethodId = newest.id,
+                                    );
+                                  }
+                                }
+                              },
+                              icon: const Icon(Icons.add),
+                              label: Text(l10n.paymentMethodsAddTitle),
+                            ),
                           ),
                           const SizedBox(height: 16),
                           TextFormField(

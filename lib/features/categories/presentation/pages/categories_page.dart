@@ -46,6 +46,27 @@ class CategoriesPage extends StatelessWidget {
                 icon: Icons.category_outlined,
                 title: l10n.categoriesEmptyTitle,
                 body: l10n.categoriesEmptyBody,
+                action: Column(
+                  children: <Widget>[
+                    FilledButton.icon(
+                      onPressed: () => showCategoryFormDialog(
+                        context,
+                        type: CategoryType.expense,
+                      ),
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.categoriesAddExpense),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => showCategoryFormDialog(
+                        context,
+                        type: CategoryType.income,
+                      ),
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.categoriesAddIncome),
+                    ),
+                  ],
+                ),
               );
             }
             return ListView(
@@ -168,13 +189,33 @@ class _CategoryRow extends StatelessWidget {
     int? moveToId;
     final targets = cubit.state.moveTargetsFor(category);
     if (usedBy > 0 && targets.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+      // No replacement exists yet, and there is no seeded "Other"
+      // to fall back to: deleting would orphan the transactions.
+      // Block the delete and send the user to create a replacement
+      // first — the dialog's action opens the category form for the
+      // same type, and the delete can be retried after that.
+      final createFirst = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          title: Text(l10n.categoriesDeleteTitle),
           content: Text(
-            periodErrorMessage(l10n, 'category_has_transactions'),
+            l10n.categoriesDeleteNeedsReplacement(usedBy),
           ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.categoriesAddTitle),
+            ),
+          ],
         ),
       );
+      if (createFirst == true && context.mounted) {
+        await showCategoryFormDialog(context, type: category.type);
+      }
       return;
     }
     moveToId = targets.isEmpty ? null : targets.first.id;

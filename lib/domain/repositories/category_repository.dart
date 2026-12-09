@@ -1,13 +1,9 @@
 import '../entities/category.dart';
 
-/// Abstract store for categories. Default categories are seeded on
-/// first use; a category is never silently deleted while transactions
-/// still use it.
+/// Abstract store for categories. The app starts with no
+/// categories: the user creates them. A category is never silently
+/// deleted while transactions still use it.
 abstract class CategoryRepository {
-  /// Seeds the default categories (10 expense + 6 income) when the
-  /// table is empty. No-op otherwise.
-  Future<void> ensureDefaults();
-
   /// All categories, income first then expense, ordered by name.
   Future<List<Category>> getAllCategories();
 

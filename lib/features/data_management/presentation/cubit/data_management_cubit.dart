@@ -145,6 +145,26 @@ class DataManagementCubit extends Cubit<DataManagementState> {
     emit(state.copyWith(clearPendingImport: true));
   }
 
+  /// Deletes all user data after the user confirmed the warning
+  /// dialog. Settings are untouched (they live outside the wiped
+  /// tables); [DataManagementState.clearedAt] tells the shell to
+  /// reload every cubit and return to the home tab.
+  Future<void> clearAllData() async {
+    emit(state.copyWith(isBusy: true, clearMessage: true, clearError: true));
+    try {
+      await _repository.clearAllData();
+      emit(
+        state.copyWith(
+          isBusy: false,
+          message: 'dataManagementCleared',
+          clearedAt: DateTime.now(),
+        ),
+      );
+    } on Failure catch (e) {
+      emit(state.copyWith(isBusy: false, error: e.message));
+    }
+  }
+
   void clearMessage() {
     emit(state.copyWith(clearMessage: true, clearError: true));
   }

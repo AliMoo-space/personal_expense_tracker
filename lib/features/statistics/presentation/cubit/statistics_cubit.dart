@@ -35,7 +35,6 @@ class StatisticsCubit extends Cubit<StatisticsState> {
       final selectedId =
           state.selectedPeriodId ?? active?.id ?? periods.firstOrNull?.id;
       final allSummaries = await _periods.getAllSummaries();
-      await _categories.ensureDefaults();
       final categories = await _categories.getAllCategories();
       final totalSaved = await _savings.getTotalSavedMinor();
       final summary = selectedId == null

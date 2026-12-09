@@ -17,7 +17,6 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   Future<void> load() async {
     emit(state.copyWith(isLoading: true, clearError: true));
     try {
-      await _repository.ensureDefaults();
       final categories = await _repository.getAllCategories();
       emit(state.copyWith(categories: categories, isLoading: false));
     } on Failure catch (failure) {

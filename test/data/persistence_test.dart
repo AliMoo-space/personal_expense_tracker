@@ -6,6 +6,7 @@ import 'package:personal_expense_tracker/data/database/app_database.dart';
 import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/category.dart';
 import 'package:personal_expense_tracker/domain/entities/transaction.dart';
 
 /// Phase 7 gap: nothing before this file proved that data survives an
@@ -34,10 +35,13 @@ void main() {
       openingBalanceMinor: 100000,
     );
     final categories = CategoryRepositoryImpl(db);
-    await categories.ensureDefaults();
-    final foodId = (await categories.getAllCategories())
-        .firstWhere((c) => c.name == 'Food')
-        .id;
+    final food = await categories.addCategory(
+      name: 'Food',
+      type: CategoryType.expense,
+      icon: 'restaurant',
+      color: 0xFFEF6C00,
+    );
+    final foodId = food.id;
     final txs = TransactionRepositoryImpl(db);
     await txs.addTransaction(
       type: TransactionType.expense,

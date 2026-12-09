@@ -8,39 +8,14 @@ import '../database/tables.dart';
 
 /// Drift implementation of [PaymentMethodRepository].
 ///
-/// Default methods are seeded on first use. Methods are disabled
-/// rather than deleted so old transactions keep their link.
+/// The app starts with no payment methods at all: the user creates
+/// the methods they need (inline from the transaction form, or from
+/// the Payment Methods screen). Methods are disabled rather than
+/// deleted so old transactions keep their link.
 class PaymentMethodRepositoryImpl implements PaymentMethodRepository {
   PaymentMethodRepositoryImpl(this._db);
 
   final AppDatabase _db;
-
-  /// The seeded defaults: (name, type).
-  static const List<(String, domain.PaymentMethodType)>
-  defaultPaymentMethods = <(String, domain.PaymentMethodType)>[
-    ('Cash', domain.PaymentMethodType.cash),
-    ('Bank Account', domain.PaymentMethodType.bank),
-    ('Credit Card', domain.PaymentMethodType.credit),
-    ('Debit Card', domain.PaymentMethodType.debit),
-    ('Mobile Wallet', domain.PaymentMethodType.wallet),
-  ];
-
-  @override
-  Future<void> ensureDefaults() async {
-    final existing = await _db.select(_db.paymentMethods).get();
-    if (existing.isNotEmpty) return;
-    await _db.batch((Batch batch) {
-      for (final def in defaultPaymentMethods) {
-        batch.insert(
-          _db.paymentMethods,
-          PaymentMethodsCompanion.insert(
-            name: def.$1,
-            type: def.$2.name,
-          ),
-        );
-      }
-    });
-  }
 
   @override
   Future<List<domain.PaymentMethod>> getAllPaymentMethods() async {
