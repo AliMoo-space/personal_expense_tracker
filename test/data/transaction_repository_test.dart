@@ -212,4 +212,189 @@ void main() {
     final stored = await transactions.getTransactionsForPeriod(first.id);
     expect(stored.map((t) => t.title), <String>['Second', 'First']);
   });
+
+  test('payment method is stored and returned', () async {
+    await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final foodId = await addCategory('Food', 'expense');
+    final methodId = await db.into(db.paymentMethods).insert(
+      PaymentMethodsCompanion.insert(name: 'Cash', type: 'cash'),
+    );
+    final result = await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'Lunch',
+      date: DateTime(2026, 1, 10),
+      paymentMethodId: methodId,
+    );
+    expect(result.transaction.paymentMethodId, methodId);
+    final fetched = await transactions.getTransactionById(
+      result.transaction.id,
+    );
+    expect(fetched!.paymentMethodId, methodId);
+  });
+
+  test('update edits fields and moves the transaction on date change',
+      () async {
+    final first = await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final second = await periods.resetPeriod(
+      name: 'Period 2',
+      newStartDate: DateTime(2026, 2, 12),
+    );
+    final foodId = await addCategory('Food', 'expense');
+    final result = await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'Groceries',
+      date: DateTime(2026, 1, 10),
+    );
+    final updated = await transactions.updateTransaction(
+      id: result.transaction.id,
+      type: TransactionType.expense,
+      amountMinor: 15000,
+      categoryId: foodId,
+      title: 'Groceries (edited)',
+      date: DateTime(2026, 2, 15),
+    );
+    expect(updated.transaction.amountMinor, 15000);
+    expect(updated.transaction.title, 'Groceries (edited)');
+    // The date moved into Period 2, so the snapshot moved with it.
+    expect(updated.transaction.periodId, second.id);
+    expect(updated.wasClosedPeriod, isFalse);
+    expect(
+      await transactions.getTransactionsForPeriod(first.id),
+      isEmpty,
+    );
+    expect(
+      (await transactions.getTransactionsForPeriod(second.id))
+          .map((t) => t.id),
+      <int>[result.transaction.id],
+    );
+  });
+
+  test('update into a closed period keeps it there and flags it', () async {
+    final first = await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    await periods.resetPeriod(
+      name: 'Period 2',
+      newStartDate: DateTime(2026, 2, 12),
+    );
+    final foodId = await addCategory('Food', 'expense');
+    final result = await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'Groceries',
+      date: DateTime(2026, 2, 15),
+    );
+    final updated = await transactions.updateTransaction(
+      id: result.transaction.id,
+      type: TransactionType.expense,
+      amountMinor: 12000,
+      categoryId: foodId,
+      title: 'Groceries (late)',
+      date: DateTime(2026, 1, 20),
+    );
+    expect(updated.wasClosedPeriod, isTrue);
+    expect(updated.transaction.periodId, first.id);
+    expect((await periods.getPeriodById(first.id))!.isActive, isFalse);
+  });
+
+  test('update with no covering period fails', () async {
+    await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final foodId = await addCategory('Food', 'expense');
+    final result = await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'Groceries',
+      date: DateTime(2026, 1, 10),
+    );
+    await expectLater(
+      () => transactions.updateTransaction(
+        id: result.transaction.id,
+        type: TransactionType.expense,
+        amountMinor: 10000,
+        categoryId: foodId,
+        title: 'Groceries',
+        date: DateTime(2026, 1, 4),
+      ),
+      throwsA(isA<ValidationFailure>()),
+    );
+  });
+
+  test('delete removes the transaction; deleting twice fails', () async {
+    await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final foodId = await addCategory('Food', 'expense');
+    final result = await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'Groceries',
+      date: DateTime(2026, 1, 10),
+    );
+    await transactions.deleteTransaction(result.transaction.id);
+    expect(
+      await transactions.getTransactionById(result.transaction.id),
+      isNull,
+    );
+    await expectLater(
+      () => transactions.deleteTransaction(result.transaction.id),
+      throwsA(isA<NotFoundFailure>()),
+    );
+  });
+
+  test('getAllTransactions returns everything, newest first', () async {
+    final first = await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    await periods.resetPeriod(
+      name: 'Period 2',
+      newStartDate: DateTime(2026, 2, 12),
+    );
+    final foodId = await addCategory('Food', 'expense');
+    await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'First period',
+      date: DateTime(2026, 1, 10),
+    );
+    await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 20000,
+      categoryId: foodId,
+      title: 'Second period',
+      date: DateTime(2026, 2, 15),
+    );
+    final all = await transactions.getAllTransactions();
+    expect(all, hasLength(2));
+    expect(all.map((t) => t.title), <String>[
+      'Second period',
+      'First period',
+    ]);
+    expect(all.first.periodId, isNot(first.id));
+  });
 }

@@ -23,13 +23,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetsTitle => 'Budgets';
 
   @override
+  String get categoriesAddTitle => 'New category';
+
+  @override
+  String get categoriesColor => 'Color';
+
+  @override
+  String get categoriesDeleteBody => 'This category will be deleted.';
+
+  @override
+  String get categoriesDeleteTitle => 'Delete category?';
+
+  @override
+  String categoriesDeleteWithTransactions(Object count) {
+    return 'This category is used by $count transactions. Choose a category to move them to.';
+  }
+
+  @override
+  String get categoriesDeleted => 'Category deleted';
+
+  @override
+  String get categoriesEditTitle => 'Edit category';
+
+  @override
+  String get categoriesEmptyBody =>
+      'Categories will appear here once they are seeded.';
+
+  @override
+  String get categoriesEmptyTitle => 'No categories yet';
+
+  @override
+  String get categoriesExpense => 'Expense categories';
+
+  @override
+  String get categoriesIcon => 'Icon';
+
+  @override
+  String get categoriesIncome => 'Income categories';
+
+  @override
+  String get categoriesMoveTo => 'Move transactions to';
+
+  @override
+  String get categoriesName => 'Name';
+
+  @override
+  String get categoriesSaved => 'Category saved';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String categoriesUsedBy(Object count) {
+    return '$count transactions';
+  }
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonAll => 'All';
+
+  @override
   String get commonCancel => 'Cancel';
+
+  @override
+  String get commonClose => 'Close';
 
   @override
   String get commonConfirm => 'Confirm';
 
   @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
   String get commonSave => 'Save';
+
+  @override
+  String get commonSearch => 'Search';
 
   @override
   String get currencyNameEGP => 'Egyptian Pound (EGP)';
@@ -44,7 +121,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyNameUSD => 'US Dollar (USD)';
 
   @override
+  String get errorCategoryAlreadyExists =>
+      'A category with this name already exists';
+
+  @override
+  String get errorCategoryHasTransactions =>
+      'This category is used by transactions. Move them to another category first.';
+
+  @override
+  String get errorCategoryMoveTargetInvalid =>
+      'The replacement category is not valid';
+
+  @override
+  String get errorCategoryNameRequired => 'A category name is required';
+
+  @override
+  String get errorCategoryNotFound => 'Category not found';
+
+  @override
   String get errorGeneric => 'An unexpected error occurred';
+
+  @override
+  String get errorPaymentMethodAlreadyExists =>
+      'A payment method with this name already exists';
+
+  @override
+  String get errorPaymentMethodNameRequired =>
+      'A payment method name is required';
+
+  @override
+  String get errorPaymentMethodNotFound => 'Payment method not found';
 
   @override
   String get errorPeriodAlreadyExists => 'A financial period already exists';
@@ -75,8 +181,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTransactionAmountInvalid => 'The amount is not valid';
 
   @override
+  String get errorTransactionCategoryRequired => 'Choose a category';
+
+  @override
   String get errorTransactionNoPeriodForDate =>
       'No financial period covers this date';
+
+  @override
+  String get errorTransactionNotFound => 'Transaction not found';
 
   @override
   String get errorTransactionTitleRequired => 'A title is required';
@@ -89,7 +201,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyTitle => 'No financial period yet';
 
   @override
+  String get homeExpensesByCategory => 'Expenses by category';
+
+  @override
+  String get homeExpensesChart => 'Expenses';
+
+  @override
   String get homeHistoryButton => 'Financial history';
+
+  @override
+  String get homeNoExpensesYet => 'No expenses in this period yet';
+
+  @override
+  String get homeNoTransactionsYet => 'No transactions in this period yet';
+
+  @override
+  String get homeRecentTransactions => 'Recent transactions';
 
   @override
   String get homeResetButton => 'Reset financial period';
@@ -99,6 +226,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeTitle => 'Home';
+
+  @override
+  String get homeViewAll => 'View all';
 
   @override
   String get languageArabic => 'Arabic';
@@ -120,6 +250,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navTransactions => 'Transactions';
+
+  @override
+  String get paymentMethodsAddTitle => 'New payment method';
+
+  @override
+  String get paymentMethodsDisabled => 'Disabled';
+
+  @override
+  String get paymentMethodsEditTitle => 'Edit payment method';
+
+  @override
+  String get paymentMethodsEmptyBody =>
+      'Payment methods will appear here once they are seeded.';
+
+  @override
+  String get paymentMethodsEmptyTitle => 'No payment methods yet';
+
+  @override
+  String get paymentMethodsName => 'Name';
+
+  @override
+  String get paymentMethodsSaved => 'Payment method saved';
+
+  @override
+  String get paymentMethodsTitle => 'Payment methods';
+
+  @override
+  String get paymentMethodsType => 'Type';
+
+  @override
+  String get paymentMethodsTypeBank => 'Bank Account';
+
+  @override
+  String get paymentMethodsTypeCash => 'Cash';
+
+  @override
+  String get paymentMethodsTypeCredit => 'Credit Card';
+
+  @override
+  String get paymentMethodsTypeDebit => 'Debit Card';
+
+  @override
+  String get paymentMethodsTypeOther => 'Other';
+
+  @override
+  String get paymentMethodsTypeWallet => 'Mobile Wallet';
 
   @override
   String get periodActive => 'Active';
@@ -211,10 +387,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetPeriodTitle => 'Reset financial period';
 
   @override
+  String get settingsCategories => 'Categories';
+
+  @override
   String get settingsCurrency => 'Currency';
 
   @override
   String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsPaymentMethods => 'Payment methods';
 
   @override
   String get settingsTheme => 'Theme';
@@ -252,12 +434,135 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalBalance => 'Total balance';
 
   @override
+  String get transactionAddCategory => 'New category';
+
+  @override
+  String get transactionAddTitle => 'Add transaction';
+
+  @override
+  String get transactionAmount => 'Amount';
+
+  @override
+  String get transactionCategory => 'Category';
+
+  @override
+  String get transactionDate => 'Date';
+
+  @override
+  String get transactionDescription => 'Description (optional)';
+
+  @override
+  String get transactionDetailsTitle => 'Transaction details';
+
+  @override
+  String get transactionEditTitle => 'Edit transaction';
+
+  @override
+  String get transactionNotes => 'Notes (optional)';
+
+  @override
+  String get transactionPaymentMethod => 'Payment method';
+
+  @override
+  String get transactionPaymentMethodNone => 'Not set';
+
+  @override
+  String get transactionTime => 'Time (optional)';
+
+  @override
+  String get transactionTimeNone => 'Not set';
+
+  @override
+  String get transactionTitleField => 'Title';
+
+  @override
+  String get transactionType => 'Type';
+
+  @override
+  String get transactionUnknownCategory => 'Unknown category';
+
+  @override
+  String get transactionsClearFilters => 'Clear filters';
+
+  @override
+  String get transactionsClosedPeriodWarning =>
+      'This date is inside a closed period. The transaction is kept in that period and the period stays closed.';
+
+  @override
+  String get transactionsDeleteBody =>
+      'This transaction will be permanently deleted.';
+
+  @override
+  String get transactionsDeleteTitle => 'Delete transaction?';
+
+  @override
+  String get transactionsDeleted => 'Transaction deleted';
+
+  @override
   String get transactionsEmptyBody =>
-      'Transactions you add will appear here, grouped by date. Adding transactions arrives in Phase 3.';
+      'Transactions you add will appear here, grouped by date.';
 
   @override
   String get transactionsEmptyTitle => 'No transactions yet';
 
   @override
+  String get transactionsFilterAllPeriods => 'All periods';
+
+  @override
+  String get transactionsFilterCategory => 'Category';
+
+  @override
+  String get transactionsFilterDateFrom => 'From';
+
+  @override
+  String get transactionsFilterDateTo => 'To';
+
+  @override
+  String get transactionsFilterExpense => 'Expense';
+
+  @override
+  String get transactionsFilterIncome => 'Income';
+
+  @override
+  String get transactionsFilterPaymentMethod => 'Payment method';
+
+  @override
+  String get transactionsFilterPeriod => 'Period';
+
+  @override
+  String get transactionsFilterType => 'Type';
+
+  @override
+  String get transactionsNoPeriod =>
+      'You need a financial period before adding transactions.';
+
+  @override
+  String get transactionsNoResults => 'No transactions match these filters';
+
+  @override
+  String get transactionsSaved => 'Transaction saved';
+
+  @override
+  String get transactionsSearchHint => 'Search by title or description';
+
+  @override
+  String get transactionsSort => 'Sort';
+
+  @override
+  String get transactionsSortAmountAsc => 'Lowest amount';
+
+  @override
+  String get transactionsSortAmountDesc => 'Highest amount';
+
+  @override
+  String get transactionsSortDateAsc => 'Oldest first';
+
+  @override
+  String get transactionsSortDateDesc => 'Newest first';
+
+  @override
   String get transactionsTitle => 'Transactions';
+
+  @override
+  String get transactionsUpdated => 'Transaction updated';
 }

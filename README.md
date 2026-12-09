@@ -46,8 +46,20 @@ over as the new period's opening balance.
   balance separation. Acceptance scenario passes as an integration
   test (Jan 5 – Feb 11, income 10,000 / expenses 4,000 / net 6,000,
   reset to Feb 12 with net 0 and real balance preserved).
-- **Phase 3 — Core Transactions:** dashboard, transactions, add/edit,
-  categories, payment methods.
+- **Phase 3 — Core Transactions (done):** full dashboard (real total
+  balance, active-period income/expenses/net, expenses chart from real
+  data with fl_chart, expenses by category, recent transactions),
+  transactions list grouped by day with search, filters (type,
+  category, payment method, period, date range) and sorting, unified
+  add/edit transaction screen (type, amount, category, title,
+  description, date, time, payment method, notes; category required,
+  zero amounts rejected, new category inline), transaction details
+  with edit/delete, categories (10 expense + 6 income defaults, icon
+  and color, delete-with-move to another category), payment methods
+  (5 defaults, add/edit/enable/disable, linked to transactions),
+  central quick-add button in the shell. Budget summary stays hidden
+  until budgets exist (Phase 4). `flutter analyze` clean,
+  `flutter test` 82/82 passed.
 - **Phase 4 — Financial Insights:** statistics, reports, budgets.
 - **Phase 5 — Advanced:** savings goals, recurring transactions.
 - **Phase 6 — Data Management:** backup/restore (JSON), CSV export.

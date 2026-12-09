@@ -23,13 +23,89 @@ class AppLocalizationsAr extends AppLocalizations {
   String get budgetsTitle => 'الميزانيات';
 
   @override
+  String get categoriesAddTitle => 'تصنيف جديد';
+
+  @override
+  String get categoriesColor => 'اللون';
+
+  @override
+  String get categoriesDeleteBody => 'سيتم حذف هذا التصنيف.';
+
+  @override
+  String get categoriesDeleteTitle => 'حذف التصنيف؟';
+
+  @override
+  String categoriesDeleteWithTransactions(Object count) {
+    return 'هذا التصنيف مستخدم في $count معاملة. اختر تصنيفًا لنقلها إليه.';
+  }
+
+  @override
+  String get categoriesDeleted => 'تم حذف التصنيف';
+
+  @override
+  String get categoriesEditTitle => 'تعديل التصنيف';
+
+  @override
+  String get categoriesEmptyBody => 'ستظهر التصنيفات هنا بعد إنشائها.';
+
+  @override
+  String get categoriesEmptyTitle => 'لا توجد تصنيفات بعد';
+
+  @override
+  String get categoriesExpense => 'تصنيفات المصروفات';
+
+  @override
+  String get categoriesIcon => 'الأيقونة';
+
+  @override
+  String get categoriesIncome => 'تصنيفات الدخل';
+
+  @override
+  String get categoriesMoveTo => 'نقل المعاملات إلى';
+
+  @override
+  String get categoriesName => 'الاسم';
+
+  @override
+  String get categoriesSaved => 'تم حفظ التصنيف';
+
+  @override
+  String get categoriesTitle => 'التصنيفات';
+
+  @override
+  String categoriesUsedBy(Object count) {
+    return '$count معاملة';
+  }
+
+  @override
+  String get commonAdd => 'إضافة';
+
+  @override
+  String get commonAll => 'الكل';
+
+  @override
   String get commonCancel => 'إلغاء';
+
+  @override
+  String get commonClose => 'إغلاق';
 
   @override
   String get commonConfirm => 'تأكيد';
 
   @override
+  String get commonDelete => 'حذف';
+
+  @override
+  String get commonDone => 'تم';
+
+  @override
+  String get commonEdit => 'تعديل';
+
+  @override
   String get commonSave => 'حفظ';
+
+  @override
+  String get commonSearch => 'بحث';
 
   @override
   String get currencyNameEGP => 'جنيه مصري (EGP)';
@@ -44,7 +120,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyNameUSD => 'دولار أمريكي (USD)';
 
   @override
+  String get errorCategoryAlreadyExists => 'يوجد تصنيف بهذا الاسم بالفعل';
+
+  @override
+  String get errorCategoryHasTransactions =>
+      'هذا التصنيف مستخدم في معاملات. انقلها إلى تصنيف آخر أولًا.';
+
+  @override
+  String get errorCategoryMoveTargetInvalid => 'التصنيف البديل غير صحيح';
+
+  @override
+  String get errorCategoryNameRequired => 'اسم التصنيف مطلوب';
+
+  @override
+  String get errorCategoryNotFound => 'التصنيف غير موجود';
+
+  @override
   String get errorGeneric => 'حدث خطأ غير متوقع';
+
+  @override
+  String get errorPaymentMethodAlreadyExists =>
+      'توجد طريقة دفع بهذا الاسم بالفعل';
+
+  @override
+  String get errorPaymentMethodNameRequired => 'اسم طريقة الدفع مطلوب';
+
+  @override
+  String get errorPaymentMethodNotFound => 'طريقة الدفع غير موجودة';
 
   @override
   String get errorPeriodAlreadyExists => 'توجد دورة مالية بالفعل';
@@ -74,8 +176,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorTransactionAmountInvalid => 'المبلغ غير صحيح';
 
   @override
+  String get errorTransactionCategoryRequired => 'اختر تصنيفًا';
+
+  @override
   String get errorTransactionNoPeriodForDate =>
       'لا توجد دورة مالية تغطي هذا التاريخ';
+
+  @override
+  String get errorTransactionNotFound => 'المعاملة غير موجودة';
 
   @override
   String get errorTransactionTitleRequired => 'العنوان مطلوب';
@@ -88,7 +196,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeEmptyTitle => 'لا توجد دورة مالية بعد';
 
   @override
+  String get homeExpensesByCategory => 'المصروفات حسب التصنيف';
+
+  @override
+  String get homeExpensesChart => 'المصروفات';
+
+  @override
   String get homeHistoryButton => 'الدورات السابقة';
+
+  @override
+  String get homeNoExpensesYet => 'لا توجد مصروفات في هذه الدورة بعد';
+
+  @override
+  String get homeNoTransactionsYet => 'لا توجد معاملات في هذه الدورة بعد';
+
+  @override
+  String get homeRecentTransactions => 'آخر المعاملات';
 
   @override
   String get homeResetButton => 'تصفير الدورة المالية';
@@ -98,6 +221,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeTitle => 'الرئيسية';
+
+  @override
+  String get homeViewAll => 'عرض الكل';
 
   @override
   String get languageArabic => 'العربية';
@@ -119,6 +245,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navTransactions => 'المعاملات';
+
+  @override
+  String get paymentMethodsAddTitle => 'طريقة دفع جديدة';
+
+  @override
+  String get paymentMethodsDisabled => 'معطلة';
+
+  @override
+  String get paymentMethodsEditTitle => 'تعديل طريقة الدفع';
+
+  @override
+  String get paymentMethodsEmptyBody => 'ستظهر طرق الدفع هنا بعد إنشائها.';
+
+  @override
+  String get paymentMethodsEmptyTitle => 'لا توجد طرق دفع بعد';
+
+  @override
+  String get paymentMethodsName => 'الاسم';
+
+  @override
+  String get paymentMethodsSaved => 'تم حفظ طريقة الدفع';
+
+  @override
+  String get paymentMethodsTitle => 'طرق الدفع';
+
+  @override
+  String get paymentMethodsType => 'النوع';
+
+  @override
+  String get paymentMethodsTypeBank => 'حساب بنكي';
+
+  @override
+  String get paymentMethodsTypeCash => 'نقدي';
+
+  @override
+  String get paymentMethodsTypeCredit => 'بطاقة ائتمانية';
+
+  @override
+  String get paymentMethodsTypeDebit => 'بطاقة خصم';
+
+  @override
+  String get paymentMethodsTypeOther => 'أخرى';
+
+  @override
+  String get paymentMethodsTypeWallet => 'محفظة إلكترونية';
 
   @override
   String get periodActive => 'نشطة';
@@ -209,10 +380,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resetPeriodTitle => 'تصفير الدورة المالية';
 
   @override
+  String get settingsCategories => 'التصنيفات';
+
+  @override
   String get settingsCurrency => 'العملة';
 
   @override
   String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsPaymentMethods => 'طرق الدفع';
 
   @override
   String get settingsTheme => 'المظهر';
@@ -250,12 +427,133 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalBalance => 'الرصيد الإجمالي';
 
   @override
+  String get transactionAddCategory => 'تصنيف جديد';
+
+  @override
+  String get transactionAddTitle => 'إضافة معاملة';
+
+  @override
+  String get transactionAmount => 'المبلغ';
+
+  @override
+  String get transactionCategory => 'التصنيف';
+
+  @override
+  String get transactionDate => 'التاريخ';
+
+  @override
+  String get transactionDescription => 'الوصف (اختياري)';
+
+  @override
+  String get transactionDetailsTitle => 'تفاصيل المعاملة';
+
+  @override
+  String get transactionEditTitle => 'تعديل المعاملة';
+
+  @override
+  String get transactionNotes => 'ملاحظات (اختياري)';
+
+  @override
+  String get transactionPaymentMethod => 'طريقة الدفع';
+
+  @override
+  String get transactionPaymentMethodNone => 'غير محددة';
+
+  @override
+  String get transactionTime => 'الوقت (اختياري)';
+
+  @override
+  String get transactionTimeNone => 'غير محدد';
+
+  @override
+  String get transactionTitleField => 'العنوان';
+
+  @override
+  String get transactionType => 'النوع';
+
+  @override
+  String get transactionUnknownCategory => 'تصنيف غير معروف';
+
+  @override
+  String get transactionsClearFilters => 'مسح الفلاتر';
+
+  @override
+  String get transactionsClosedPeriodWarning =>
+      'هذا التاريخ داخل دورة مغلقة. ستُحفظ المعاملة في تلك الدورة وتبقى الدورة مغلقة.';
+
+  @override
+  String get transactionsDeleteBody => 'سيتم حذف هذه المعاملة نهائيًا.';
+
+  @override
+  String get transactionsDeleteTitle => 'حذف المعاملة؟';
+
+  @override
+  String get transactionsDeleted => 'تم حذف المعاملة';
+
+  @override
   String get transactionsEmptyBody =>
-      'ستظهر المعاملات التي تضيفها هنا، مجمّعة حسب التاريخ. إضافة المعاملات تأتي في المرحلة الثالثة.';
+      'ستظهر المعاملات التي تضيفها هنا، مجمّعة حسب التاريخ.';
 
   @override
   String get transactionsEmptyTitle => 'لا توجد معاملات بعد';
 
   @override
+  String get transactionsFilterAllPeriods => 'كل الدورات';
+
+  @override
+  String get transactionsFilterCategory => 'التصنيف';
+
+  @override
+  String get transactionsFilterDateFrom => 'من';
+
+  @override
+  String get transactionsFilterDateTo => 'إلى';
+
+  @override
+  String get transactionsFilterExpense => 'مصروف';
+
+  @override
+  String get transactionsFilterIncome => 'دخل';
+
+  @override
+  String get transactionsFilterPaymentMethod => 'طريقة الدفع';
+
+  @override
+  String get transactionsFilterPeriod => 'الدورة المالية';
+
+  @override
+  String get transactionsFilterType => 'النوع';
+
+  @override
+  String get transactionsNoPeriod => 'تحتاج إلى دورة مالية قبل إضافة معاملات.';
+
+  @override
+  String get transactionsNoResults => 'لا توجد معاملات مطابقة لهذه الفلاتر';
+
+  @override
+  String get transactionsSaved => 'تم حفظ المعاملة';
+
+  @override
+  String get transactionsSearchHint => 'ابحث بالعنوان أو الوصف';
+
+  @override
+  String get transactionsSort => 'الترتيب';
+
+  @override
+  String get transactionsSortAmountAsc => 'الأقل مبلغًا';
+
+  @override
+  String get transactionsSortAmountDesc => 'الأعلى مبلغًا';
+
+  @override
+  String get transactionsSortDateAsc => 'الأقدم أولًا';
+
+  @override
+  String get transactionsSortDateDesc => 'الأحدث أولًا';
+
+  @override
   String get transactionsTitle => 'المعاملات';
+
+  @override
+  String get transactionsUpdated => 'تم تحديث المعاملة';
 }

@@ -119,11 +119,131 @@ abstract class AppLocalizations {
   /// **'Budgets'**
   String get budgetsTitle;
 
+  /// No description provided for @categoriesAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get categoriesAddTitle;
+
+  /// No description provided for @categoriesColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get categoriesColor;
+
+  /// No description provided for @categoriesDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This category will be deleted.'**
+  String get categoriesDeleteBody;
+
+  /// No description provided for @categoriesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category?'**
+  String get categoriesDeleteTitle;
+
+  /// No description provided for @categoriesDeleteWithTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is used by {count} transactions. Choose a category to move them to.'**
+  String categoriesDeleteWithTransactions(Object count);
+
+  /// No description provided for @categoriesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Category deleted'**
+  String get categoriesDeleted;
+
+  /// No description provided for @categoriesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get categoriesEditTitle;
+
+  /// No description provided for @categoriesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories will appear here once they are seeded.'**
+  String get categoriesEmptyBody;
+
+  /// No description provided for @categoriesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet'**
+  String get categoriesEmptyTitle;
+
+  /// No description provided for @categoriesExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense categories'**
+  String get categoriesExpense;
+
+  /// No description provided for @categoriesIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get categoriesIcon;
+
+  /// No description provided for @categoriesIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income categories'**
+  String get categoriesIncome;
+
+  /// No description provided for @categoriesMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move transactions to'**
+  String get categoriesMoveTo;
+
+  /// No description provided for @categoriesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get categoriesName;
+
+  /// No description provided for @categoriesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Category saved'**
+  String get categoriesSaved;
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTitle;
+
+  /// No description provided for @categoriesUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions'**
+  String categoriesUsedBy(Object count);
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// No description provided for @commonAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get commonAll;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
   /// **'Cancel'**
   String get commonCancel;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
 
   /// No description provided for @commonConfirm.
   ///
@@ -131,11 +251,35 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get commonConfirm;
 
+  /// No description provided for @commonDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
   /// No description provided for @commonSave.
   ///
   /// In en, this message translates to:
   /// **'Save'**
   String get commonSave;
+
+  /// No description provided for @commonSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get commonSearch;
 
   /// No description provided for @currencyNameEGP.
   ///
@@ -161,11 +305,59 @@ abstract class AppLocalizations {
   /// **'US Dollar (USD)'**
   String get currencyNameUSD;
 
+  /// No description provided for @errorCategoryAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A category with this name already exists'**
+  String get errorCategoryAlreadyExists;
+
+  /// No description provided for @errorCategoryHasTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is used by transactions. Move them to another category first.'**
+  String get errorCategoryHasTransactions;
+
+  /// No description provided for @errorCategoryMoveTargetInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The replacement category is not valid'**
+  String get errorCategoryMoveTargetInvalid;
+
+  /// No description provided for @errorCategoryNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A category name is required'**
+  String get errorCategoryNameRequired;
+
+  /// No description provided for @errorCategoryNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Category not found'**
+  String get errorCategoryNotFound;
+
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:
   /// **'An unexpected error occurred'**
   String get errorGeneric;
+
+  /// No description provided for @errorPaymentMethodAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment method with this name already exists'**
+  String get errorPaymentMethodAlreadyExists;
+
+  /// No description provided for @errorPaymentMethodNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment method name is required'**
+  String get errorPaymentMethodNameRequired;
+
+  /// No description provided for @errorPaymentMethodNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method not found'**
+  String get errorPaymentMethodNotFound;
 
   /// No description provided for @errorPeriodAlreadyExists.
   ///
@@ -215,11 +407,23 @@ abstract class AppLocalizations {
   /// **'The amount is not valid'**
   String get errorTransactionAmountInvalid;
 
+  /// No description provided for @errorTransactionCategoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get errorTransactionCategoryRequired;
+
   /// No description provided for @errorTransactionNoPeriodForDate.
   ///
   /// In en, this message translates to:
   /// **'No financial period covers this date'**
   String get errorTransactionNoPeriodForDate;
+
+  /// No description provided for @errorTransactionNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction not found'**
+  String get errorTransactionNotFound;
 
   /// No description provided for @errorTransactionTitleRequired.
   ///
@@ -239,11 +443,41 @@ abstract class AppLocalizations {
   /// **'No financial period yet'**
   String get homeEmptyTitle;
 
+  /// No description provided for @homeExpensesByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses by category'**
+  String get homeExpensesByCategory;
+
+  /// No description provided for @homeExpensesChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get homeExpensesChart;
+
   /// No description provided for @homeHistoryButton.
   ///
   /// In en, this message translates to:
   /// **'Financial history'**
   String get homeHistoryButton;
+
+  /// No description provided for @homeNoExpensesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses in this period yet'**
+  String get homeNoExpensesYet;
+
+  /// No description provided for @homeNoTransactionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this period yet'**
+  String get homeNoTransactionsYet;
+
+  /// No description provided for @homeRecentTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent transactions'**
+  String get homeRecentTransactions;
 
   /// No description provided for @homeResetButton.
   ///
@@ -262,6 +496,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Home'**
   String get homeTitle;
+
+  /// No description provided for @homeViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get homeViewAll;
 
   /// No description provided for @languageArabic.
   ///
@@ -304,6 +544,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get navTransactions;
+
+  /// No description provided for @paymentMethodsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New payment method'**
+  String get paymentMethodsAddTitle;
+
+  /// No description provided for @paymentMethodsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get paymentMethodsDisabled;
+
+  /// No description provided for @paymentMethodsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment method'**
+  String get paymentMethodsEditTitle;
+
+  /// No description provided for @paymentMethodsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods will appear here once they are seeded.'**
+  String get paymentMethodsEmptyBody;
+
+  /// No description provided for @paymentMethodsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment methods yet'**
+  String get paymentMethodsEmptyTitle;
+
+  /// No description provided for @paymentMethodsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get paymentMethodsName;
+
+  /// No description provided for @paymentMethodsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method saved'**
+  String get paymentMethodsSaved;
+
+  /// No description provided for @paymentMethodsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods'**
+  String get paymentMethodsTitle;
+
+  /// No description provided for @paymentMethodsType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get paymentMethodsType;
+
+  /// No description provided for @paymentMethodsTypeBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Account'**
+  String get paymentMethodsTypeBank;
+
+  /// No description provided for @paymentMethodsTypeCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentMethodsTypeCash;
+
+  /// No description provided for @paymentMethodsTypeCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Card'**
+  String get paymentMethodsTypeCredit;
+
+  /// No description provided for @paymentMethodsTypeDebit.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit Card'**
+  String get paymentMethodsTypeDebit;
+
+  /// No description provided for @paymentMethodsTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get paymentMethodsTypeOther;
+
+  /// No description provided for @paymentMethodsTypeWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Wallet'**
+  String get paymentMethodsTypeWallet;
 
   /// No description provided for @periodActive.
   ///
@@ -479,6 +809,12 @@ abstract class AppLocalizations {
   /// **'Reset financial period'**
   String get resetPeriodTitle;
 
+  /// No description provided for @settingsCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get settingsCategories;
+
   /// No description provided for @settingsCurrency.
   ///
   /// In en, this message translates to:
@@ -490,6 +826,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get settingsLanguage;
+
+  /// No description provided for @settingsPaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods'**
+  String get settingsPaymentMethods;
 
   /// No description provided for @settingsTheme.
   ///
@@ -557,10 +899,136 @@ abstract class AppLocalizations {
   /// **'Total balance'**
   String get totalBalance;
 
+  /// No description provided for @transactionAddCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get transactionAddCategory;
+
+  /// No description provided for @transactionAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transaction'**
+  String get transactionAddTitle;
+
+  /// No description provided for @transactionAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get transactionAmount;
+
+  /// No description provided for @transactionCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get transactionCategory;
+
+  /// No description provided for @transactionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get transactionDate;
+
+  /// No description provided for @transactionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get transactionDescription;
+
+  /// No description provided for @transactionDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction details'**
+  String get transactionDetailsTitle;
+
+  /// No description provided for @transactionEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit transaction'**
+  String get transactionEditTitle;
+
+  /// No description provided for @transactionNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get transactionNotes;
+
+  /// No description provided for @transactionPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get transactionPaymentMethod;
+
+  /// No description provided for @transactionPaymentMethodNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get transactionPaymentMethodNone;
+
+  /// No description provided for @transactionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time (optional)'**
+  String get transactionTime;
+
+  /// No description provided for @transactionTimeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get transactionTimeNone;
+
+  /// No description provided for @transactionTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get transactionTitleField;
+
+  /// No description provided for @transactionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get transactionType;
+
+  /// No description provided for @transactionUnknownCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown category'**
+  String get transactionUnknownCategory;
+
+  /// No description provided for @transactionsClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get transactionsClearFilters;
+
+  /// No description provided for @transactionsClosedPeriodWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is inside a closed period. The transaction is kept in that period and the period stays closed.'**
+  String get transactionsClosedPeriodWarning;
+
+  /// No description provided for @transactionsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction will be permanently deleted.'**
+  String get transactionsDeleteBody;
+
+  /// No description provided for @transactionsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transaction?'**
+  String get transactionsDeleteTitle;
+
+  /// No description provided for @transactionsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted'**
+  String get transactionsDeleted;
+
   /// No description provided for @transactionsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Transactions you add will appear here, grouped by date. Adding transactions arrives in Phase 3.'**
+  /// **'Transactions you add will appear here, grouped by date.'**
   String get transactionsEmptyBody;
 
   /// No description provided for @transactionsEmptyTitle.
@@ -569,11 +1037,125 @@ abstract class AppLocalizations {
   /// **'No transactions yet'**
   String get transactionsEmptyTitle;
 
+  /// No description provided for @transactionsFilterAllPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'All periods'**
+  String get transactionsFilterAllPeriods;
+
+  /// No description provided for @transactionsFilterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get transactionsFilterCategory;
+
+  /// No description provided for @transactionsFilterDateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get transactionsFilterDateFrom;
+
+  /// No description provided for @transactionsFilterDateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get transactionsFilterDateTo;
+
+  /// No description provided for @transactionsFilterExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get transactionsFilterExpense;
+
+  /// No description provided for @transactionsFilterIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get transactionsFilterIncome;
+
+  /// No description provided for @transactionsFilterPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get transactionsFilterPaymentMethod;
+
+  /// No description provided for @transactionsFilterPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get transactionsFilterPeriod;
+
+  /// No description provided for @transactionsFilterType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get transactionsFilterType;
+
+  /// No description provided for @transactionsNoPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'You need a financial period before adding transactions.'**
+  String get transactionsNoPeriod;
+
+  /// No description provided for @transactionsNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions match these filters'**
+  String get transactionsNoResults;
+
+  /// No description provided for @transactionsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved'**
+  String get transactionsSaved;
+
+  /// No description provided for @transactionsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title or description'**
+  String get transactionsSearchHint;
+
+  /// No description provided for @transactionsSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get transactionsSort;
+
+  /// No description provided for @transactionsSortAmountAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest amount'**
+  String get transactionsSortAmountAsc;
+
+  /// No description provided for @transactionsSortAmountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest amount'**
+  String get transactionsSortAmountDesc;
+
+  /// No description provided for @transactionsSortDateAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get transactionsSortDateAsc;
+
+  /// No description provided for @transactionsSortDateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get transactionsSortDateDesc;
+
   /// No description provided for @transactionsTitle.
   ///
   /// In en, this message translates to:
   /// **'Transactions'**
   String get transactionsTitle;
+
+  /// No description provided for @transactionsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction updated'**
+  String get transactionsUpdated;
 }
 
 class _AppLocalizationsDelegate

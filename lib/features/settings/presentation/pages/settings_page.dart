@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../categories/presentation/pages/categories_page.dart';
+import '../../../payment_methods/presentation/pages/payment_methods_page.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_state.dart';
 
@@ -80,6 +82,27 @@ class SettingsPage extends StatelessWidget {
                       value: ThemeMode.system,
                     ),
                   ],
+                ),
+              ),
+              _SectionHeader(l10n.settingsCategories),
+              ListTile(
+                leading: const Icon(Icons.category_outlined),
+                title: Text(l10n.categoriesTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CategoriesPage(),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.payments_outlined),
+                title: Text(l10n.paymentMethodsTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PaymentMethodsPage(),
+                  ),
                 ),
               ),
             ],

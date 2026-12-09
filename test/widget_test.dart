@@ -6,8 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_expense_tracker/app.dart';
 import 'package:personal_expense_tracker/core/di/injection.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
+import 'package:personal_expense_tracker/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:personal_expense_tracker/features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import 'package:personal_expense_tracker/features/periods/presentation/cubit/periods_cubit.dart';
 import 'package:personal_expense_tracker/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:personal_expense_tracker/features/transactions/presentation/cubit/transactions_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -32,6 +35,15 @@ void main() {
           ),
           BlocProvider<PeriodsCubit>(
             create: (_) => getIt<PeriodsCubit>()..load(),
+          ),
+          BlocProvider<TransactionsCubit>(
+            create: (_) => getIt<TransactionsCubit>()..load(),
+          ),
+          BlocProvider<CategoriesCubit>(
+            create: (_) => getIt<CategoriesCubit>()..load(),
+          ),
+          BlocProvider<PaymentMethodsCubit>(
+            create: (_) => getIt<PaymentMethodsCubit>()..load(),
           ),
         ],
         child: const ExpenseTrackerApp(),

@@ -158,6 +158,18 @@ class PeriodsCubit extends Cubit<PeriodsState> {
     );
   }
 
+  /// Reloads the overview without showing the loading spinner, for
+  /// use after a transaction changed (totals move but the screen
+  /// should not flash).
+  Future<void> refresh() async {
+    try {
+      final overview = await _getPeriodsOverview();
+      emit(state.copyWith(overview: overview));
+    } on Failure catch (failure) {
+      emit(state.copyWith(errorCode: failure.message));
+    }
+  }
+
   void clearError() => emit(state.copyWith(clearError: true));
 
   void clearJustReset() => emit(state.copyWith(justReset: false));

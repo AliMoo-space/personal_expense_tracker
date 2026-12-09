@@ -19,6 +19,7 @@ class Transaction extends Equatable {
     required this.description,
     required this.date,
     required this.time,
+    required this.paymentMethodId,
     required this.notes,
     required this.createdAt,
     required this.updatedAt,
@@ -37,6 +38,9 @@ class Transaction extends Equatable {
 
   /// Optional time of day as 'HH:mm'.
   final String? time;
+
+  /// Payment method used, or null when none was recorded.
+  final int? paymentMethodId;
   final String? notes;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -52,6 +56,7 @@ class Transaction extends Equatable {
     description,
     date,
     time,
+    paymentMethodId,
     notes,
     createdAt,
     updatedAt,

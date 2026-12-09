@@ -1,0 +1,248 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/errors/failures.dart';
+import '../../../../domain/entities/transaction.dart';
+import '../../../../domain/entities/transaction_filter.dart';
+import '../../../../domain/repositories/period_repository.dart';
+import '../../../../domain/repositories/transaction_repository.dart';
+import '../../../../domain/services/transaction_stats.dart';
+import 'transactions_state.dart';
+
+/// Owns transaction state: loading, filtering, adding, editing and
+/// deleting. All money and period rules live in the domain/data
+/// layers; this cubit only orchestrates and turns failures into error
+/// codes for the UI.
+///
+/// The list filter defaults to the active period; the user can switch
+/// to any period or to all periods. After every mutation the list is
+/// reloaded so the dashboard, the list and the period totals all stay
+/// in sync (the UI also refreshes [PeriodsCubit] so its summaries
+/// update too).
+class TransactionsCubit extends Cubit<TransactionsState> {
+  TransactionsCubit(this._transactions, this._periods)
+    : super(TransactionsState.initial());
+
+  final TransactionRepository _transactions;
+  final PeriodRepository _periods;
+
+  Future<void> load() async {
+    emit(state.copyWith(isLoading: true, clearError: true));
+    try {
+      final all = await _transactions.getAllTransactions();
+      final active = await _periods.getActivePeriod();
+      final filter = state.filter.periodId == null && active != null
+          ? state.filter.copyWith(periodId: active.id)
+          : state.filter;
+      emit(
+        state.copyWith(
+          transactions: all,
+          filter: filter,
+          isLoading: false,
+        ),
+      );
+    } on Failure catch (failure) {
+      emit(state.copyWith(isLoading: false, errorCode: failure.message));
+    } catch (_) {
+      emit(state.copyWith(isLoading: false, errorCode: 'error_generic'));
+    }
+  }
+
+  // -- filters -----------------------------------------------------------
+
+  void setQuery(String query) =>
+      emit(state.copyWith(filter: state.filter.copyWith(query: query)));
+
+  void setTypeFilter(TransactionType? type) => emit(
+    state.copyWith(
+      filter: state.filter.copyWith(type: type, clearType: type == null),
+    ),
+  );
+
+  void setCategoryFilter(int? categoryId) => emit(
+    state.copyWith(
+      filter: state.filter.copyWith(
+        categoryId: categoryId,
+        clearCategory: categoryId == null,
+      ),
+    ),
+  );
+
+  void setPaymentMethodFilter(int? paymentMethodId) => emit(
+    state.copyWith(
+      filter: state.filter.copyWith(
+        paymentMethodId: paymentMethodId,
+        clearPaymentMethod: paymentMethodId == null,
+      ),
+    ),
+  );
+
+  void setPeriodFilter(int? periodId) => emit(
+    state.copyWith(
+      filter: state.filter.copyWith(
+        periodId: periodId,
+        clearPeriod: periodId == null,
+      ),
+    ),
+  );
+
+  void setDateRange(DateTime? from, DateTime? to) => emit(
+    state.copyWith(
+      filter: state.filter.copyWith(
+        from: from,
+        clearFrom: from == null,
+        to: to,
+        clearTo: to == null,
+      ),
+    ),
+  );
+
+  void setSort(TransactionSort sort) =>
+      emit(state.copyWith(filter: state.filter.copyWith(sort: sort)));
+
+  /// Resets every filter except the period, which goes back to the
+  /// active period when there is one.
+  Future<void> clearFilters() async {
+    final active = await _periods.getActivePeriod();
+    emit(
+      state.copyWith(
+        filter: TransactionFilter(periodId: active?.id),
+      ),
+    );
+  }
+
+  // -- derived data for the dashboard -----------------------------------
+
+  /// Transactions of one period, newest first.
+  List<Transaction> transactionsForPeriod(int periodId) =>
+      state.transactions
+          .where((t) => t.periodId == periodId)
+          .toList()
+        ..sort(
+          (a, b) => b.date.compareTo(a.date) == 0
+              ? b.id.compareTo(a.id)
+              : b.date.compareTo(a.date),
+        );
+
+  /// The newest [limit] transactions of one period.
+  List<Transaction> recentForPeriod(int periodId, {int limit = 5}) {
+    final list = transactionsForPeriod(periodId);
+    return list.length <= limit ? list : list.sublist(0, limit);
+  }
+
+  /// Chart bars of one period's expenses (daily, weekly for long
+  /// periods). The end is capped at today so future days never show.
+  List<ExpenseBarPoint> expenseBarsForPeriod(
+    int periodId,
+    DateTime start,
+    DateTime? end,
+  ) {
+    final now = DateTime.now();
+    final effectiveEnd = end ?? now;
+    return TransactionStats.dailyExpenseBars(
+      transactions: transactionsForPeriod(periodId),
+      start: start,
+      end: effectiveEnd.isAfter(now) ? now : effectiveEnd,
+    );
+  }
+
+  // -- mutations ---------------------------------------------------------
+
+  /// Adds a transaction. Returns the stored result, or null when it
+  /// failed (the error code is in the state). The caller checks
+  /// [AddTransactionResult.wasClosedPeriod] to warn the user.
+  Future<AddTransactionResult?> addTransaction({
+    required TransactionType type,
+    required int amountMinor,
+    required int categoryId,
+    required String title,
+    required DateTime date,
+    String? description,
+    String? time,
+    int? paymentMethodId,
+    String? notes,
+  }) async {
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      final result = await _transactions.addTransaction(
+        type: type,
+        amountMinor: amountMinor,
+        categoryId: categoryId,
+        title: title,
+        date: date,
+        description: description,
+        time: time,
+        paymentMethodId: paymentMethodId,
+        notes: notes,
+      );
+      await _reloadAfterMutation();
+      return result;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return null;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return null;
+    }
+  }
+
+  /// Updates a transaction. Same return contract as [addTransaction].
+  Future<AddTransactionResult?> updateTransaction({
+    required int id,
+    required TransactionType type,
+    required int amountMinor,
+    required int categoryId,
+    required String title,
+    required DateTime date,
+    String? description,
+    String? time,
+    int? paymentMethodId,
+    String? notes,
+  }) async {
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      final result = await _transactions.updateTransaction(
+        id: id,
+        type: type,
+        amountMinor: amountMinor,
+        categoryId: categoryId,
+        title: title,
+        date: date,
+        description: description,
+        time: time,
+        paymentMethodId: paymentMethodId,
+        notes: notes,
+      );
+      await _reloadAfterMutation();
+      return result;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return null;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return null;
+    }
+  }
+
+  /// Deletes a transaction. Returns false when it failed.
+  Future<bool> deleteTransaction(int id) async {
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      await _transactions.deleteTransaction(id);
+      await _reloadAfterMutation();
+      return true;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
+    }
+  }
+
+  Future<void> _reloadAfterMutation() async {
+    final all = await _transactions.getAllTransactions();
+    emit(state.copyWith(transactions: all, isSaving: false));
+  }
+
+  void clearError() => emit(state.copyWith(clearError: true));
+}

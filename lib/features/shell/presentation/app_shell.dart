@@ -1,16 +1,26 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../budgets/presentation/pages/budgets_page.dart';
 import '../../home/presentation/pages/home_page.dart';
+import '../../periods/presentation/cubit/periods_cubit.dart';
 import '../../settings/presentation/pages/settings_page.dart';
 import '../../statistics/presentation/pages/statistics_page.dart';
+import '../../transactions/presentation/cubit/transactions_cubit.dart';
+import '../../transactions/presentation/cubit/transactions_state.dart';
+import '../../transactions/presentation/pages/add_edit_transaction_page.dart';
 import '../../transactions/presentation/pages/transactions_page.dart';
 
 /// Bottom-navigation shell: Home / Transactions / Statistics / Budgets /
-/// Settings. The selected tab index is local UI state only (not feature
-/// state), so a plain [StatefulWidget] is used here; all feature state
-/// lives in Cubits.
+/// Settings, with a central quick-add button for a new transaction.
+/// The selected tab index is local UI state only (not feature state),
+/// so a plain [StatefulWidget] is used here; all feature state lives
+/// in Cubits.
+///
+/// Period totals refresh silently whenever the transaction list
+/// changes, so the dashboard never shows stale numbers after an
+/// add/edit/delete made from any screen.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -21,51 +31,81 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
 
-  static const List<Widget> _pages = <Widget>[
-    HomePage(),
-    TransactionsPage(),
-    StatisticsPage(),
-    BudgetsPage(),
-    SettingsPage(),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (int index) {
-          setState(() => _currentIndex = index);
-        },
-        destinations: <NavigationDestination>[
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.receipt_long_outlined),
-            selectedIcon: const Icon(Icons.receipt_long),
-            label: l10n.navTransactions,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.bar_chart_outlined),
-            selectedIcon: const Icon(Icons.bar_chart),
-            label: l10n.navStatistics,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: const Icon(Icons.account_balance_wallet),
-            label: l10n.navBudgets,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
-            label: l10n.navSettings,
-          ),
-        ],
+    return BlocListener<TransactionsCubit, TransactionsState>(
+      listenWhen:
+          (TransactionsState previous, TransactionsState current) =>
+              previous.transactions != current.transactions,
+      listener: (BuildContext context, TransactionsState state) {
+        context.read<PeriodsCubit>().refresh();
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _currentIndex,
+          children: <Widget>[
+            HomePage(
+              onViewAllTransactions: () =>
+                  setState(() => _currentIndex = 1),
+            ),
+            const TransactionsPage(),
+            const StatisticsPage(),
+            const BudgetsPage(),
+            const SettingsPage(),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () async {
+            final saved = await Navigator.of(context).push<bool>(
+              MaterialPageRoute<bool>(
+                builder: (_) => const AddEditTransactionPage(),
+              ),
+            );
+            if (saved == true && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.transactionsSaved)),
+              );
+            }
+          },
+          icon: const Icon(Icons.add),
+          label: Text(l10n.transactionAddTitle),
+        ),
+        floatingActionButtonLocation:
+            FloatingActionButtonLocation.centerFloat,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: (int index) {
+            setState(() => _currentIndex = index);
+          },
+          destinations: <NavigationDestination>[
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: l10n.navHome,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.receipt_long_outlined),
+              selectedIcon: const Icon(Icons.receipt_long),
+              label: l10n.navTransactions,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.bar_chart_outlined),
+              selectedIcon: const Icon(Icons.bar_chart),
+              label: l10n.navStatistics,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              selectedIcon: const Icon(Icons.account_balance_wallet),
+              label: l10n.navBudgets,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: l10n.navSettings,
+            ),
+          ],
+        ),
       ),
     );
   }

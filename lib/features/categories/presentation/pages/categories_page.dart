@@ -1,0 +1,247 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+
+import '../../../../core/utils/category_icons.dart';
+import '../../../../domain/entities/category.dart';
+import '../../../periods/presentation/widgets/period_error_text.dart';
+import '../../../common/widgets/empty_state.dart';
+import '../../../transactions/presentation/cubit/transactions_cubit.dart';
+import '../cubit/categories_cubit.dart';
+import '../cubit/categories_state.dart';
+import '../widgets/category_form_dialog.dart';
+
+/// Manage categories, split into income and expense.
+///
+/// Deleting a category that transactions use moves those
+/// transactions to a replacement category of the same type first
+/// (chosen in the confirmation dialog); the move and the delete run
+/// in one database transaction.
+class CategoriesPage extends StatelessWidget {
+  const CategoriesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.categoriesTitle)),
+      body: BlocListener<CategoriesCubit, CategoriesState>(
+        listener: (BuildContext context, CategoriesState state) {
+          if (state.errorCode != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(periodErrorMessage(l10n, state.errorCode!)),
+              ),
+            );
+            context.read<CategoriesCubit>().clearError();
+          }
+        },
+        child: BlocBuilder<CategoriesCubit, CategoriesState>(
+          builder: (BuildContext context, CategoriesState state) {
+            if (state.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state.categories.isEmpty) {
+              return EmptyState(
+                icon: Icons.category_outlined,
+                title: l10n.categoriesEmptyTitle,
+                body: l10n.categoriesEmptyBody,
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 16),
+              children: <Widget>[
+                _Section(
+                  title: l10n.categoriesIncome,
+                  categories: state.incomeCategories,
+                  type: CategoryType.income,
+                ),
+                _Section(
+                  title: l10n.categoriesExpense,
+                  categories: state.expenseCategories,
+                  type: CategoryType.expense,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.title,
+    required this.categories,
+    required this.type,
+  });
+
+  final String title;
+  final List<Category> categories;
+  final CategoryType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () =>
+                    showCategoryFormDialog(context, type: type),
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(l10n.commonAdd),
+              ),
+            ],
+          ),
+        ),
+        for (final category in categories)
+          _CategoryRow(category: category),
+      ],
+    );
+  }
+}
+
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.category});
+
+  final Category category;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final color = Color(category.color);
+    final usedBy = context
+        .watch<TransactionsCubit>()
+        .state
+        .transactions
+        .where((t) => t.categoryId == category.id)
+        .length;
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: color.withValues(alpha: 0.15),
+        child: Icon(CategoryIcons.fromName(category.icon), color: color),
+      ),
+      title: Text(category.name),
+      subtitle: usedBy == 0
+          ? null
+          : Text(l10n.categoriesUsedBy(usedBy)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            tooltip: l10n.commonEdit,
+            onPressed: () => showCategoryFormDialog(
+              context,
+              type: category.type,
+              existing: category,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: l10n.commonDelete,
+            onPressed: () => _confirmDelete(context, usedBy),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context, int usedBy) async {
+    final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<CategoriesCubit>();
+    int? moveToId;
+    final targets = cubit.state.moveTargetsFor(category);
+    if (usedBy > 0 && targets.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            periodErrorMessage(l10n, 'category_has_transactions'),
+          ),
+        ),
+      );
+      return;
+    }
+    moveToId = targets.isEmpty ? null : targets.first.id;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => StatefulBuilder(
+        builder: (BuildContext context, StateSetter setDialogState) =>
+            AlertDialog(
+              title: Text(l10n.categoriesDeleteTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    usedBy > 0
+                        ? l10n.categoriesDeleteWithTransactions(usedBy)
+                        : l10n.categoriesDeleteBody,
+                  ),
+                  if (usedBy > 0) ...<Widget>[
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<int>(
+                      key: ValueKey<int?>(moveToId),
+                      initialValue: moveToId,
+                      decoration: InputDecoration(
+                        labelText: l10n.categoriesMoveTo,
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: <DropdownMenuItem<int>>[
+                        for (final target in targets)
+                          DropdownMenuItem<int>(
+                            value: target.id,
+                            child: Text(target.name),
+                          ),
+                      ],
+                      onChanged: (int? value) =>
+                          setDialogState(() => moveToId = value),
+                    ),
+                  ],
+                ],
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.commonCancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
+                  child: Text(l10n.commonDelete),
+                ),
+              ],
+            ),
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final ok = await cubit.deleteCategory(
+      category.id,
+      moveTransactionsToId: moveToId,
+    );
+    if (!context.mounted) return;
+    if (ok) {
+      // Transactions may have moved to another category.
+      await context.read<TransactionsCubit>().load();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.categoriesDeleted)),
+        );
+      }
+    }
+  }
+}

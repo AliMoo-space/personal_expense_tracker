@@ -1,9 +1,13 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../domain/services/transaction_stats.dart';
+import '../../../categories/presentation/cubit/categories_cubit.dart';
 import '../../../common/widgets/empty_state.dart';
 import '../../../periods/presentation/cubit/periods_cubit.dart';
 import '../../../periods/presentation/cubit/periods_state.dart';
@@ -11,16 +15,23 @@ import '../../../periods/presentation/pages/periods_page.dart';
 import '../../../periods/presentation/pages/reset_period_page.dart';
 import '../../../periods/presentation/pages/start_first_period_page.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
+import '../../../transactions/presentation/cubit/transactions_cubit.dart';
+import '../../../transactions/presentation/widgets/transaction_tile.dart';
+import '../../../transactions/presentation/pages/transaction_details_page.dart';
 
-/// Home dashboard (Phase 2).
+/// Home dashboard (Phase 3).
 ///
 /// Every number depends on the currently active financial period:
 /// total real balance (never zeroed by a reset), the period's income,
-/// expenses and net movement, plus the period's name and dates. The
-/// reset and history actions live here for quick access. Charts and
-/// recent transactions arrive in Phases 3-4.
+/// expenses and net movement, a chart of the period's expenses, the
+/// expenses by category, and the most recent transactions — all from
+/// real data, updating automatically after any add/edit/delete. The
+/// budget summary stays hidden until budgets exist (Phase 4).
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, this.onViewAllTransactions});
+
+  /// Switches the shell to the Transactions tab.
+  final VoidCallback? onViewAllTransactions;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +46,8 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.homeTitle)),
       body: BlocBuilder<PeriodsCubit, PeriodsState>(
         builder: (BuildContext context, PeriodsState state) {
-          if (state.isLoading) {
+          final txCubit = context.watch<TransactionsCubit>();
+          if (state.isLoading || txCubit.state.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
           final overview = state.overview;
@@ -65,13 +77,29 @@ class HomePage extends StatelessWidget {
               ],
             );
           }
+          final categories = context
+              .watch<CategoriesCubit>()
+              .state
+              .categories;
+          final periodTx = txCubit.transactionsForPeriod(active.id);
+          final bars = txCubit.expenseBarsForPeriod(
+            active.id,
+            active.startDate,
+            active.endDate,
+          );
+          final byCategory = TransactionStats.expenseByCategory(
+            periodTx,
+            categories,
+          );
+          final recent = txCubit.recentForPeriod(active.id);
+          final hasExpenses = bars.any((b) => b.totalMinor > 0);
           final range = active.endDate == null
               ? '${dateFormat.format(active.startDate)} — '
                     '${l10n.periodOpenEnded}'
               : '${dateFormat.format(active.startDate)} — '
                     '${dateFormat.format(active.endDate!)}';
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: <Widget>[
               Card(
                 child: Padding(
@@ -122,6 +150,109 @@ class HomePage extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        l10n.homeExpensesChart,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      if (!hasExpenses)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24),
+                          child: Center(
+                            child: Text(l10n.homeNoExpensesYet),
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          height: 180,
+                          child: _ExpensesChart(
+                            bars: bars,
+                            currencyCode: currencyCode,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (byCategory.isNotEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          l10n.homeExpensesByCategory,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        for (final entry in byCategory)
+                          _CategoryExpenseRow(
+                            entry: entry,
+                            currencyCode: currencyCode,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (byCategory.isNotEmpty) const SizedBox(height: 16),
+              Card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            l10n.homeRecentTransactions,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          if (recent.isNotEmpty)
+                            TextButton(
+                              onPressed: onViewAllTransactions,
+                              child: Text(l10n.homeViewAll),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (recent.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: Text(l10n.homeNoTransactionsYet),
+                      )
+                    else
+                      for (final transaction in recent)
+                        TransactionTile(
+                          transaction: transaction,
+                          category: categories
+                              .where(
+                                (c) => c.id == transaction.categoryId,
+                              )
+                              .firstOrNull,
+                          paymentMethod: null,
+                          currencyCode: currencyCode,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TransactionDetailsPage(
+                                transaction: transaction,
+                              ),
+                            ),
+                          ),
+                        ),
+                    const SizedBox(height: 8),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
@@ -181,6 +312,131 @@ class _AmountRow extends StatelessWidget {
           Text(
             Money.format(minor, currencyCode: currencyCode),
             style: style,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpensesChart extends StatelessWidget {
+  const _ExpensesChart({required this.bars, required this.currencyCode});
+
+  final List<ExpenseBarPoint> bars;
+  final String currencyCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return BarChart(
+      BarChartData(
+        barGroups: <BarChartGroupData>[
+          for (var i = 0; i < bars.length; i++)
+            BarChartGroupData(
+              x: i,
+              barRods: <BarChartRodData>[
+                BarChartRodData(
+                  toY: Money.toMajor(bars[i].totalMinor),
+                  color: color,
+                  width: 12,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(4),
+                  ),
+                ),
+              ],
+            ),
+        ],
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          leftTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (double value, TitleMeta meta) {
+                final index = value.toInt();
+                if (index < 0 || index >= bars.length) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    bars[index].label,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        gridData: const FlGridData(show: false),
+        borderData: FlBorderData(show: false),
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipItem:
+                (
+                  BarChartGroupData group,
+                  int groupIndex,
+                  BarChartRodData rod,
+                  int rodIndex,
+                ) => BarTooltipItem(
+                  Money.format(bars[groupIndex].totalMinor,
+                      currencyCode: currencyCode),
+                  TextStyle(
+                    color: Theme.of(context).colorScheme.onInverseSurface,
+                  ),
+                ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryExpenseRow extends StatelessWidget {
+  const _CategoryExpenseRow({required this.entry, required this.currencyCode});
+
+  final CategoryExpense entry;
+  final String currencyCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Color(entry.category.color);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                CategoryIcons.fromName(entry.category.icon),
+                color: color,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(entry.category.name)),
+              Text(
+                Money.format(entry.totalMinor, currencyCode: currencyCode),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 8),
+              Text('${(entry.share * 100).round()}%'),
+            ],
+          ),
+          const SizedBox(height: 4),
+          LinearProgressIndicator(
+            value: entry.share,
+            backgroundColor: color.withValues(alpha: 0.15),
+            color: color,
           ),
         ],
       ),

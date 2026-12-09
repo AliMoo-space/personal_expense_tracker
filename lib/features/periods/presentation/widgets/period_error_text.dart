@@ -17,5 +17,19 @@ String periodErrorMessage(AppLocalizations l10n, String code) =>
         l10n.errorTransactionNoPeriodForDate,
       'transaction_amount_invalid' => l10n.errorTransactionAmountInvalid,
       'transaction_title_required' => l10n.errorTransactionTitleRequired,
+      'transaction_not_found' => l10n.errorTransactionNotFound,
+      'transaction_category_required' =>
+        l10n.errorTransactionCategoryRequired,
+      'category_name_required' => l10n.errorCategoryNameRequired,
+      'category_already_exists' => l10n.errorCategoryAlreadyExists,
+      'category_not_found' => l10n.errorCategoryNotFound,
+      'category_has_transactions' => l10n.errorCategoryHasTransactions,
+      'category_move_target_invalid' =>
+        l10n.errorCategoryMoveTargetInvalid,
+      'payment_method_name_required' =>
+        l10n.errorPaymentMethodNameRequired,
+      'payment_method_already_exists' =>
+        l10n.errorPaymentMethodAlreadyExists,
+      'payment_method_not_found' => l10n.errorPaymentMethodNotFound,
       _ => l10n.errorGeneric,
     };
