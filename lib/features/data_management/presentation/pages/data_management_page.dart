@@ -46,6 +46,7 @@ class DataManagementPage extends StatelessWidget {
         },
         builder: (BuildContext context, DataManagementState state) {
           return ListView(
+            padding: const EdgeInsets.only(bottom: 96),
             children: <Widget>[
               if (state.isBusy) const LinearProgressIndicator(),
               _SectionHeader(l10n.dataManagementBackupTitle),

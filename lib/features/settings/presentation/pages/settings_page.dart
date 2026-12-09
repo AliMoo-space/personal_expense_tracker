@@ -30,6 +30,7 @@ class SettingsPage extends StatelessWidget {
         builder: (BuildContext context, SettingsState state) {
           final cubit = context.read<SettingsCubit>();
           return ListView(
+            padding: const EdgeInsets.only(bottom: 96),
             children: <Widget>[
               _SectionHeader(l10n.settingsCurrency),
               RadioGroup<String>(

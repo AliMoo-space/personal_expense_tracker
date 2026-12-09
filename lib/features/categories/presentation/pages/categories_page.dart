@@ -49,7 +49,7 @@ class CategoriesPage extends StatelessWidget {
               );
             }
             return ListView(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.only(bottom: 96),
               children: <Widget>[
                 _Section(
                   title: l10n.categoriesIncome,

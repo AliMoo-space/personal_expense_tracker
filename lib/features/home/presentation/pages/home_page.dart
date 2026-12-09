@@ -13,6 +13,7 @@ import '../../../budgets/presentation/cubit/budgets_cubit.dart';
 import '../../../budgets/presentation/cubit/budgets_state.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
 import '../../../common/widgets/empty_state.dart';
+import '../../../common/widgets/ledger_section.dart';
 import '../../../periods/presentation/cubit/periods_cubit.dart';
 import '../../../periods/presentation/cubit/periods_state.dart';
 import '../../../periods/presentation/pages/periods_page.dart';
@@ -26,7 +27,7 @@ import '../../../transactions/presentation/cubit/transactions_cubit.dart';
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
 import '../../../transactions/presentation/pages/transaction_details_page.dart';
 
-/// Home dashboard (Phase 3).
+/// Home dashboard (Phase 3, restyled in Phase 7).
 ///
 /// Every number depends on the currently active financial period:
 /// total real balance (never zeroed by a reset), the period's income,
@@ -35,6 +36,10 @@ import '../../../transactions/presentation/pages/transaction_details_page.dart';
 /// real data, updating automatically after any add/edit/delete. The
 /// budget summary (Phase 4) shows the active period's overall budget
 /// when one exists, and stays hidden otherwise.
+///
+/// Layout follows the frontend-design direction: the balance is the
+/// one big figure (brass, tabular figures); sections are separated by
+/// hairlines and spacing, not identical cards.
 class HomePage extends StatelessWidget {
   const HomePage({super.key, this.onViewAllTransactions, this.onViewBudgets});
 
@@ -109,60 +114,61 @@ class HomePage extends StatelessWidget {
                     '${l10n.periodOpenEnded}'
               : '${dateFormat.format(active.startDate)} — '
                     '${dateFormat.format(active.endDate!)}';
+          final brass = Theme.of(context).colorScheme.secondary;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: <Widget>[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.totalBalance,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        Money.format(
-                          overview.totalBalanceMinor,
-                          currencyCode: currencyCode,
-                        ),
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        active.name,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      Text(range),
-                      const SizedBox(height: 12),
-                      _AmountRow(
-                        label: l10n.periodIncome,
-                        minor: summary.totalIncomeMinor,
-                        currencyCode: currencyCode,
-                      ),
-                      _AmountRow(
-                        label: l10n.periodExpense,
-                        minor: summary.totalExpenseMinor,
-                        currencyCode: currencyCode,
-                      ),
-                      const Divider(),
-                      _AmountRow(
-                        label: l10n.periodNet,
-                        minor: summary.netMinor,
-                        currencyCode: currencyCode,
-                        bold: true,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${l10n.periodTransactionCount}: '
-                        '${summary.transactionCount}',
-                      ),
-                    ],
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l10n.totalBalance,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                ),
+                  const SizedBox(height: 4),
+                  Text(
+                    Money.format(
+                      overview.totalBalanceMinor,
+                      currencyCode: currencyCode,
+                    ),
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                      color: brass,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    active.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(range),
+                  const SizedBox(height: 12),
+                  _AmountRow(
+                    label: l10n.periodIncome,
+                    minor: summary.totalIncomeMinor,
+                    currencyCode: currencyCode,
+                  ),
+                  _AmountRow(
+                    label: l10n.periodExpense,
+                    minor: summary.totalExpenseMinor,
+                    currencyCode: currencyCode,
+                  ),
+                  const Divider(),
+                  _AmountRow(
+                    label: l10n.periodNet,
+                    minor: summary.netMinor,
+                    currencyCode: currencyCode,
+                    bold: true,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${l10n.periodTransactionCount}: '
+                    '${summary.transactionCount}',
+                  ),
+                ],
               ),
+              const SizedBox(height: 16),
+              const Divider(height: 1),
               const SizedBox(height: 16),
               BlocBuilder<BudgetsCubit, BudgetsState>(
                 builder: (BuildContext context, BudgetsState budgetsState) {
@@ -175,61 +181,56 @@ class HomePage extends StatelessWidget {
                   final color = switch (overall.status) {
                     BudgetStatus.overLimit =>
                       Theme.of(context).colorScheme.error,
-                    BudgetStatus.nearLimit => Colors.orange,
+                    BudgetStatus.nearLimit => brass,
                     BudgetStatus.onTrack =>
                       Theme.of(context).colorScheme.primary,
                   };
-                  return Card(
-                    child: InkWell(
-                      onTap: onViewBudgets,
-                      borderRadius: BorderRadius.circular(12),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Text(
-                                  l10n.homeBudgetTitle,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
+                  return Column(
+                    children: <Widget>[
+                      InkWell(
+                        onTap: onViewBudgets,
+                        child: LedgerSection(
+                          title: l10n.homeBudgetTitle,
+                          trailing: Text(
+                            '$percent%',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  color: color,
+                                  fontFeatures: AppTheme.tabularFigures,
                                 ),
-                                Text('$percent%'),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            LinearProgressIndicator(
-                              value: overall.usageRatio.clamp(0.0, 1.0),
-                              backgroundColor: color.withValues(alpha: 0.15),
-                              color: color,
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Text(
-                                  '${l10n.budgetsSpent}: '
-                                  '${Money.format(overall.spentMinor, currencyCode: currencyCode)}',
-                                ),
-                                Text(
-                                  '${l10n.budgetsRemaining}: '
-                                  '${Money.format(overall.remainingMinor, currencyCode: currencyCode)}',
-                                ),
-                              ],
-                            ),
-                          ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              LinearProgressIndicator(
+                                value: overall.usageRatio.clamp(0.0, 1.0),
+                                backgroundColor: color.withValues(alpha: 0.15),
+                                color: color,
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    '${l10n.budgetsSpent}: '
+                                    '${Money.format(overall.spentMinor, currencyCode: currencyCode)}',
+                                  ),
+                                  Text(
+                                    '${l10n.budgetsRemaining}: '
+                                    '${Money.format(overall.remainingMinor, currencyCode: currencyCode)}',
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                    ],
                   );
                 },
               ),
-              const SizedBox(height: 16),
               BlocBuilder<SavingsGoalsCubit, SavingsGoalsState>(
                 builder:
                     (BuildContext context, SavingsGoalsState savingsState) {
@@ -239,150 +240,119 @@ class HomePage extends StatelessWidget {
                       final pine = Theme.of(
                         context,
                       ).colorScheme.primary;
-                      return InkWell(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const SavingsGoalsPage(),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(
-                            children: <Widget>[
-                              Icon(Icons.savings_outlined, color: pine),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  l10n.homeSavingsTitle,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
+                      return Column(
+                        children: <Widget>[
+                          InkWell(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const SavingsGoalsPage(),
                               ),
-                              Text(
-                                Money.format(
-                                  savingsState.totalSavedMinor,
-                                  currencyCode: currencyCode,
-                                ),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(
-                                      color: pine,
-                                      fontFeatures:
-                                          AppTheme.tabularFigures,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Row(
+                                children: <Widget>[
+                                  Icon(Icons.savings_outlined, color: pine),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.homeSavingsTitle,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium,
                                     ),
+                                  ),
+                                  Text(
+                                    Money.format(
+                                      savingsState.totalSavedMinor,
+                                      currencyCode: currencyCode,
+                                    ),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          color: pine,
+                                          fontFeatures:
+                                              AppTheme.tabularFigures,
+                                        ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(Icons.chevron_right),
+                                ],
                               ),
-                              const SizedBox(width: 4),
-                              const Icon(Icons.chevron_right),
-                            ],
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 16),
+                          const Divider(height: 1),
+                          const SizedBox(height: 16),
+                        ],
                       );
                     },
               ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l10n.homeExpensesChart,
-                        style: Theme.of(context).textTheme.titleMedium,
+              LedgerSection(
+                title: l10n.homeExpensesChart,
+                child: !hasExpenses
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        child: Center(
+                          child: Text(l10n.homeNoExpensesYet),
+                        ),
+                      )
+                    : SizedBox(
+                        height: 180,
+                        child: _ExpensesChart(
+                          bars: bars,
+                          currencyCode: currencyCode,
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                      if (!hasExpenses)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 24),
-                          child: Center(
-                            child: Text(l10n.homeNoExpensesYet),
-                          ),
-                        )
-                      else
-                        SizedBox(
-                          height: 180,
-                          child: _ExpensesChart(
-                            bars: bars,
-                            currencyCode: currencyCode,
-                          ),
+              ),
+              const SizedBox(height: 16),
+              if (byCategory.isNotEmpty)
+                LedgerSection(
+                  title: l10n.homeExpensesByCategory,
+                  child: Column(
+                    children: <Widget>[
+                      for (final entry in byCategory)
+                        _CategoryExpenseRow(
+                          entry: entry,
+                          currencyCode: currencyCode,
                         ),
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              if (byCategory.isNotEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.homeExpensesByCategory,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        for (final entry in byCategory)
-                          _CategoryExpenseRow(
-                            entry: entry,
-                            currencyCode: currencyCode,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
               if (byCategory.isNotEmpty) const SizedBox(height: 16),
-              Card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              LedgerSection(
+                title: l10n.homeRecentTransactions,
+                trailing: recent.isEmpty
+                    ? null
+                    : TextButton(
+                        onPressed: onViewAllTransactions,
+                        child: Text(l10n.homeViewAll),
+                      ),
+                child: recent.isEmpty
+                    ? Text(l10n.homeNoTransactionsYet)
+                    : Column(
                         children: <Widget>[
-                          Text(
-                            l10n.homeRecentTransactions,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          if (recent.isNotEmpty)
-                            TextButton(
-                              onPressed: onViewAllTransactions,
-                              child: Text(l10n.homeViewAll),
+                          for (final transaction in recent)
+                            TransactionTile(
+                              transaction: transaction,
+                              category: categories
+                                  .where(
+                                    (c) => c.id == transaction.categoryId,
+                                  )
+                                  .firstOrNull,
+                              paymentMethod: null,
+                              currencyCode: currencyCode,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => TransactionDetailsPage(
+                                    transaction: transaction,
+                                  ),
+                                ),
+                              ),
                             ),
                         ],
                       ),
-                    ),
-                    if (recent.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: Text(l10n.homeNoTransactionsYet),
-                      )
-                    else
-                      for (final transaction in recent)
-                        TransactionTile(
-                          transaction: transaction,
-                          category: categories
-                              .where(
-                                (c) => c.id == transaction.categoryId,
-                              )
-                              .firstOrNull,
-                          paymentMethod: null,
-                          currencyCode: currencyCode,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => TransactionDetailsPage(
-                                transaction: transaction,
-                              ),
-                            ),
-                          ),
-                        ),
-                    const SizedBox(height: 8),
-                  ],
-                ),
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
@@ -437,10 +407,10 @@ class _AmountRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(label, style: style),
+          Expanded(child: Text(label, style: style)),
           Text(
             Money.format(minor, currencyCode: currencyCode),
-            style: style,
+            style: style?.copyWith(fontFeatures: AppTheme.tabularFigures),
           ),
         ],
       ),

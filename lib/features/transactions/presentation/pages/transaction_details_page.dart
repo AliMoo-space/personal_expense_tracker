@@ -76,7 +76,7 @@ class TransactionDetailsPage extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: <Widget>[
           Center(
             child: Column(
@@ -103,7 +103,7 @@ class TransactionDetailsPage extends StatelessWidget {
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: isIncome
-                        ? Colors.green.shade700
+                        ? Theme.of(context).colorScheme.primary
                         : Theme.of(context).colorScheme.error,
                   ),
                 ),

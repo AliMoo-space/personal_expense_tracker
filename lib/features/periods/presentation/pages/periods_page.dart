@@ -41,7 +41,7 @@ class PeriodsPage extends StatelessWidget {
             );
           }
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             itemCount: summaries.length,
             itemBuilder: (BuildContext context, int index) {
               final summary = summaries[index];
@@ -79,62 +79,58 @@ class _PeriodTile extends StatelessWidget {
         ? '${dateFormat.format(period.startDate)} — ${l10n.periodOpenEnded}'
         : '${dateFormat.format(period.startDate)} — '
               '${dateFormat.format(period.endDate!)}';
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    period.name,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                Chip(
-                  label: Text(
-                    period.isActive ? l10n.periodActive : l10n.periodClosed,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(range),
-            const SizedBox(height: 12),
-            _Row(
-              label: l10n.periodIncome,
-              value: Money.format(
-                summary.totalIncomeMinor,
-                currencyCode: currencyCode,
+            Expanded(
+              child: Text(
+                period.name,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            _Row(
-              label: l10n.periodExpense,
-              value: Money.format(
-                summary.totalExpenseMinor,
-                currencyCode: currencyCode,
+            Chip(
+              label: Text(
+                period.isActive ? l10n.periodActive : l10n.periodClosed,
               ),
-            ),
-            const Divider(),
-            _Row(
-              label: l10n.periodNet,
-              value: Money.format(
-                summary.netMinor,
-                currencyCode: currencyCode,
-              ),
-              bold: true,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${l10n.periodTransactionCount}: ${summary.transactionCount}',
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 4),
+        Text(range),
+        const SizedBox(height: 12),
+        _Row(
+          label: l10n.periodIncome,
+          value: Money.format(
+            summary.totalIncomeMinor,
+            currencyCode: currencyCode,
+          ),
+        ),
+        _Row(
+          label: l10n.periodExpense,
+          value: Money.format(
+            summary.totalExpenseMinor,
+            currencyCode: currencyCode,
+          ),
+        ),
+        const Divider(),
+        _Row(
+          label: l10n.periodNet,
+          value: Money.format(
+            summary.netMinor,
+            currencyCode: currencyCode,
+          ),
+          bold: true,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${l10n.periodTransactionCount}: ${summary.transactionCount}',
+        ),
+        const SizedBox(height: 12),
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -158,7 +154,7 @@ class _Row extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(label, style: style),
+          Expanded(child: Text(label, style: style)),
           Text(value, style: style),
         ],
       ),

@@ -9,8 +9,8 @@ import '../../../../domain/entities/payment_method.dart';
 import '../../../../domain/entities/transaction.dart';
 
 /// One transaction row: category icon in its color, title, date/time
-/// and payment method, and the signed amount (green for income, red
-/// for expense).
+/// and payment method, and the signed amount (pine for income, coral
+/// for expense, from the theme).
 class TransactionTile extends StatelessWidget {
   const TransactionTile({
     super.key,
@@ -37,13 +37,13 @@ class TransactionTile extends StatelessWidget {
     final amountStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(
       fontWeight: FontWeight.bold,
       color: isIncome
-          ? Colors.green.shade700
+          ? Theme.of(context).colorScheme.primary
           : Theme.of(context).colorScheme.error,
     );
     final subtitle = <String>[
       if (transaction.time != null) transaction.time!,
       if (paymentMethod != null) paymentMethod!.name,
-    ].join(' · ');
+    ].join(', ');
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: color.withValues(alpha: 0.15),
@@ -57,7 +57,7 @@ class TransactionTile extends StatelessWidget {
         [
           category?.name ?? l10n.transactionUnknownCategory,
           if (subtitle.isNotEmpty) subtitle,
-        ].join(' · '),
+        ].join(', '),
       ),
       trailing: Text(
         '${isIncome ? '+' : '−'} '
@@ -87,13 +87,17 @@ class DayHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(
-            dateFormat.format(day),
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
+          Expanded(
+            child: Text(
+              dateFormat.format(day),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: 8),
           Text(
             Money.format(netMinor, currencyCode: currencyCode),
             style: theme.textTheme.bodySmall?.copyWith(

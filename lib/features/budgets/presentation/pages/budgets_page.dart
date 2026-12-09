@@ -15,15 +15,15 @@ import '../cubit/budgets_cubit.dart';
 import '../cubit/budgets_state.dart';
 import '../widgets/budget_form_dialog.dart';
 
-/// Budgets (Phase 4).
+/// Budgets (Phase 4, restyled in Phase 7).
 ///
 /// Budgets belong to a financial period, never to the calendar month.
 /// Each period can have one overall budget and one budget per expense
-/// category. Every card shows the spent amount, what is left and the
+/// category. Every row shows the spent amount, what is left and the
 /// usage percentage, with a visual warning when the budget is nearly
 /// used up and a stronger one when it is exceeded. Budgets of closed
 /// periods are kept as read-only history and are never changed by a
-/// later reset.
+/// later reset. Rows are separated by hairlines, not cards.
 class BudgetsPage extends StatelessWidget {
   const BudgetsPage({super.key});
 
@@ -83,34 +83,33 @@ class BudgetsPage extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               if (selected != null && state.progress.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.budgetsNoBudgets,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(l10n.budgetsNoBudgetsBody),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          onPressed: () => _addBudget(context),
-                          child: Text(l10n.budgetsAddTitle),
-                        ),
-                      ],
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.budgetsNoBudgets,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Text(l10n.budgetsNoBudgetsBody),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => _addBudget(context),
+                      child: Text(l10n.budgetsAddTitle),
+                    ),
+                  ],
                 )
               else
-                for (final progress in state.progress)
-                  _BudgetCard(
-                    progress: progress,
-                    categories: categories,
-                    currencyCode: currencyCode,
-                  ),
+                Column(
+                  children: <Widget>[
+                    for (final progress in state.progress)
+                      _BudgetCard(
+                        progress: progress,
+                        categories: categories,
+                        currencyCode: currencyCode,
+                      ),
+                  ],
+                ),
               if (state.history.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 24),
                 Text(
@@ -119,29 +118,25 @@ class BudgetsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 for (final entry in state.history)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            entry.period.name,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          for (final progress in entry.progress)
-                            _BudgetRow(
-                              progress: progress,
-                              categories: categories,
-                              currencyCode: currencyCode,
-                              editable: false,
-                            ),
-                        ],
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        entry.period.name,
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      for (final progress in entry.progress)
+                        _BudgetRow(
+                          progress: progress,
+                          categories: categories,
+                          currencyCode: currencyCode,
+                          editable: false,
+                        ),
+                      const SizedBox(height: 8),
+                      const Divider(height: 1),
+                      const SizedBox(height: 16),
+                    ],
                   ),
               ],
             ],
@@ -162,7 +157,8 @@ class BudgetsPage extends StatelessWidget {
   }
 }
 
-/// A budget card for the selected period, with edit and delete.
+/// A budget row for the selected period, with edit and delete,
+/// followed by a hairline.
 class _BudgetCard extends StatelessWidget {
   const _BudgetCard({
     required this.progress,
@@ -176,16 +172,16 @@ class _BudgetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: _BudgetRow(
+    return Column(
+      children: <Widget>[
+        _BudgetRow(
           progress: progress,
           categories: categories,
           currencyCode: currencyCode,
           editable: true,
         ),
-      ),
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -221,7 +217,7 @@ class _BudgetRow extends StatelessWidget {
     final percent = (progress.usageRatio * 100).round();
     final color = switch (progress.status) {
       BudgetStatus.overLimit => Theme.of(context).colorScheme.error,
-      BudgetStatus.nearLimit => Colors.orange,
+      BudgetStatus.nearLimit => Theme.of(context).colorScheme.secondary,
       BudgetStatus.onTrack => Theme.of(context).colorScheme.primary,
     };
     final statusText = switch (progress.status) {
@@ -278,15 +274,17 @@ class _BudgetRow extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                '${l10n.budgetsSpent}: '
-                '${Money.format(progress.spentMinor, currencyCode: currencyCode)}',
+              Expanded(
+                child: Text(
+                  '${l10n.budgetsSpent}: '
+                  '${Money.format(progress.spentMinor, currencyCode: currencyCode)}',
+                ),
               ),
               Text(
                 '${l10n.budgetsLimit}: '
                 '${Money.format(budget.limitMinor, currencyCode: currencyCode)}',
+                textAlign: TextAlign.end,
               ),
             ],
           ),
@@ -298,12 +296,12 @@ class _BudgetRow extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text('$percent%'),
+              Expanded(child: Text('$percent%')),
               Text(
                 '${l10n.budgetsRemaining}: '
                 '${Money.format(progress.remainingMinor, currencyCode: currencyCode)}',
+                textAlign: TextAlign.end,
               ),
             ],
           ),

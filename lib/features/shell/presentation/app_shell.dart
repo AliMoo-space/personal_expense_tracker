@@ -44,6 +44,16 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // Adding a transaction needs a financial period to belong to, so
+    // the quick-add button is hidden until the first period exists.
+    // It also used to float over the empty state's primary button.
+    final hasActivePeriod =
+        context
+            .watch<PeriodsCubit>()
+            .state
+            .overview
+            .activePeriod !=
+        null;
     return BlocListener<DataManagementCubit, DataManagementState>(
       listenWhen:
           (DataManagementState previous, DataManagementState current) =>
@@ -87,22 +97,24 @@ class _AppShellState extends State<AppShell> {
             const SettingsPage(),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () async {
-            final saved = await Navigator.of(context).push<bool>(
-              MaterialPageRoute<bool>(
-                builder: (_) => const AddEditTransactionPage(),
-              ),
-            );
-            if (saved == true && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.transactionsSaved)),
-              );
-            }
-          },
-          icon: const Icon(Icons.add),
-          label: Text(l10n.transactionAddTitle),
-        ),
+        floatingActionButton: hasActivePeriod
+            ? FloatingActionButton.extended(
+                onPressed: () async {
+                  final saved = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute<bool>(
+                      builder: (_) => const AddEditTransactionPage(),
+                    ),
+                  );
+                  if (saved == true && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.transactionsSaved)),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.add),
+                label: Text(l10n.transactionAddTitle),
+              )
+            : null,
         floatingActionButtonLocation:
             FloatingActionButtonLocation.centerFloat,
         bottomNavigationBar: NavigationBar(

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/money.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
@@ -95,7 +96,7 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
               previewError = failure.message;
             }
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: <Widget>[
                 Text(l10n.resetPeriodBody),
                 const SizedBox(height: 16),
@@ -192,14 +193,12 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                 ),
                 const SizedBox(height: 24),
                 if (previewError != null)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        periodErrorMessage(l10n, previewError),
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      periodErrorMessage(l10n, previewError),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
                   )
@@ -260,34 +259,31 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            _AmountRow(
-              label: l10n.periodIncome,
-              minor: incomeMinor,
-              currencyCode: currencyCode,
-            ),
-            _AmountRow(
-              label: l10n.periodExpense,
-              minor: expenseMinor,
-              currencyCode: currencyCode,
-            ),
-            const Divider(),
-            _AmountRow(
-              label: l10n.periodNet,
-              minor: netMinor,
-              currencyCode: currencyCode,
-              bold: true,
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 12),
+        _AmountRow(
+          label: l10n.periodIncome,
+          minor: incomeMinor,
+          currencyCode: currencyCode,
         ),
-      ),
+        _AmountRow(
+          label: l10n.periodExpense,
+          minor: expenseMinor,
+          currencyCode: currencyCode,
+        ),
+        const Divider(),
+        _AmountRow(
+          label: l10n.periodNet,
+          minor: netMinor,
+          currencyCode: currencyCode,
+          bold: true,
+        ),
+        const SizedBox(height: 12),
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -309,47 +305,44 @@ class _ImpactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              l10n.resetImpactTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            _AmountRow(
-              label: l10n.resetImpactPreviousClosing,
-              minor: preview.previousClosingBalanceMinor,
-              currencyCode: currencyCode,
-            ),
-            _AmountRow(
-              label: l10n.resetImpactNewOpening,
-              minor: preview.newOpeningBalanceMinor,
-              currencyCode: currencyCode,
-            ),
-            _AmountRow(
-              label: l10n.resetImpactNewNet,
-              minor: preview.newPeriodNetMinor,
-              currencyCode: currencyCode,
-            ),
-            const Divider(),
-            _AmountRow(
-              label: l10n.resetImpactTotalUnchanged,
-              minor: preview.totalBalanceMinor,
-              currencyCode: currencyCode,
-              bold: true,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${l10n.resetImpactPreviousEnd}: '
-              '${dateFormat.format(preview.previousEndDate)}',
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          l10n.resetImpactTitle,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
-      ),
+        const SizedBox(height: 12),
+        _AmountRow(
+          label: l10n.resetImpactPreviousClosing,
+          minor: preview.previousClosingBalanceMinor,
+          currencyCode: currencyCode,
+        ),
+        _AmountRow(
+          label: l10n.resetImpactNewOpening,
+          minor: preview.newOpeningBalanceMinor,
+          currencyCode: currencyCode,
+        ),
+        _AmountRow(
+          label: l10n.resetImpactNewNet,
+          minor: preview.newPeriodNetMinor,
+          currencyCode: currencyCode,
+        ),
+        const Divider(),
+        _AmountRow(
+          label: l10n.resetImpactTotalUnchanged,
+          minor: preview.totalBalanceMinor,
+          currencyCode: currencyCode,
+          bold: true,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '${l10n.resetImpactPreviousEnd}: '
+          '${dateFormat.format(preview.previousEndDate)}',
+        ),
+        const SizedBox(height: 12),
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -379,10 +372,10 @@ class _AmountRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(label, style: style),
+          Expanded(child: Text(label, style: style)),
           Text(
             Money.format(minor, currencyCode: currencyCode),
-            style: style,
+            style: style?.copyWith(fontFeatures: AppTheme.tabularFigures),
           ),
         ],
       ),

@@ -112,7 +112,94 @@ over as the new period's opening balance.
   the device offers it; the lock is off by default, is enabled only
   after a successful authentication, and asks once per launch).
   `flutter analyze` clean, `flutter test` 184/184 passed.
-- **Phase 7 — QA:** tests, performance, Android + iOS builds.
+- **Phase 7 — QA:** DONE 2026-12-09 — test-coverage review against §18
+  (new tests: file-DB persistence across close/reopen, dashboard
+  widget test, periods widget test for history / reset / empty state),
+  full UI polish pass on the Phase 1–4 screens in the approved visual
+  language (ink/paper/pine/brass/coral/mist, IBM Plex Sans Arabic,
+  hero balance, hairlines instead of identical cards), overflow fixes
+  found by 360×640 widget tests (label `Expanded` in amount rows,
+  day-header ellipsis, budget rows), FAB-overlap fixes (the quick-add
+  button is hidden until a first period exists, and every scrollable
+  form/list now clears the FAB with 96px bottom padding), stale
+  template `MainActivity.kt` under `com/example` deleted from GitHub
+  (commit e7892f6), Android release build attempted on this VM (see
+  Definition of Done below), iOS build steps documented for Ali's Mac.
+  `flutter analyze` clean, `flutter test` 191/191 passed.
+
+## Definition of Done
+
+The 15 items of §21, checked one by one against the real app
+(2026-12-09, Phase 7):
+
+- [x] **Every screen works and is wired to the DB** — Dashboard,
+  Transactions, Add/Edit, Transaction Details, Categories, Payment
+  Methods, Statistics, Budgets, Savings Goals, Recurring, Periods
+  (History / Reset / Start First Period), Settings, Data Management.
+  No dead screens; empty states are honest, not fake data.
+- [x] **Money calculations are correct** — amounts are integers in
+  minor units everywhere; period income/expenses/net, opening =
+  previous closing, total balance vs. period net are separated and
+  covered by repository + acceptance tests.
+- [x] **Data persists across a restart** — proven by
+  `test/data/persistence_test.dart`: a file-backed DB is closed and
+  reopened, and periods, transactions, the active period and the
+  balances all come back intact.
+- [x] **No decorative buttons** — every button is wired; the quick-add
+  FAB is hidden until a first period exists (adding a transaction
+  without a period is impossible), and all empty states offer a real
+  action.
+- [x] **No analyzer errors** — `flutter analyze` clean
+  (2026-12-09, Phase 7).
+- [x] **Backup / Restore work for real** — JSON schema v1 export and
+  import with strict validation, import inside one DB transaction,
+  failed import leaves data untouched (Phase 6 tests).
+- [x] **Arabic / English + RTL / LTR** — ARB localization for both
+  languages; the whole UI is built direction-aware.
+- [x] **Full manual control of each period's start** — the user picks
+  the start date (and name/opening balance/notes) of the first period
+  and of every reset; no automatic period is ever created.
+- [x] **Reset never deletes and never zeroes the balance** — reset
+  closes the active period and opens the next in one DB transaction;
+  transactions stay in their original period and the real accumulated
+  balance is preserved (acceptance test).
+- [x] **Any previous period can be revisited** — Financial History
+  lists every period with its summary; a transaction dated in a
+  closed period stays in that period.
+- [x] **Tests per §18** — 191 tests: domain rules, repositories,
+  widget tests (dashboard, transactions, periods, recurring, savings,
+  backup UI) and the full acceptance scenario as an integration test.
+  `flutter test` 191/191 passed.
+- [x] **No overflow at phone sizes, Safe Areas respected** — widget
+  tests pump the dashboard and the transactions tab at 360×640 and
+  scroll through them asserting no `FlutterError`; the overflow they
+  caught (amount rows, day header, budget rows) is fixed, and every
+  scrollable clears the central FAB.
+- [x] **Performance** — screens read through their Cubits with scoped
+  `BlocBuilder`s; no global rebuilds, no `setState` in feature pages
+  (only the date pickers' local state). No new performance work was
+  needed beyond the existing architecture.
+- [ ] **Android release APK builds** — **could NOT be built on this
+  VM (documented failure, not a claim of success).** The Android SDK
+  was installed manually (platform-tools, platforms android-34,
+  build-tools 34.0.0, licenses accepted) and Gradle 9.5.0 was
+  installed, but every `flutter build apk --release` fails the same
+  way: `Could not dispatch a message to the daemon` —
+  `java.io.IOException: Connection reset by peer` writing to the
+  Gradle daemon on 127.0.0.1. Root cause, proven with a two-process
+  Java probe: cross-process TCP on this VM is intercepted by the
+  sandbox (`muse: Other TCP connections is turned off for this
+  assistant... switch other_tcp from Deny to Ask` in Muse settings →
+  Permissions → Direct network protocols) — the daemon never receives
+  the connection at all. Gradle's client↔daemon IPC is plain TCP
+  between two JVM processes, so no Gradle Android build can run here
+  until that permission is allowed. **Build it on Ali's Mac instead:**
+  `flutter upgrade` (3.50.2+), `flutter pub get`, then
+  `flutter build apk --release` — the APK lands in
+  `build/app/outputs/flutter-apk/app-release.apk`.
+- [ ] **iOS release build** — impossible on Linux; needs Ali's Mac
+  (Flutter 3.50.2+, `flutter pub get`, then `flutter build ios
+  --release` from Xcode). Steps are in the Phase 7 report.
 
 ## Run
 
