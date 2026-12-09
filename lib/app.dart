@@ -22,7 +22,10 @@ class ExpenseTrackerApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           locale: state.locale,
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           localeResolutionCallback:
               (Locale? locale, Iterable<Locale> supported) {
                 if (locale != null &&
