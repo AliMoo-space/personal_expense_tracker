@@ -6,7 +6,10 @@ import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../domain/services/budget_math.dart';
 import '../../../../domain/services/transaction_stats.dart';
+import '../../../budgets/presentation/cubit/budgets_cubit.dart';
+import '../../../budgets/presentation/cubit/budgets_state.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
 import '../../../common/widgets/empty_state.dart';
 import '../../../periods/presentation/cubit/periods_cubit.dart';
@@ -26,12 +29,16 @@ import '../../../transactions/presentation/pages/transaction_details_page.dart';
 /// expenses and net movement, a chart of the period's expenses, the
 /// expenses by category, and the most recent transactions — all from
 /// real data, updating automatically after any add/edit/delete. The
-/// budget summary stays hidden until budgets exist (Phase 4).
+/// budget summary (Phase 4) shows the active period's overall budget
+/// when one exists, and stays hidden otherwise.
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, this.onViewAllTransactions});
+  const HomePage({super.key, this.onViewAllTransactions, this.onViewBudgets});
 
   /// Switches the shell to the Transactions tab.
   final VoidCallback? onViewAllTransactions;
+
+  /// Switches the shell to the Budgets tab.
+  final VoidCallback? onViewBudgets;
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +158,72 @@ class HomePage extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 16),
+              BlocBuilder<BudgetsCubit, BudgetsState>(
+                builder: (BuildContext context, BudgetsState budgetsState) {
+                  final overall = budgetsState.overallProgress;
+                  if (overall == null ||
+                      overall.budget.periodId != active.id) {
+                    return const SizedBox.shrink();
+                  }
+                  final percent = (overall.usageRatio * 100).round();
+                  final color = switch (overall.status) {
+                    BudgetStatus.overLimit =>
+                      Theme.of(context).colorScheme.error,
+                    BudgetStatus.nearLimit => Colors.orange,
+                    BudgetStatus.onTrack =>
+                      Theme.of(context).colorScheme.primary,
+                  };
+                  return Card(
+                    child: InkWell(
+                      onTap: onViewBudgets,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Text(
+                                  l10n.homeBudgetTitle,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
+                                ),
+                                Text('$percent%'),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            LinearProgressIndicator(
+                              value: overall.usageRatio.clamp(0.0, 1.0),
+                              backgroundColor: color.withValues(alpha: 0.15),
+                              color: color,
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                Text(
+                                  '${l10n.budgetsSpent}: '
+                                  '${Money.format(overall.spentMinor, currencyCode: currencyCode)}',
+                                ),
+                                Text(
+                                  '${l10n.budgetsRemaining}: '
+                                  '${Money.format(overall.remainingMinor, currencyCode: currencyCode)}',
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               Card(

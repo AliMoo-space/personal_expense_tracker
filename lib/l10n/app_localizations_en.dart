@@ -12,11 +12,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Expense Tracker';
 
   @override
+  String get budgetsAddTitle => 'New budget';
+
+  @override
+  String get budgetsDeleteBody => 'This budget will be deleted.';
+
+  @override
+  String get budgetsDeleteTitle => 'Delete budget?';
+
+  @override
+  String get budgetsDeleted => 'Budget deleted';
+
+  @override
+  String get budgetsEditTitle => 'Edit budget';
+
+  @override
   String get budgetsEmptyBody =>
-      'Budgets are tied to your financial periods. Budget management arrives in Phase 4.';
+      'Budgets are tied to your financial periods. Start a financial period to create your first budget.';
 
   @override
   String get budgetsEmptyTitle => 'No budgets yet';
+
+  @override
+  String get budgetsHistoryTitle => 'Previous budgets';
+
+  @override
+  String get budgetsLimit => 'Limit';
+
+  @override
+  String get budgetsNearLimit => 'Near the limit';
+
+  @override
+  String get budgetsNoBudgets => 'No budgets for this period yet';
+
+  @override
+  String get budgetsNoBudgetsBody =>
+      'Add an overall budget or a budget for a category to track your spending.';
+
+  @override
+  String get budgetsOnTrack => 'On track';
+
+  @override
+  String get budgetsOverLimit => 'Over budget';
+
+  @override
+  String get budgetsOverall => 'Overall budget';
+
+  @override
+  String get budgetsRemaining => 'Remaining';
+
+  @override
+  String get budgetsSaved => 'Budget saved';
+
+  @override
+  String get budgetsSpent => 'Spent';
 
   @override
   String get budgetsTitle => 'Budgets';
@@ -120,6 +169,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyNameUSD => 'US Dollar (USD)';
 
   @override
+  String get errorBudgetLimitInvalid => 'The budget limit is not valid';
+
+  @override
+  String get errorBudgetNotFound => 'Budget not found';
+
+  @override
   String get errorCategoryAlreadyExists =>
       'A category with this name already exists';
 
@@ -191,6 +246,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorTransactionTitleRequired => 'A title is required';
+
+  @override
+  String get homeBudgetTitle => 'Budget';
 
   @override
   String get homeEmptyBody =>
@@ -411,14 +469,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startFirstPeriodTitle => 'Start your first financial period';
 
   @override
+  String get statisticsAverageDaily => 'Average daily spending';
+
+  @override
+  String get statisticsCompareTitle => 'Compared to the previous period';
+
+  @override
+  String get statisticsDaily => 'Daily';
+
+  @override
   String get statisticsEmptyBody =>
-      'Charts and reports will appear here once you add transactions. Statistics arrive in Phase 4.';
+      'Charts and reports will appear here once you add transactions.';
 
   @override
   String get statisticsEmptyTitle => 'No data to analyze yet';
 
   @override
+  String get statisticsIncomeVsExpense => 'Income vs expenses';
+
+  @override
+  String get statisticsMonthly => 'Monthly';
+
+  @override
+  String get statisticsNoPrevious => 'No previous period to compare with.';
+
+  @override
+  String get statisticsNoSavings => 'No savings goals yet.';
+
+  @override
+  String get statisticsNoTransactions => 'No transactions in this period.';
+
+  @override
   String get statisticsTitle => 'Statistics';
+
+  @override
+  String get statisticsTopCategories => 'Top spending categories';
+
+  @override
+  String get statisticsTotalSavings => 'Total savings';
+
+  @override
+  String get statisticsWeekly => 'Weekly';
+
+  @override
+  String get statisticsYearly => 'Yearly';
 
   @override
   String get themeDark => 'Dark';

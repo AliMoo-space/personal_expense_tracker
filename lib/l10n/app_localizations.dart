@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -104,10 +101,40 @@ abstract class AppLocalizations {
   /// **'Expense Tracker'**
   String get appTitle;
 
+  /// No description provided for @budgetsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New budget'**
+  String get budgetsAddTitle;
+
+  /// No description provided for @budgetsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This budget will be deleted.'**
+  String get budgetsDeleteBody;
+
+  /// No description provided for @budgetsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete budget?'**
+  String get budgetsDeleteTitle;
+
+  /// No description provided for @budgetsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget deleted'**
+  String get budgetsDeleted;
+
+  /// No description provided for @budgetsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit budget'**
+  String get budgetsEditTitle;
+
   /// No description provided for @budgetsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Budgets are tied to your financial periods. Budget management arrives in Phase 4.'**
+  /// **'Budgets are tied to your financial periods. Start a financial period to create your first budget.'**
   String get budgetsEmptyBody;
 
   /// No description provided for @budgetsEmptyTitle.
@@ -115,6 +142,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No budgets yet'**
   String get budgetsEmptyTitle;
+
+  /// No description provided for @budgetsHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous budgets'**
+  String get budgetsHistoryTitle;
+
+  /// No description provided for @budgetsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get budgetsLimit;
+
+  /// No description provided for @budgetsNearLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Near the limit'**
+  String get budgetsNearLimit;
+
+  /// No description provided for @budgetsNoBudgets.
+  ///
+  /// In en, this message translates to:
+  /// **'No budgets for this period yet'**
+  String get budgetsNoBudgets;
+
+  /// No description provided for @budgetsNoBudgetsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an overall budget or a budget for a category to track your spending.'**
+  String get budgetsNoBudgetsBody;
+
+  /// No description provided for @budgetsOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get budgetsOnTrack;
+
+  /// No description provided for @budgetsOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Over budget'**
+  String get budgetsOverLimit;
+
+  /// No description provided for @budgetsOverall.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall budget'**
+  String get budgetsOverall;
+
+  /// No description provided for @budgetsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get budgetsRemaining;
+
+  /// No description provided for @budgetsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget saved'**
+  String get budgetsSaved;
+
+  /// No description provided for @budgetsSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get budgetsSpent;
 
   /// No description provided for @budgetsTitle.
   ///
@@ -308,6 +401,18 @@ abstract class AppLocalizations {
   /// **'US Dollar (USD)'**
   String get currencyNameUSD;
 
+  /// No description provided for @errorBudgetLimitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The budget limit is not valid'**
+  String get errorBudgetLimitInvalid;
+
+  /// No description provided for @errorBudgetNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget not found'**
+  String get errorBudgetNotFound;
+
   /// No description provided for @errorCategoryAlreadyExists.
   ///
   /// In en, this message translates to:
@@ -433,6 +538,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A title is required'**
   String get errorTransactionTitleRequired;
+
+  /// No description provided for @homeBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get homeBudgetTitle;
 
   /// No description provided for @homeEmptyBody.
   ///
@@ -860,10 +971,28 @@ abstract class AppLocalizations {
   /// **'Start your first financial period'**
   String get startFirstPeriodTitle;
 
+  /// No description provided for @statisticsAverageDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Average daily spending'**
+  String get statisticsAverageDaily;
+
+  /// No description provided for @statisticsCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared to the previous period'**
+  String get statisticsCompareTitle;
+
+  /// No description provided for @statisticsDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get statisticsDaily;
+
   /// No description provided for @statisticsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Charts and reports will appear here once you add transactions. Statistics arrive in Phase 4.'**
+  /// **'Charts and reports will appear here once you add transactions.'**
   String get statisticsEmptyBody;
 
   /// No description provided for @statisticsEmptyTitle.
@@ -872,11 +1001,65 @@ abstract class AppLocalizations {
   /// **'No data to analyze yet'**
   String get statisticsEmptyTitle;
 
+  /// No description provided for @statisticsIncomeVsExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Income vs expenses'**
+  String get statisticsIncomeVsExpense;
+
+  /// No description provided for @statisticsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get statisticsMonthly;
+
+  /// No description provided for @statisticsNoPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous period to compare with.'**
+  String get statisticsNoPrevious;
+
+  /// No description provided for @statisticsNoSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'No savings goals yet.'**
+  String get statisticsNoSavings;
+
+  /// No description provided for @statisticsNoTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this period.'**
+  String get statisticsNoTransactions;
+
   /// No description provided for @statisticsTitle.
   ///
   /// In en, this message translates to:
   /// **'Statistics'**
   String get statisticsTitle;
+
+  /// No description provided for @statisticsTopCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Top spending categories'**
+  String get statisticsTopCategories;
+
+  /// No description provided for @statisticsTotalSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Total savings'**
+  String get statisticsTotalSavings;
+
+  /// No description provided for @statisticsWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get statisticsWeekly;
+
+  /// No description provided for @statisticsYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get statisticsYearly;
 
   /// No description provided for @themeDark.
   ///

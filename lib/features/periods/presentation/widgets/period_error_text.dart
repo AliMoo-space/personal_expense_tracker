@@ -31,5 +31,7 @@ String periodErrorMessage(AppLocalizations l10n, String code) =>
       'payment_method_already_exists' =>
         l10n.errorPaymentMethodAlreadyExists,
       'payment_method_not_found' => l10n.errorPaymentMethodNotFound,
+      'budget_limit_invalid' => l10n.errorBudgetLimitInvalid,
+      'budget_not_found' => l10n.errorBudgetNotFound,
       _ => l10n.errorGeneric,
     };

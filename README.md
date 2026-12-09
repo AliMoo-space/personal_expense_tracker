@@ -60,7 +60,18 @@ over as the new period's opening balance.
   central quick-add button in the shell. Budget summary stays hidden
   until budgets exist (Phase 4). `flutter analyze` clean,
   `flutter test` 82/82 passed.
-- **Phase 4 — Financial Insights:** statistics, reports, budgets.
+- **Phase 4 — Financial Insights (done):** statistics & reports
+  (time series daily/weekly/monthly/yearly of income vs. expenses
+  from real data with fl_chart, spending by category pie chart,
+  current vs. previous period comparison, top spending categories,
+  average daily spending, total savings — 0 with an honest empty
+  state while there are no savings goals, which arrive in Phase 5)
+  and budgets (overall + per-category budgets tied to a financial
+  period, spent/remaining/usage %, near-limit warning at 80% and
+  over-budget alert, history of closed periods' budgets, untouched
+  by later resets). The dashboard shows the active period's overall
+  budget progress when one exists. `flutter analyze` clean,
+  `flutter test` 111/111 passed.
 - **Phase 5 — Advanced:** savings goals, recurring transactions.
 - **Phase 6 — Data Management:** backup/restore (JSON), CSV export.
 - **Phase 7 — QA:** tests, performance, Android + iOS builds.
@@ -80,3 +91,9 @@ flutter run
 - Drift (with limited `build_runner` codegen) instead of sqflite.
 - `file_picker` / `share_plus` / `local_auth` / `uuid` are deferred to
   Phase 6 — they are unused before backup/restore.
+- `environment` pins `sdk: ^3.5.0` and `flutter: ^3.50.2` (merged
+  2026-12-09 with Ali's manual edit, which had loosened the SDK to
+  `^3.5.0` on his Mac; `flutter_bloc` stays at `^9.1.2` as he set it).
+  Note: the `flutter: ^3.50.2` constraint means the project needs
+  Flutter 3.50.2+ — upgrade Flutter on any machine still on an older
+  version (e.g. 3.47) before running `flutter pub get` there.

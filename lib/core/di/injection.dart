@@ -2,23 +2,29 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/database/app_database.dart';
+import '../../data/repositories/budget_repository_impl.dart';
 import '../../data/repositories/category_repository_impl.dart';
 import '../../data/repositories/payment_method_repository_impl.dart';
 import '../../data/repositories/period_repository_impl.dart';
+import '../../data/repositories/savings_repository_impl.dart';
 import '../../data/repositories/settings_repository_impl.dart';
 import '../../data/repositories/transaction_repository_impl.dart';
+import '../../domain/repositories/budget_repository.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../../domain/repositories/payment_method_repository.dart';
 import '../../domain/repositories/period_repository.dart';
+import '../../domain/repositories/savings_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/usecases/periods/get_periods_overview.dart';
 import '../../domain/usecases/periods/reset_financial_period.dart';
 import '../../domain/usecases/periods/start_first_period.dart';
+import '../../features/budgets/presentation/cubit/budgets_cubit.dart';
 import '../../features/categories/presentation/cubit/categories_cubit.dart';
 import '../../features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../features/periods/presentation/cubit/periods_cubit.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
+import '../../features/statistics/presentation/cubit/statistics_cubit.dart';
 import '../../features/transactions/presentation/cubit/transactions_cubit.dart';
 
 final GetIt getIt = GetIt.instance;
@@ -47,6 +53,12 @@ Future<void> setupLocator({
   );
   getIt.registerLazySingleton<PaymentMethodRepository>(
     () => PaymentMethodRepositoryImpl(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<BudgetRepository>(
+    () => BudgetRepositoryImpl(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<SavingsRepository>(
+    () => SavingsRepositoryImpl(getIt<AppDatabase>()),
   );
   getIt.registerLazySingleton<StartFirstPeriod>(
     () => StartFirstPeriod(getIt<PeriodRepository>()),
@@ -78,5 +90,19 @@ Future<void> setupLocator({
   );
   getIt.registerFactory<PaymentMethodsCubit>(
     () => PaymentMethodsCubit(getIt<PaymentMethodRepository>()),
+  );
+  getIt.registerFactory<BudgetsCubit>(
+    () => BudgetsCubit(
+      getIt<BudgetRepository>(),
+      getIt<PeriodRepository>(),
+    ),
+  );
+  getIt.registerFactory<StatisticsCubit>(
+    () => StatisticsCubit(
+      getIt<PeriodRepository>(),
+      getIt<TransactionRepository>(),
+      getIt<CategoryRepository>(),
+      getIt<SavingsRepository>(),
+    ),
   );
 }

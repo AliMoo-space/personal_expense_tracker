@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../budgets/presentation/cubit/budgets_cubit.dart';
 import '../../budgets/presentation/pages/budgets_page.dart';
 import '../../home/presentation/pages/home_page.dart';
 import '../../periods/presentation/cubit/periods_cubit.dart';
 import '../../settings/presentation/pages/settings_page.dart';
+import '../../statistics/presentation/cubit/statistics_cubit.dart';
 import '../../statistics/presentation/pages/statistics_page.dart';
 import '../../transactions/presentation/cubit/transactions_cubit.dart';
 import '../../transactions/presentation/cubit/transactions_state.dart';
@@ -20,7 +22,8 @@ import '../../transactions/presentation/pages/transactions_page.dart';
 ///
 /// Period totals refresh silently whenever the transaction list
 /// changes, so the dashboard never shows stale numbers after an
-/// add/edit/delete made from any screen.
+/// add/edit/delete made from any screen. Budget progress and
+/// statistics refresh the same way.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -40,6 +43,8 @@ class _AppShellState extends State<AppShell> {
               previous.transactions != current.transactions,
       listener: (BuildContext context, TransactionsState state) {
         context.read<PeriodsCubit>().refresh();
+        context.read<BudgetsCubit>().refresh();
+        context.read<StatisticsCubit>().refresh();
       },
       child: Scaffold(
         body: IndexedStack(
@@ -48,6 +53,7 @@ class _AppShellState extends State<AppShell> {
             HomePage(
               onViewAllTransactions: () =>
                   setState(() => _currentIndex = 1),
+              onViewBudgets: () => setState(() => _currentIndex = 3),
             ),
             const TransactionsPage(),
             const StatisticsPage(),

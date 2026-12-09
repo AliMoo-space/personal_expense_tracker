@@ -12,11 +12,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'تتبّع المصاريف';
 
   @override
+  String get budgetsAddTitle => 'ميزانية جديدة';
+
+  @override
+  String get budgetsDeleteBody => 'سيتم حذف هذه الميزانية.';
+
+  @override
+  String get budgetsDeleteTitle => 'حذف الميزانية؟';
+
+  @override
+  String get budgetsDeleted => 'تم حذف الميزانية';
+
+  @override
+  String get budgetsEditTitle => 'تعديل الميزانية';
+
+  @override
   String get budgetsEmptyBody =>
-      'الميزانيات مرتبطة بدوراتك المالية. إدارة الميزانيات تأتي في المرحلة الرابعة.';
+      'الميزانيات مرتبطة بدوراتك المالية. ابدأ دورة مالية لإنشاء أول ميزانية.';
 
   @override
   String get budgetsEmptyTitle => 'لا توجد ميزانيات بعد';
+
+  @override
+  String get budgetsHistoryTitle => 'ميزانيات سابقة';
+
+  @override
+  String get budgetsLimit => 'الحد';
+
+  @override
+  String get budgetsNearLimit => 'اقتربت من الحد';
+
+  @override
+  String get budgetsNoBudgets => 'لا توجد ميزانيات لهذه الدورة بعد';
+
+  @override
+  String get budgetsNoBudgetsBody =>
+      'أضف ميزانية إجمالية أو ميزانية لتصنيف لتتبع إنفاقك.';
+
+  @override
+  String get budgetsOnTrack => 'ضمن الميزانية';
+
+  @override
+  String get budgetsOverLimit => 'تجاوزت الميزانية';
+
+  @override
+  String get budgetsOverall => 'الميزانية الإجمالية';
+
+  @override
+  String get budgetsRemaining => 'المتبقي';
+
+  @override
+  String get budgetsSaved => 'تم حفظ الميزانية';
+
+  @override
+  String get budgetsSpent => 'المصروف';
 
   @override
   String get budgetsTitle => 'الميزانيات';
@@ -119,6 +168,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyNameUSD => 'دولار أمريكي (USD)';
 
   @override
+  String get errorBudgetLimitInvalid => 'حد الميزانية غير صحيح';
+
+  @override
+  String get errorBudgetNotFound => 'الميزانية غير موجودة';
+
+  @override
   String get errorCategoryAlreadyExists => 'يوجد تصنيف بهذا الاسم بالفعل';
 
   @override
@@ -186,6 +241,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorTransactionTitleRequired => 'العنوان مطلوب';
+
+  @override
+  String get homeBudgetTitle => 'الميزانية';
 
   @override
   String get homeEmptyBody =>
@@ -404,14 +462,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startFirstPeriodTitle => 'ابدأ دورتك المالية الأولى';
 
   @override
+  String get statisticsAverageDaily => 'متوسط الإنفاق اليومي';
+
+  @override
+  String get statisticsCompareTitle => 'مقارنة بالدورة السابقة';
+
+  @override
+  String get statisticsDaily => 'يومي';
+
+  @override
   String get statisticsEmptyBody =>
-      'ستظهر الرسوم البيانية والتقارير هنا بعد إضافة معاملات. الإحصائيات تأتي في المرحلة الرابعة.';
+      'ستظهر الرسوم البيانية والتقارير هنا بعد إضافة معاملات.';
 
   @override
   String get statisticsEmptyTitle => 'لا توجد بيانات للتحليل بعد';
 
   @override
+  String get statisticsIncomeVsExpense => 'الدخل مقابل المصروفات';
+
+  @override
+  String get statisticsMonthly => 'شهري';
+
+  @override
+  String get statisticsNoPrevious => 'لا توجد دورة سابقة للمقارنة.';
+
+  @override
+  String get statisticsNoSavings => 'لا توجد أهداف ادخار بعد.';
+
+  @override
+  String get statisticsNoTransactions => 'لا توجد معاملات في هذه الدورة.';
+
+  @override
   String get statisticsTitle => 'الإحصائيات';
+
+  @override
+  String get statisticsTopCategories => 'أعلى التصنيفات إنفاقًا';
+
+  @override
+  String get statisticsTotalSavings => 'إجمالي الادخار';
+
+  @override
+  String get statisticsWeekly => 'أسبوعي';
+
+  @override
+  String get statisticsYearly => 'سنوي';
 
   @override
   String get themeDark => 'داكن';
