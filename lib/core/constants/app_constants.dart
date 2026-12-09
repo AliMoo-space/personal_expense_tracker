@@ -17,4 +17,11 @@ abstract final class AppConstants {
   static const String prefsLocaleKey = 'locale';
   static const String prefsThemeKey = 'theme_mode';
   static const String prefsCurrencyKey = 'currency';
+  static const String prefsBiometricLockKey = 'biometric_lock';
+
+  /// Current backup file format version. A restore only accepts files
+  /// whose `schemaVersion` matches this number.
+  static const int backupSchemaVersion = 1;
+
+  static const String backupAppId = 'personal_expense_tracker';
 }

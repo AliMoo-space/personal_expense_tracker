@@ -6,6 +6,7 @@ import 'core/di/injection.dart';
 import 'domain/repositories/recurring_repository.dart';
 import 'features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'features/categories/presentation/cubit/categories_cubit.dart';
+import 'features/data_management/presentation/cubit/data_management_cubit.dart';
 import 'features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import 'features/periods/presentation/cubit/periods_cubit.dart';
 import 'features/recurring/presentation/cubit/recurring_cubit.dart';
@@ -56,6 +57,9 @@ Future<void> main() async {
         ),
         BlocProvider<RecurringCubit>(
           create: (_) => getIt<RecurringCubit>()..load(),
+        ),
+        BlocProvider<DataManagementCubit>(
+          create: (_) => getIt<DataManagementCubit>(),
         ),
       ],
       child: const ExpenseTrackerApp(),

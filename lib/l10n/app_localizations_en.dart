@@ -9,6 +9,18 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get appLockBody => 'Authenticate to see your data.';
+
+  @override
+  String get appLockReason => 'Unlock the app to see your expenses';
+
+  @override
+  String get appLockRetry => 'Try again';
+
+  @override
+  String get appLockTitle => 'App locked';
+
+  @override
   String get appTitle => 'Expense Tracker';
 
   @override
@@ -157,6 +169,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSearch => 'Search';
 
   @override
+  String get commonShare => 'Share';
+
+  @override
   String get currencyNameEGP => 'Egyptian Pound (EGP)';
 
   @override
@@ -167,6 +182,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyNameUSD => 'US Dollar (USD)';
+
+  @override
+  String get dataManagementAboutBody =>
+      'Personal Expense Tracker — an offline-first app for managing your money. Your data stays on your device only and is never sent to any server.';
+
+  @override
+  String get dataManagementAboutTitle => 'About the app';
+
+  @override
+  String get dataManagementBackupBody =>
+      'A backup is a JSON file with all your data: periods, transactions, categories, budgets, savings goals, recurring transactions, payment methods and settings. Keep it somewhere safe — anyone with the file can read your financial data.';
+
+  @override
+  String get dataManagementBackupSaved => 'Backup saved';
+
+  @override
+  String get dataManagementBackupShared => 'Share sheet opened';
+
+  @override
+  String get dataManagementBackupTitle => 'Backup';
+
+  @override
+  String get dataManagementExportBackup => 'Create a backup';
+
+  @override
+  String get dataManagementExportCsvTitle => 'CSV export';
+
+  @override
+  String get dataManagementExportPeriods => 'Export periods report (CSV)';
+
+  @override
+  String get dataManagementExportTransactions => 'Export transactions (CSV)';
+
+  @override
+  String get dataManagementExported => 'File saved';
+
+  @override
+  String get dataManagementImportBackup => 'Restore a backup';
+
+  @override
+  String get dataManagementImportBody =>
+      'All your current data will be replaced with the backup\'s data. This cannot be undone after confirming.';
+
+  @override
+  String get dataManagementImportDone => 'Backup restored';
+
+  @override
+  String dataManagementImportSummary(
+      Object date, Object periods, Object transactions) {
+    return 'Backup from $date — $periods periods, $transactions transactions.';
+  }
+
+  @override
+  String get dataManagementImportTitle => 'Restore a backup?';
+
+  @override
+  String get dataManagementPrivacyBody =>
+      'The app collects no personal data, uses no analytics or tracking, and never logs your amounts. Backup files are private financial data — keep them somewhere safe.';
+
+  @override
+  String get dataManagementPrivacyTitle => 'Privacy';
+
+  @override
+  String get dataManagementShareBackup => 'Share a backup';
+
+  @override
+  String get dataManagementTitle => 'Data management';
+
+  @override
+  String dataManagementVersion(Object version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get errorBackupFile => 'Could not access the file.';
+
+  @override
+  String get errorBackupInvalid => 'The backup file is not valid.';
+
+  @override
+  String get errorBackupReference =>
+      'The backup has broken links between its data.';
+
+  @override
+  String get errorBackupVersion =>
+      'This backup version is not compatible with this app.';
 
   @override
   String get errorBudgetLimitInvalid => 'The budget limit is not valid';
@@ -650,10 +751,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savingsWithdrawTitle => 'Withdraw from goal';
 
   @override
+  String get settingsBiometricEnabled => 'App lock enabled';
+
+  @override
+  String get settingsBiometricLock => 'Lock the app with biometrics';
+
+  @override
+  String get settingsBiometricLockBody =>
+      'Ask for authentication every time the app opens.';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'No biometrics or device lock is available on this device.';
+
+  @override
   String get settingsCategories => 'Categories';
 
   @override
   String get settingsCurrency => 'Currency';
+
+  @override
+  String get settingsDataManagement => 'Data management';
 
   @override
   String get settingsLanguage => 'Language';
@@ -666,6 +784,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSavingsGoals => 'Savings goals';
+
+  @override
+  String get settingsSecurity => 'Security';
 
   @override
   String get settingsTheme => 'Theme';

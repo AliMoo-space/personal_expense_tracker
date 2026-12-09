@@ -93,7 +93,25 @@ over as the new period's opening balance.
   is unchanged. Notifications are **deferred by decision** — not
   implemented in this phase. `flutter analyze` clean,
   `flutter test` 159/159 passed.
-- **Phase 6 — Data Management:** backup/restore (JSON), CSV export.
+- **Phase 6 — Data Management:** DONE 2026-12-09 — JSON backup/restore
+  (schema version 1, strict validation, `backup_invalid` /
+  `backup_unsupported_version` / `backup_broken_reference` errors;
+  import shows a warning dialog with the file's period/transaction
+  counts and only replaces the data inside one database transaction
+  after a successful import — the current data is never deleted
+  first, and a failed import leaves it untouched; the backup covers
+  all 10 tables — periods, transactions, categories, budgets, savings
+  goals + movements, recurring transactions, payment methods — plus
+  the settings), CSV export of transactions (RFC 4180 quoting,
+  Arabic/English headers, resolved category/payment names, UTF-8 BOM
+  so Excel opens Arabic correctly) with save/share via
+  `file_picker`/`share_plus`, a Data Management section in Settings
+  (backup, restore, CSV export, About App, Privacy — no data leaves
+  the device, no analytics/tracking, no amounts in logs), and an
+  optional biometric app lock (`local_auth`, device PIN fallback when
+  the device offers it; the lock is off by default, is enabled only
+  after a successful authentication, and asks once per launch).
+  `flutter analyze` clean, `flutter test` 184/184 passed.
 - **Phase 7 — QA:** tests, performance, Android + iOS builds.
 
 ## Run
@@ -111,6 +129,22 @@ flutter run
 - Drift (with limited `build_runner` codegen) instead of sqflite.
 - `file_picker` / `share_plus` / `local_auth` / `uuid` are deferred to
   Phase 6 — they are unused before backup/restore.
+- Phase 6 adds `file_picker` 13.6.0, `share_plus` 13.3.1,
+  `local_auth` 3.0.2 and `path_provider` 2.1.6. Backup files are
+  saved with `FilePicker.saveFile` (the user picks the location) and
+  shared with `SharePlus.instance.share`; `local_auth` 3.x takes the
+  `biometricOnly:` flag directly (no `AuthenticationOptions` type).
+  **PIN lock is deferred** — `local_auth`'s device-PIN fallback is
+  used when the device offers it; no custom PIN screen is built in
+  this phase.
+- **Biometric lock behavior:** off by default; enabling it requires
+  one successful device authentication; the lock gate then asks once
+  per launch (and, if the lock is enabled mid-session, the current
+  session is already authenticated, so no prompt appears until the
+  next launch). A failed authentication keeps the lock off and shows
+  an error instead of silently enabling it. A backup restored from a
+  file may carry `biometric_lock: true`; it takes effect on the next
+  launch.
 - `environment` pins `sdk: ^3.5.0` and `flutter: ^3.50.2` (merged
   2026-12-09 with Ali's manual edit, which had loosened the SDK to
   `^3.5.0` on his Mac; `flutter_bloc` stays at `^9.1.2` as he set it).
@@ -120,6 +154,6 @@ flutter run
 - Phase 5 bundles IBM Plex Sans Arabic (Regular/Medium/SemiBold/
   Bold) in `assets/fonts/` for the app-wide type. The TTF files are
   binary, so the snapshot-push used for GitHub cannot carry them —
-  they are in the local git history but not on GitHub yet; copy them
-  from the local project before building from a fresh clone, until
-  they are added to the repository (same as the launcher icons).
+  Ali added them himself (commit `48df6fd53` "fonts", 2026-12-09), so
+  they are on GitHub now and a fresh clone builds (same as the
+  launcher icons, which he also added).

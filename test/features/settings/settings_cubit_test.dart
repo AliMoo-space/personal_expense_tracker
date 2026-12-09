@@ -29,6 +29,11 @@ void main() {
     expect(cubit.state.themeMode, ThemeMode.dark);
     expect(prefs.getString('theme_mode'), 'dark');
 
+    expect(cubit.state.settings.biometricLockEnabled, isFalse);
+    await cubit.setBiometricLockEnabled(true);
+    expect(cubit.state.settings.biometricLockEnabled, isTrue);
+    expect(prefs.getBool('biometric_lock'), isTrue);
+
     await cubit.close();
   });
 }

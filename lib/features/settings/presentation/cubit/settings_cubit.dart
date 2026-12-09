@@ -33,4 +33,12 @@ class SettingsCubit extends Cubit<SettingsState> {
     await _repository.save(settings);
     emit(state.copyWith(settings: settings));
   }
+
+  Future<void> setBiometricLockEnabled(bool enabled) async {
+    final settings = state.settings.copyWith(
+      biometricLockEnabled: enabled,
+    );
+    await _repository.save(settings);
+    emit(state.copyWith(settings: settings));
+  }
 }

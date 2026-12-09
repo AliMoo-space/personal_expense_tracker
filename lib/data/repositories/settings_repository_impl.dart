@@ -23,6 +23,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
       locale: Locale(languageCode),
       themeMode: _themeModeFromName(themeName),
       currencyCode: currencyCode,
+      biometricLockEnabled:
+          _prefs.getBool(AppConstants.prefsBiometricLockKey) ?? false,
     );
   }
 
@@ -39,6 +41,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
     await _prefs.setString(
       AppConstants.prefsCurrencyKey,
       settings.currencyCode,
+    );
+    await _prefs.setBool(
+      AppConstants.prefsBiometricLockKey,
+      settings.biometricLockEnabled,
     );
   }
 

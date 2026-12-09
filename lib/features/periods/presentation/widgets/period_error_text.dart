@@ -44,5 +44,9 @@ String periodErrorMessage(AppLocalizations l10n, String code) =>
       'recurring_end_before_start' => l10n.errorRecurringEndBeforeStart,
       'recurring_category_required' =>
         l10n.errorRecurringCategoryRequired,
+      'backup_invalid' => l10n.errorBackupInvalid,
+      'backup_unsupported_version' => l10n.errorBackupVersion,
+      'backup_broken_reference' => l10n.errorBackupReference,
+      'backup_file_error' => l10n.errorBackupFile,
       _ => l10n.errorGeneric,
     };

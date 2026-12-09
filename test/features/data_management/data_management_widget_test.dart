@@ -1,0 +1,211 @@
+import 'package:drift/native.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:personal_expense_tracker/data/database/app_database.dart';
+import 'package:personal_expense_tracker/data/repositories/backup_repository_impl.dart';
+import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
+import 'package:personal_expense_tracker/data/repositories/settings_repository_impl.dart';
+import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
+import 'package:personal_expense_tracker/data/services/backup_file_service.dart';
+import 'package:personal_expense_tracker/domain/entities/transaction.dart';
+import 'package:personal_expense_tracker/domain/services/backup_codec.dart';
+import 'package:personal_expense_tracker/features/data_management/presentation/cubit/data_management_cubit.dart';
+import 'package:personal_expense_tracker/features/data_management/presentation/pages/data_management_page.dart';
+import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class FakeBackupFileService implements BackupFileService {
+  String? pickedContent;
+  String? savedContent;
+  String? savedFileName;
+  bool shared = false;
+
+  @override
+  Future<bool> saveTextFile({
+    required String fileName,
+    required String content,
+    required String mimeType,
+  }) async {
+    savedFileName = fileName;
+    savedContent = content;
+    return true;
+  }
+
+  @override
+  Future<String?> pickBackupFile() async => pickedContent;
+
+  @override
+  Future<void> shareTextFile({
+    required String fileName,
+    required String content,
+  }) async {
+    shared = true;
+    savedContent = content;
+  }
+}
+
+void main() {
+  late AppDatabase db;
+  late FakeBackupFileService files;
+  late DataManagementCubit cubit;
+
+  Future<void> pumpPage(WidgetTester tester) async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    final repository = BackupRepositoryImpl(
+      db,
+      SettingsRepositoryImpl(prefs),
+    );
+    files = FakeBackupFileService();
+    cubit = DataManagementCubit(repository, files);
+    // Tall surface: the page is a scrollable list and a normal
+    // viewport would leave the lower sections unbuilt (see
+    // test_helpers.dart).
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: BlocProvider<DataManagementCubit>.value(
+          value: cubit,
+          child: const DataManagementPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    addTearDown(() async {
+      await cubit.close();
+      await db.close();
+    });
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+  }
+
+  Future<void> seed() async {
+    final periods = PeriodRepositoryImpl(db);
+    final transactions = TransactionRepositoryImpl(db);
+    await periods.createFirstPeriod(
+      name: 'Jan',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 1000000,
+    );
+    final foodId = await db
+        .into(db.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            name: 'Food',
+            type: 'expense',
+            icon: 'circle',
+            color: 0xFF0F766E,
+          ),
+        );
+    final salaryId = await db
+        .into(db.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            name: 'Salary',
+            type: 'income',
+            icon: 'work',
+            color: 0xFF0F766E,
+          ),
+        );
+    await transactions.addTransaction(
+      type: TransactionType.income,
+      amountMinor: 1000000,
+      categoryId: salaryId,
+      title: 'Salary',
+      date: DateTime(2026, 1, 6),
+    );
+    await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 400000,
+      categoryId: foodId,
+      title: 'Groceries',
+      date: DateTime(2026, 1, 7),
+    );
+  }
+
+  testWidgets('page shows backup, export, about and privacy sections',
+      (WidgetTester tester) async {
+    await pumpPage(tester);
+    expect(find.text('إدارة البيانات'), findsOneWidget);
+    expect(find.text('النسخ الاحتياطي'), findsOneWidget);
+    expect(find.text('إنشاء نسخة احتياطية'), findsOneWidget);
+    expect(find.text('استيراد نسخة احتياطية'), findsOneWidget);
+    expect(find.text('تصدير المعاملات (CSV)'), findsOneWidget);
+    expect(find.text('حول التطبيق'), findsOneWidget);
+    expect(find.text('الخصوصية'), findsOneWidget);
+  });
+
+  testWidgets('exporting a backup saves valid JSON', (
+    WidgetTester tester,
+  ) async {
+    await pumpPage(tester);
+    await seed();
+    await tester.tap(find.text('إنشاء نسخة احتياطية'));
+    await tester.pumpAndSettle();
+    expect(files.savedContent, isNotNull);
+    expect(files.savedFileName, contains('.json'));
+    final decoded = BackupCodec.decode(files.savedContent!);
+    expect(decoded.transactions.length, 2);
+    expect(find.text('تم حفظ النسخة الاحتياطية'), findsOneWidget);
+  });
+
+  testWidgets('exporting transactions CSV saves a CSV file', (
+    WidgetTester tester,
+  ) async {
+    await pumpPage(tester);
+    await seed();
+    await tester.tap(find.text('تصدير المعاملات (CSV)'));
+    await tester.pumpAndSettle();
+    expect(files.savedFileName, contains('.csv'));
+    expect(files.savedContent, contains('Salary'));
+    expect(find.text('تم حفظ الملف'), findsOneWidget);
+  });
+
+  testWidgets('import asks for confirmation and restores the data',
+      (WidgetTester tester) async {
+    await pumpPage(tester);
+    await seed();
+    // Build a valid backup, then delete one transaction so the
+    // restore has something to bring back.
+    final repository = BackupRepositoryImpl(
+      db,
+      SettingsRepositoryImpl(await SharedPreferences.getInstance()),
+    );
+    final json = BackupCodec.encode(await repository.exportBackup());
+    final txs = await db.select(db.transactions).get();
+    await TransactionRepositoryImpl(db).deleteTransaction(txs.first.id);
+    expect((await db.select(db.transactions).get()).length, 1);
+
+    files.pickedContent = json;
+    await tester.tap(find.text('استيراد نسخة احتياطية'));
+    await tester.pumpAndSettle();
+    // The warning dialog shows the file summary before anything
+    // is replaced.
+    expect(find.text('استيراد نسخة احتياطية؟'), findsOneWidget);
+    expect(find.textContaining('2 معاملة'), findsOneWidget);
+    await tester.tap(find.text('تأكيد'));
+    await tester.pumpAndSettle();
+    expect(find.text('تمت استعادة النسخة الاحتياطية'), findsOneWidget);
+    expect((await db.select(db.transactions).get()).length, 2);
+  });
+
+  testWidgets('importing a corrupt file shows an error and changes nothing',
+      (WidgetTester tester) async {
+    await pumpPage(tester);
+    await seed();
+    files.pickedContent = 'this is not a backup';
+    await tester.tap(find.text('استيراد نسخة احتياطية'));
+    await tester.pumpAndSettle();
+    expect(find.text('ملف النسخة الاحتياطية غير صالح.'), findsOneWidget);
+    expect((await db.select(db.transactions).get()).length, 2);
+  });
+}

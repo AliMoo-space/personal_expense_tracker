@@ -9,6 +9,18 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get appLockBody => 'تحقق من هويتك لعرض بياناتك.';
+
+  @override
+  String get appLockReason => 'افتح التطبيق لعرض مصاريفك';
+
+  @override
+  String get appLockRetry => 'إعادة المحاولة';
+
+  @override
+  String get appLockTitle => 'التطبيق مقفل';
+
+  @override
   String get appTitle => 'تتبّع المصاريف';
 
   @override
@@ -156,6 +168,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonSearch => 'بحث';
 
   @override
+  String get commonShare => 'مشاركة';
+
+  @override
   String get currencyNameEGP => 'جنيه مصري (EGP)';
 
   @override
@@ -166,6 +181,92 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get currencyNameUSD => 'دولار أمريكي (USD)';
+
+  @override
+  String get dataManagementAboutBody =>
+      'تتبّع المصاريف — تطبيق لإدارة أموالك يعمل دون اتصال بالإنترنت بالكامل. بياناتك محفوظة على جهازك فقط، ولا تُرسل إلى أي خادم.';
+
+  @override
+  String get dataManagementAboutTitle => 'حول التطبيق';
+
+  @override
+  String get dataManagementBackupBody =>
+      'النسخة الاحتياطية ملف JSON فيه كل بياناتك: الدورات والمعاملات والتصنيفات والميزانيات والأهداف والمعاملات المتكررة وطرق الدفع والإعدادات. احتفظ بها في مكان آمن — أي شخص لديه الملف يستطيع قراءة بياناتك المالية.';
+
+  @override
+  String get dataManagementBackupSaved => 'تم حفظ النسخة الاحتياطية';
+
+  @override
+  String get dataManagementBackupShared => 'تم فتح نافذة المشاركة';
+
+  @override
+  String get dataManagementBackupTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get dataManagementExportBackup => 'إنشاء نسخة احتياطية';
+
+  @override
+  String get dataManagementExportCsvTitle => 'تصدير CSV';
+
+  @override
+  String get dataManagementExportPeriods => 'تصدير تقرير الدورات (CSV)';
+
+  @override
+  String get dataManagementExportTransactions => 'تصدير المعاملات (CSV)';
+
+  @override
+  String get dataManagementExported => 'تم حفظ الملف';
+
+  @override
+  String get dataManagementImportBackup => 'استيراد نسخة احتياطية';
+
+  @override
+  String get dataManagementImportBody =>
+      'سيتم استبدال كل بياناتك الحالية ببيانات النسخة. لا يمكن التراجع عن هذا بعد التأكيد.';
+
+  @override
+  String get dataManagementImportDone => 'تمت استعادة النسخة الاحتياطية';
+
+  @override
+  String dataManagementImportSummary(
+      Object date, Object periods, Object transactions) {
+    return 'النسخة من $date — $periods دورة، $transactions معاملة.';
+  }
+
+  @override
+  String get dataManagementImportTitle => 'استيراد نسخة احتياطية؟';
+
+  @override
+  String get dataManagementPrivacyBody =>
+      'لا يجمع التطبيق أي بيانات شخصية، ولا يستخدم تحليلات أو تتبعًا، ولا يسجّل مبالغك في أي سجلات. ملفات النسخ الاحتياطي بيانات مالية خاصة — احتفظ بها في مكان آمن.';
+
+  @override
+  String get dataManagementPrivacyTitle => 'الخصوصية';
+
+  @override
+  String get dataManagementShareBackup => 'مشاركة النسخة الاحتياطية';
+
+  @override
+  String get dataManagementTitle => 'إدارة البيانات';
+
+  @override
+  String dataManagementVersion(Object version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get errorBackupFile => 'تعذّر الوصول إلى الملف.';
+
+  @override
+  String get errorBackupInvalid => 'ملف النسخة الاحتياطية غير صالح.';
+
+  @override
+  String get errorBackupReference =>
+      'النسخة الاحتياطية فيها روابط مكسورة بين بياناتها.';
+
+  @override
+  String get errorBackupVersion =>
+      'إصدار النسخة الاحتياطية غير متوافق مع هذا التطبيق.';
 
   @override
   String get errorBudgetLimitInvalid => 'حد الميزانية غير صحيح';
@@ -641,10 +742,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savingsWithdrawTitle => 'سحب مبلغ من الهدف';
 
   @override
+  String get settingsBiometricEnabled => 'تم تفعيل قفل التطبيق';
+
+  @override
+  String get settingsBiometricLock => 'قفل التطبيق بالبصمة';
+
+  @override
+  String get settingsBiometricLockBody =>
+      'اطلب التحقق من الهوية عند كل فتح للتطبيق.';
+
+  @override
+  String get settingsBiometricUnavailable =>
+      'لا توجد بصمة أو قفل جهاز متاح على هذا الجهاز.';
+
+  @override
   String get settingsCategories => 'التصنيفات';
 
   @override
   String get settingsCurrency => 'العملة';
+
+  @override
+  String get settingsDataManagement => 'إدارة البيانات';
 
   @override
   String get settingsLanguage => 'اللغة';
@@ -657,6 +775,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSavingsGoals => 'أهداف الادخار';
+
+  @override
+  String get settingsSecurity => 'الأمان';
 
   @override
   String get settingsTheme => 'المظهر';

@@ -16,3 +16,7 @@ class ValidationFailure extends Failure {
 class NotFoundFailure extends Failure {
   const NotFoundFailure(super.message);
 }
+
+class FileFailure extends Failure {
+  const FileFailure(super.message);
+}

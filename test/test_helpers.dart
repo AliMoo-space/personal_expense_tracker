@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/app.dart';
 import 'package:personal_expense_tracker/core/di/injection.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
+import 'package:personal_expense_tracker/domain/services/biometric_lock_service.dart';
 import 'package:personal_expense_tracker/features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'package:personal_expense_tracker/features/categories/presentation/cubit/categories_cubit.dart';
+import 'package:personal_expense_tracker/features/data_management/presentation/cubit/data_management_cubit.dart';
 import 'package:personal_expense_tracker/features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import 'package:personal_expense_tracker/features/periods/presentation/cubit/periods_cubit.dart';
 import 'package:personal_expense_tracker/features/recurring/presentation/cubit/recurring_cubit.dart';
@@ -29,13 +31,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<AppDatabase> pumpTestApp(
   WidgetTester tester, {
   Future<void> Function(AppDatabase db)? seed,
+  BiometricLockService? biometricLockService,
 }) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues(<String, Object>{});
   final prefs = await SharedPreferences.getInstance();
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   await getIt.reset();
-  await setupLocator(sharedPreferences: prefs, appDatabase: db);
+  await setupLocator(
+    sharedPreferences: prefs,
+    appDatabase: db,
+    biometricLockService: biometricLockService,
+  );
   if (seed != null) await seed(db);
   tester.view.physicalSize = const Size(800, 4000);
   tester.view.devicePixelRatio = 1.0;
@@ -72,6 +79,9 @@ Future<AppDatabase> pumpTestApp(
         ),
         BlocProvider<RecurringCubit>(
           create: (_) => getIt<RecurringCubit>()..load(),
+        ),
+        BlocProvider<DataManagementCubit>(
+          create: (_) => getIt<DataManagementCubit>(),
         ),
       ],
       child: const ExpenseTrackerApp(),

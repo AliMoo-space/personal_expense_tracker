@@ -95,6 +95,30 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
+  /// No description provided for @appLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to see your data.'**
+  String get appLockBody;
+
+  /// No description provided for @appLockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the app to see your expenses'**
+  String get appLockReason;
+
+  /// No description provided for @appLockRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get appLockRetry;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App locked'**
+  String get appLockTitle;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -377,6 +401,12 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get commonSearch;
 
+  /// No description provided for @commonShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get commonShare;
+
   /// No description provided for @currencyNameEGP.
   ///
   /// In en, this message translates to:
@@ -400,6 +430,157 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US Dollar (USD)'**
   String get currencyNameUSD;
+
+  /// No description provided for @dataManagementAboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Expense Tracker — an offline-first app for managing your money. Your data stays on your device only and is never sent to any server.'**
+  String get dataManagementAboutBody;
+
+  /// No description provided for @dataManagementAboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About the app'**
+  String get dataManagementAboutTitle;
+
+  /// No description provided for @dataManagementBackupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is a JSON file with all your data: periods, transactions, categories, budgets, savings goals, recurring transactions, payment methods and settings. Keep it somewhere safe — anyone with the file can read your financial data.'**
+  String get dataManagementBackupBody;
+
+  /// No description provided for @dataManagementBackupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get dataManagementBackupSaved;
+
+  /// No description provided for @dataManagementBackupShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Share sheet opened'**
+  String get dataManagementBackupShared;
+
+  /// No description provided for @dataManagementBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get dataManagementBackupTitle;
+
+  /// No description provided for @dataManagementExportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a backup'**
+  String get dataManagementExportBackup;
+
+  /// No description provided for @dataManagementExportCsvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV export'**
+  String get dataManagementExportCsvTitle;
+
+  /// No description provided for @dataManagementExportPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'Export periods report (CSV)'**
+  String get dataManagementExportPeriods;
+
+  /// No description provided for @dataManagementExportTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Export transactions (CSV)'**
+  String get dataManagementExportTransactions;
+
+  /// No description provided for @dataManagementExported.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get dataManagementExported;
+
+  /// No description provided for @dataManagementImportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get dataManagementImportBackup;
+
+  /// No description provided for @dataManagementImportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All your current data will be replaced with the backup\'s data. This cannot be undone after confirming.'**
+  String get dataManagementImportBody;
+
+  /// No description provided for @dataManagementImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get dataManagementImportDone;
+
+  /// No description provided for @dataManagementImportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup from {date} — {periods} periods, {transactions} transactions.'**
+  String dataManagementImportSummary(
+      Object date, Object periods, Object transactions);
+
+  /// No description provided for @dataManagementImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup?'**
+  String get dataManagementImportTitle;
+
+  /// No description provided for @dataManagementPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app collects no personal data, uses no analytics or tracking, and never logs your amounts. Backup files are private financial data — keep them somewhere safe.'**
+  String get dataManagementPrivacyBody;
+
+  /// No description provided for @dataManagementPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get dataManagementPrivacyTitle;
+
+  /// No description provided for @dataManagementShareBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a backup'**
+  String get dataManagementShareBackup;
+
+  /// No description provided for @dataManagementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data management'**
+  String get dataManagementTitle;
+
+  /// No description provided for @dataManagementVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String dataManagementVersion(Object version);
+
+  /// No description provided for @errorBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access the file.'**
+  String get errorBackupFile;
+
+  /// No description provided for @errorBackupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file is not valid.'**
+  String get errorBackupInvalid;
+
+  /// No description provided for @errorBackupReference.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup has broken links between its data.'**
+  String get errorBackupReference;
+
+  /// No description provided for @errorBackupVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup version is not compatible with this app.'**
+  String get errorBackupVersion;
 
   /// No description provided for @errorBudgetLimitInvalid.
   ///
@@ -1319,6 +1500,30 @@ abstract class AppLocalizations {
   /// **'Withdraw from goal'**
   String get savingsWithdrawTitle;
 
+  /// No description provided for @settingsBiometricEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock enabled'**
+  String get settingsBiometricEnabled;
+
+  /// No description provided for @settingsBiometricLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the app with biometrics'**
+  String get settingsBiometricLock;
+
+  /// No description provided for @settingsBiometricLockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for authentication every time the app opens.'**
+  String get settingsBiometricLockBody;
+
+  /// No description provided for @settingsBiometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No biometrics or device lock is available on this device.'**
+  String get settingsBiometricUnavailable;
+
   /// No description provided for @settingsCategories.
   ///
   /// In en, this message translates to:
@@ -1330,6 +1535,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Currency'**
   String get settingsCurrency;
+
+  /// No description provided for @settingsDataManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Data management'**
+  String get settingsDataManagement;
 
   /// No description provided for @settingsLanguage.
   ///
@@ -1354,6 +1565,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Savings goals'**
   String get settingsSavingsGoals;
+
+  /// No description provided for @settingsSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settingsSecurity;
 
   /// No description provided for @settingsTheme.
   ///

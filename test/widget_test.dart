@@ -10,6 +10,7 @@ import 'package:personal_expense_tracker/features/budgets/presentation/cubit/bud
 import 'package:personal_expense_tracker/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:personal_expense_tracker/features/payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import 'package:personal_expense_tracker/features/periods/presentation/cubit/periods_cubit.dart';
+import 'package:personal_expense_tracker/features/data_management/presentation/cubit/data_management_cubit.dart';
 import 'package:personal_expense_tracker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:personal_expense_tracker/features/statistics/presentation/cubit/statistics_cubit.dart';
 import 'package:personal_expense_tracker/features/transactions/presentation/cubit/transactions_cubit.dart';
@@ -52,6 +53,9 @@ void main() {
           ),
           BlocProvider<StatisticsCubit>(
             create: (_) => getIt<StatisticsCubit>()..load(),
+          ),
+          BlocProvider<DataManagementCubit>(
+            create: (_) => getIt<DataManagementCubit>(),
           ),
         ],
         child: const ExpenseTrackerApp(),

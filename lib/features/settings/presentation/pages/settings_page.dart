@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../domain/services/biometric_lock_service.dart';
 import '../../../categories/presentation/pages/categories_page.dart';
+import '../../../data_management/presentation/pages/data_management_page.dart';
 import '../../../payment_methods/presentation/pages/payment_methods_page.dart';
 import '../../../recurring/presentation/pages/recurring_page.dart';
 import '../../../savings_goals/presentation/pages/savings_goals_page.dart';
@@ -127,11 +130,60 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
               ),
+              _SectionHeader(l10n.settingsDataManagement),
+              ListTile(
+                leading: const Icon(Icons.backup_outlined),
+                title: Text(l10n.dataManagementTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DataManagementPage(),
+                  ),
+                ),
+              ),
+              _SectionHeader(l10n.settingsSecurity),
+              SwitchListTile(
+                secondary: const Icon(Icons.fingerprint),
+                title: Text(l10n.settingsBiometricLock),
+                subtitle: Text(l10n.settingsBiometricLockBody),
+                value: state.settings.biometricLockEnabled,
+                onChanged: (bool value) =>
+                    _onBiometricToggle(context, cubit, value, l10n),
+              ),
             ],
           );
         },
       ),
     );
+  }
+
+  Future<void> _onBiometricToggle(
+    BuildContext context,
+    SettingsCubit cubit,
+    bool enable,
+    AppLocalizations l10n,
+  ) async {
+    if (!enable) {
+      await cubit.setBiometricLockEnabled(false);
+      return;
+    }
+    final service = getIt<BiometricLockService>();
+    if (!await service.isAvailable()) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsBiometricUnavailable)),
+        );
+      }
+      return;
+    }
+    final ok = await service.authenticate(reason: l10n.appLockReason);
+    if (!ok) return;
+    await cubit.setBiometricLockEnabled(true);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsBiometricEnabled)),
+      );
+    }
   }
 
   String _currencyLabel(AppLocalizations l10n, String code) => switch (code) {

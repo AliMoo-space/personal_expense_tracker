@@ -5,6 +5,7 @@ import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/presentation/cubit/settings_cubit.dart';
 import 'features/settings/presentation/cubit/settings_state.dart';
+import 'features/settings/presentation/widgets/app_lock_gate.dart';
 import 'features/shell/presentation/app_shell.dart';
 
 /// Root widget. Rebuilds on settings changes so locale, theme and
@@ -40,7 +41,7 @@ class ExpenseTrackerApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: state.themeMode,
-          home: const AppShell(),
+          home: const AppLockGate(child: AppShell()),
         );
       },
     );

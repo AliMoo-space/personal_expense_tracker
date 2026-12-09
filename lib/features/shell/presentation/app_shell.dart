@@ -4,8 +4,15 @@ import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../budgets/presentation/cubit/budgets_cubit.dart';
 import '../../budgets/presentation/pages/budgets_page.dart';
+import '../../categories/presentation/cubit/categories_cubit.dart';
+import '../../data_management/presentation/cubit/data_management_cubit.dart';
+import '../../data_management/presentation/cubit/data_management_state.dart';
 import '../../home/presentation/pages/home_page.dart';
+import '../../payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../periods/presentation/cubit/periods_cubit.dart';
+import '../../recurring/presentation/cubit/recurring_cubit.dart';
+import '../../savings_goals/presentation/cubit/savings_goals_cubit.dart';
+import '../../settings/presentation/cubit/settings_cubit.dart';
 import '../../settings/presentation/pages/settings_page.dart';
 import '../../statistics/presentation/cubit/statistics_cubit.dart';
 import '../../statistics/presentation/pages/statistics_page.dart';
@@ -37,7 +44,26 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocListener<TransactionsCubit, TransactionsState>(
+    return BlocListener<DataManagementCubit, DataManagementState>(
+      listenWhen:
+          (DataManagementState previous, DataManagementState current) =>
+              previous.restoredAt != current.restoredAt &&
+              current.restoredAt != null,
+      listener: (BuildContext context, DataManagementState state) {
+        // A restore replaces the whole database, so every cubit
+        // reloads from scratch; otherwise the screens would keep
+        // showing the pre-restore data.
+        context.read<SettingsCubit>().load();
+        context.read<PeriodsCubit>().load();
+        context.read<TransactionsCubit>().load();
+        context.read<CategoriesCubit>().load();
+        context.read<PaymentMethodsCubit>().load();
+        context.read<BudgetsCubit>().load();
+        context.read<StatisticsCubit>().load();
+        context.read<SavingsGoalsCubit>().load();
+        context.read<RecurringCubit>().load();
+      },
+      child: BlocListener<TransactionsCubit, TransactionsState>(
       listenWhen:
           (TransactionsState previous, TransactionsState current) =>
               previous.transactions != current.transactions,
@@ -113,6 +139,7 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
       ),
+    ),
     );
   }
 }
