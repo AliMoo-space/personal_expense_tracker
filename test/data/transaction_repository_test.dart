@@ -1,0 +1,215 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:personal_expense_tracker/core/errors/failures.dart';
+import 'package:personal_expense_tracker/data/database/app_database.dart';
+import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
+import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
+import 'package:personal_expense_tracker/domain/entities/transaction.dart';
+import 'package:personal_expense_tracker/domain/repositories/period_repository.dart';
+
+void main() {
+  late AppDatabase db;
+  late PeriodRepository periods;
+  late TransactionRepositoryImpl transactions;
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    periods = PeriodRepositoryImpl(db);
+    transactions = TransactionRepositoryImpl(db);
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  Future<int> addCategory(String name, String type) => db
+      .into(db.categories)
+      .insert(
+        CategoriesCompanion.insert(
+          name: name,
+          type: type,
+          icon: 'circle',
+          color: 0xFF0F766E,
+        ),
+      );
+
+  test('transaction is assigned to the period of its date', () async {
+    final first = await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final foodId = await addCategory('Food', 'expense');
+    final result = await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 25000,
+      categoryId: foodId,
+      title: 'Lunch',
+      date: DateTime(2026, 1, 20),
+    );
+    expect(result.transaction.periodId, first.id);
+    expect(result.wasClosedPeriod, isFalse);
+    expect(result.transaction.date, DateTime(2026, 1, 20));
+  });
+
+  test('transaction dated before any period fails', () async {
+    await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final foodId = await addCategory('Food', 'expense');
+    await expectLater(
+      () => transactions.addTransaction(
+        type: TransactionType.expense,
+        amountMinor: 25000,
+        categoryId: foodId,
+        title: 'Too early',
+        date: DateTime(2026, 1, 4),
+      ),
+      throwsA(
+        isA<ValidationFailure>().having(
+          (f) => f.message,
+          'message',
+          'transaction_no_period_for_date',
+        ),
+      ),
+    );
+  });
+
+  test('transaction in a gap between periods fails', () async {
+    await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    await periods.resetPeriod(
+      name: 'Period 2',
+      newStartDate: DateTime(2026, 2, 12),
+      newEndDate: DateTime(2026, 3, 10),
+    );
+    // Period 1 was auto-closed on 2026-02-11 and Period 2 runs
+    // 2026-02-12 to 2026-03-10, so 2026-03-11 belongs to no period.
+    final foodId = await addCategory('Food', 'expense');
+    await expectLater(
+      () => transactions.addTransaction(
+        type: TransactionType.expense,
+        amountMinor: 25000,
+        categoryId: foodId,
+        title: 'Gap',
+        date: DateTime(2026, 3, 11),
+      ),
+      throwsA(isA<ValidationFailure>()),
+    );
+  });
+
+  test('zero or negative amounts are rejected', () async {
+    await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final foodId = await addCategory('Food', 'expense');
+    await expectLater(
+      () => transactions.addTransaction(
+        type: TransactionType.expense,
+        amountMinor: 0,
+        categoryId: foodId,
+        title: 'Zero',
+        date: DateTime(2026, 1, 10),
+      ),
+      throwsA(isA<ValidationFailure>()),
+    );
+    await expectLater(
+      () => transactions.addTransaction(
+        type: TransactionType.expense,
+        amountMinor: -100,
+        categoryId: foodId,
+        title: 'Negative',
+        date: DateTime(2026, 1, 10),
+      ),
+      throwsA(isA<ValidationFailure>()),
+    );
+  });
+
+  test('transaction in a closed period is kept, flagged, period stays closed', () async {
+    final first = await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    await periods.resetPeriod(
+      name: 'Period 2',
+      newStartDate: DateTime(2026, 2, 12),
+    );
+    final foodId = await addCategory('Food', 'expense');
+    final result = await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'Late entry',
+      date: DateTime(2026, 1, 25),
+    );
+    expect(result.wasClosedPeriod, isTrue);
+    expect(result.transaction.periodId, first.id);
+    expect(result.transaction.date, DateTime(2026, 1, 25));
+    // The old period is still closed and was not reopened.
+    final oldPeriod = await periods.getPeriodById(first.id);
+    expect(oldPeriod!.isActive, isFalse);
+    expect((await periods.getActivePeriod())!.name, 'Period 2');
+    // The late entry counts in the old period's summary.
+    final summary = await periods.getSummary(first.id);
+    expect(summary.totalExpenseMinor, 10000);
+    expect(summary.transactionCount, 1);
+  });
+
+  test('periodId snapshot never changes after a later reset', () async {
+    final first = await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final foodId = await addCategory('Food', 'expense');
+    final result = await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'Groceries',
+      date: DateTime(2026, 1, 10),
+    );
+    await periods.resetPeriod(
+      name: 'Period 2',
+      newStartDate: DateTime(2026, 2, 12),
+    );
+    final stored = await transactions.getTransactionsForPeriod(first.id);
+    expect(stored, hasLength(1));
+    expect(stored.first.id, result.transaction.id);
+    expect(stored.first.periodId, first.id);
+    expect(stored.first.date, DateTime(2026, 1, 10));
+  });
+
+  test('getTransactionsForPeriod returns newest first', () async {
+    final first = await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      openingBalanceMinor: 0,
+    );
+    final foodId = await addCategory('Food', 'expense');
+    await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 10000,
+      categoryId: foodId,
+      title: 'First',
+      date: DateTime(2026, 1, 10),
+    );
+    await transactions.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 20000,
+      categoryId: foodId,
+      title: 'Second',
+      date: DateTime(2026, 1, 20),
+    );
+    final stored = await transactions.getTransactionsForPeriod(first.id);
+    expect(stored.map((t) => t.title), <String>['Second', 'First']);
+  });
+}

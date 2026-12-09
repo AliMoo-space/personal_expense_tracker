@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_expense_tracker/app.dart';
 import 'package:personal_expense_tracker/core/di/injection.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
+import 'package:personal_expense_tracker/features/periods/presentation/cubit/periods_cubit.dart';
 import 'package:personal_expense_tracker/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,8 +25,15 @@ void main() {
     );
 
     await tester.pumpWidget(
-      BlocProvider<SettingsCubit>(
-        create: (_) => getIt<SettingsCubit>()..load(),
+      MultiBlocProvider(
+        providers: <BlocProvider<dynamic>>[
+          BlocProvider<SettingsCubit>(
+            create: (_) => getIt<SettingsCubit>()..load(),
+          ),
+          BlocProvider<PeriodsCubit>(
+            create: (_) => getIt<PeriodsCubit>()..load(),
+          ),
+        ],
         child: const ExpenseTrackerApp(),
       ),
     );
@@ -37,6 +45,10 @@ void main() {
     expect(find.text('الإحصائيات'), findsOneWidget);
     expect(find.text('الميزانيات'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
+
+    // With no period yet, Home offers to start the first one.
+    expect(find.text('لا توجد دورة مالية بعد'), findsOneWidget);
+    expect(find.text('ابدأ دورتك المالية الأولى'), findsOneWidget);
 
     // The Settings screen is functional in Phase 1.
     await tester.tap(find.text('الإعدادات').first);

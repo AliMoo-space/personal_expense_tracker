@@ -2,8 +2,16 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/database/app_database.dart';
+import '../../data/repositories/period_repository_impl.dart';
 import '../../data/repositories/settings_repository_impl.dart';
+import '../../data/repositories/transaction_repository_impl.dart';
+import '../../domain/repositories/period_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
+import '../../domain/repositories/transaction_repository.dart';
+import '../../domain/usecases/periods/get_periods_overview.dart';
+import '../../domain/usecases/periods/reset_financial_period.dart';
+import '../../domain/usecases/periods/start_first_period.dart';
+import '../../features/periods/presentation/cubit/periods_cubit.dart';
 import '../../features/settings/presentation/cubit/settings_cubit.dart';
 
 final GetIt getIt = GetIt.instance;
@@ -21,7 +29,29 @@ Future<void> setupLocator({
   getIt.registerLazySingleton<SettingsRepository>(
     () => SettingsRepositoryImpl(getIt<SharedPreferences>()),
   );
+  getIt.registerLazySingleton<PeriodRepository>(
+    () => PeriodRepositoryImpl(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<TransactionRepository>(
+    () => TransactionRepositoryImpl(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<StartFirstPeriod>(
+    () => StartFirstPeriod(getIt<PeriodRepository>()),
+  );
+  getIt.registerLazySingleton<ResetFinancialPeriod>(
+    () => ResetFinancialPeriod(getIt<PeriodRepository>()),
+  );
+  getIt.registerLazySingleton<GetPeriodsOverview>(
+    () => GetPeriodsOverview(getIt<PeriodRepository>()),
+  );
   getIt.registerFactory<SettingsCubit>(
     () => SettingsCubit(getIt<SettingsRepository>()),
+  );
+  getIt.registerFactory<PeriodsCubit>(
+    () => PeriodsCubit(
+      getIt<GetPeriodsOverview>(),
+      getIt<StartFirstPeriod>(),
+      getIt<ResetFinancialPeriod>(),
+    ),
   );
 }

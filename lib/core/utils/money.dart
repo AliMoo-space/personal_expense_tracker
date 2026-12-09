@@ -17,6 +17,17 @@ abstract final class Money {
   /// A stored amount is only valid when it is strictly positive.
   static bool isValidAmountMinor(int minor) => minor > 0;
 
+  /// Parses a user-typed major-unit amount (e.g. `10000` or `10000.50`)
+  /// into minor units. Returns null when the text is not a valid
+  /// non-negative number. Never throws on user input.
+  static int? tryParseMajorToMinor(String input) {
+    final normalized = input.trim().replaceAll(',', '.');
+    if (normalized.isEmpty) return null;
+    final value = double.tryParse(normalized);
+    if (value == null || value < 0 || value.isNaN) return null;
+    return toMinor(value);
+  }
+
   /// Formats minor units for display. Changing the display currency never
   /// converts old values; it only changes how they are shown.
   static String format(

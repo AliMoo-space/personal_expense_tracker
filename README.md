@@ -40,8 +40,12 @@ over as the new period's opening balance.
   schema for all tables, GetIt DI, bottom-navigation shell, functional
   Settings (currency / language / theme). Other tabs are honest empty
   states until their phases land.
-- **Phase 2 — Financial Core:** periods, manual reset, opening/closing
-  balances, transaction-to-period assignment.
+- **Phase 2 — Financial Core (done):** financial periods, manual reset
+  (close + open in one DB transaction), opening/closing balances,
+  transaction-to-period assignment by date, total vs. period-net
+  balance separation. Acceptance scenario passes as an integration
+  test (Jan 5 – Feb 11, income 10,000 / expenses 4,000 / net 6,000,
+  reset to Feb 12 with net 0 and real balance preserved).
 - **Phase 3 — Core Transactions:** dashboard, transactions, add/edit,
   categories, payment methods.
 - **Phase 4 — Financial Insights:** statistics, reports, budgets.
