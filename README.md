@@ -194,11 +194,11 @@ The 15 items of §21, checked one by one against the real app
   the connection at all. Gradle's client↔daemon IPC is plain TCP
   between two JVM processes, so no Gradle Android build can run here
   until that permission is allowed. **Build it on Ali's Mac instead:**
-  `flutter upgrade` (3.50.2+), `flutter pub get`, then
+  `flutter upgrade` (3.47.7+), `flutter pub get`, then
   `flutter build apk --release` — the APK lands in
   `build/app/outputs/flutter-apk/app-release.apk`.
 - [ ] **iOS release build** — impossible on Linux; needs Ali's Mac
-  (Flutter 3.50.2+, `flutter pub get`, then `flutter build ios
+  (Flutter 3.47.7+, `flutter pub get`, then `flutter build ios
   --release` from Xcode). Steps are in the Phase 7 report.
 
 ## Run
@@ -232,12 +232,11 @@ flutter run
   an error instead of silently enabling it. A backup restored from a
   file may carry `biometric_lock: true`; it takes effect on the next
   launch.
-- `environment` pins `sdk: ^3.5.0` and `flutter: ^3.50.2` (merged
+- `environment` pins `sdk: ^3.5.0` and `flutter: >=3.47.7 <4.0.0` (merged
   2026-12-09 with Ali's manual edit, which had loosened the SDK to
   `^3.5.0` on his Mac; `flutter_bloc` stays at `^9.1.2` as he set it).
-  Note: the `flutter: ^3.50.2` constraint means the project needs
-  Flutter 3.50.2+ — upgrade Flutter on any machine still on an older
-  version (e.g. 3.47) before running `flutter pub get` there.
+  Note: the `flutter: >=3.47.7 <4.0.0` constraint means the project
+  supports Flutter 3.47.7+ through the 3.x release line.
 - Phase 5 bundles IBM Plex Sans Arabic (Regular/Medium/SemiBold/
   Bold) in `assets/fonts/` for the app-wide type. The TTF files are
   binary, so the snapshot-push used for GitHub cannot carry them —
