@@ -1,0 +1,120 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+
+import '../../../../core/constants/app_constants.dart';
+import '../cubit/settings_cubit.dart';
+import '../cubit/settings_state.dart';
+
+/// Settings screen (Phase 1, fully functional).
+///
+/// Currency, language and theme are persisted via [SettingsCubit] and take
+/// effect immediately. Language switches rebuild the app with the right
+/// RTL/LTR direction; currency is display-only and never converts data.
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: BlocBuilder<SettingsCubit, SettingsState>(
+        builder: (BuildContext context, SettingsState state) {
+          final cubit = context.read<SettingsCubit>();
+          return ListView(
+            children: <Widget>[
+              _SectionHeader(l10n.settingsCurrency),
+              RadioGroup<String>(
+                groupValue: state.currencyCode,
+                onChanged: (String? value) {
+                  if (value != null) cubit.setCurrency(value);
+                },
+                child: Column(
+                  children: <Widget>[
+                    for (final code in AppConstants.supportedCurrencyCodes)
+                      RadioListTile<String>(
+                        title: Text(_currencyLabel(l10n, code)),
+                        value: code,
+                      ),
+                  ],
+                ),
+              ),
+              _SectionHeader(l10n.settingsLanguage),
+              RadioGroup<String>(
+                groupValue: state.locale.languageCode,
+                onChanged: (String? value) {
+                  if (value != null) cubit.setLocale(Locale(value));
+                },
+                child: Column(
+                  children: <Widget>[
+                    RadioListTile<String>(
+                      title: Text(l10n.languageArabic),
+                      value: 'ar',
+                    ),
+                    RadioListTile<String>(
+                      title: Text(l10n.languageEnglish),
+                      value: 'en',
+                    ),
+                  ],
+                ),
+              ),
+              _SectionHeader(l10n.settingsTheme),
+              RadioGroup<ThemeMode>(
+                groupValue: state.themeMode,
+                onChanged: (ThemeMode? value) {
+                  if (value != null) cubit.setThemeMode(value);
+                },
+                child: Column(
+                  children: <Widget>[
+                    RadioListTile<ThemeMode>(
+                      title: Text(l10n.themeLight),
+                      value: ThemeMode.light,
+                    ),
+                    RadioListTile<ThemeMode>(
+                      title: Text(l10n.themeDark),
+                      value: ThemeMode.dark,
+                    ),
+                    RadioListTile<ThemeMode>(
+                      title: Text(l10n.themeSystem),
+                      value: ThemeMode.system,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  String _currencyLabel(AppLocalizations l10n, String code) => switch (code) {
+    'EGP' => l10n.currencyNameEGP,
+    'USD' => l10n.currencyNameUSD,
+    'EUR' => l10n.currencyNameEUR,
+    'GBP' => l10n.currencyNameGBP,
+    _ => code,
+  };
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      child: Text(
+        title,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}

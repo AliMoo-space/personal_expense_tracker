@@ -8,7 +8,7 @@
 PRODUCT_NAME = personal_expense_tracker
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.personalExpenseTracker
+PRODUCT_BUNDLE_IDENTIFIER = com.ali.expensetracker.personalExpenseTracker
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.ali.expensetracker. All rights reserved.
