@@ -83,6 +83,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get budgetsTitle => 'الميزانيات';
 
   @override
+  String get categoriesAddExpense => 'تصنيف مصروف جديد';
+
+  @override
+  String get categoriesAddIncome => 'تصنيف دخل جديد';
+
+  @override
   String get categoriesAddTitle => 'تصنيف جديد';
 
   @override
@@ -90,6 +96,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoriesDeleteBody => 'سيتم حذف هذا التصنيف.';
+
+  @override
+  String categoriesDeleteNeedsReplacement(Object count) {
+    return 'التصنيف ده مستخدم في $count معاملة، ومفيش تصنيف تاني من نفس النوع تنقلهم عليه. أنشئ تصنيف بديل الأول، وبعدين احذف ده.';
+  }
 
   @override
   String get categoriesDeleteTitle => 'حذف التصنيف؟';
@@ -204,6 +215,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataManagementBackupTitle => 'النسخ الاحتياطي';
 
   @override
+  String get dataManagementClearAllBody =>
+      'هيمسح كل حاجة: الدورات المالية، المعاملات، التصنيفات، الميزانيات، أهداف الادخار وحركاتها، المعاملات المتكررة، وطرق الدفع. إعداداتك (العملة واللغة والمظهر) هتفضل زي ما هي. الإجراء ده مينفعش يتراجع عنه.';
+
+  @override
+  String get dataManagementClearAllConfirm => 'امسح كل حاجة';
+
+  @override
+  String get dataManagementClearAllTitle => 'مسح كل البيانات';
+
+  @override
+  String get dataManagementCleared => 'تم مسح كل البيانات';
+
+  @override
+  String get dataManagementDangerTitle => 'منطقة الخطر';
+
+  @override
   String get dataManagementExportBackup => 'إنشاء نسخة احتياطية';
 
   @override
@@ -311,6 +338,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorPeriodEndBeforeStart => 'تاريخ النهاية قبل تاريخ البداية';
 
   @override
+  String get errorPeriodHasTransactions =>
+      'هذه الدورة فيها معاملات ولا يمكن حذفها';
+
+  @override
+  String get errorPeriodNameRequired => 'اسم الدورة مطلوب';
+
+  @override
+  String get errorPeriodNameTooLong =>
+      'اسم الدورة طويل جدًا (120 حرفًا كحد أقصى)';
+
+  @override
   String get errorPeriodNewStartBeforePreviousEnd =>
       'يجب أن تبدأ الدورة الجديدة بعد نهاية الدورة السابقة';
 
@@ -375,6 +413,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorTransactionTitleRequired => 'العنوان مطلوب';
 
   @override
+  String get homeAddFirstTransaction => 'أضف أول معاملة';
+
+  @override
   String get homeBudgetTitle => 'الميزانية';
 
   @override
@@ -406,6 +447,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeViewAll => 'عرض الكل';
+
+  @override
+  String get homeWelcomeBody =>
+      'مصروفك بيمشي في دورات مالية بتبدأها بنفسك — سجّل دخلك ومصروفك، واعرف دايمًا فلوسك رايحة فين.';
+
+  @override
+  String get homeWelcomeTitle => 'ابدأ تتبّع مصروفك';
+
+  @override
+  String homeZeroTransactionsBody(Object amount) {
+    return 'رصيد البداية $amount. أضف أول معاملة عشان تبدأ تتبّع الدورة دي.';
+  }
+
+  @override
+  String get homeZeroTransactionsTitle => 'لسه مفيش معاملات';
 
   @override
   String get languageArabic => 'العربية';
@@ -481,6 +537,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodClosed => 'مغلقة';
 
   @override
+  String get periodDeleteActiveNote =>
+      'هذه هي الدورة النشطة. بعد حذفها لن تكون هناك دورة نشطة وستعود الرئيسية إلى شاشة البداية.';
+
+  @override
+  String periodDeleteBlockedBody(Object count) {
+    return 'هذه الدورة فيها $count معاملة. المعاملات لا تُحذف أبدًا مع الدورة — احذف المعاملات أولًا أو احتفظ بالدورة.';
+  }
+
+  @override
+  String get periodDeleteBlockedTitle => 'لا يمكن حذف هذه الدورة';
+
+  @override
+  String get periodDeleteBody =>
+      'سيتم حذف هذه الدورة وميزانياتها نهائيًا. لا يمكن التراجع عن هذا.';
+
+  @override
+  String get periodDeleteTitle => 'حذف الدورة؟';
+
+  @override
+  String get periodDeleted => 'تم حذف الدورة';
+
+  @override
   String get periodEndDate => 'تاريخ النهاية';
 
   @override
@@ -506,6 +584,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get periodOpeningBalance => 'رصيد البداية';
+
+  @override
+  String get periodRenameTitle => 'تعديل اسم الدورة';
+
+  @override
+  String get periodRenamed => 'تم تعديل اسم الدورة';
 
   @override
   String get periodStartDate => 'تاريخ البداية';
@@ -972,49 +1056,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionsUpdated => 'تم تحديث المعاملة';
-
-  @override
-  String get homeWelcomeTitle => 'ابدأ تتبّع مصروفك';
-
-  @override
-  String get homeWelcomeBody =>
-      'مصروفك بيمشي في دورات مالية بتبدأها بنفسك — سجّل دخلك ومصروفك، واعرف دايمًا فلوسك رايحة فين.';
-
-  @override
-  String get homeZeroTransactionsTitle => 'لسه مفيش معاملات';
-
-  @override
-  String homeZeroTransactionsBody(Object amount) {
-    return 'رصيد البداية $amount. أضف أول معاملة عشان تبدأ تتبّع الدورة دي.';
-  }
-
-  @override
-  String get homeAddFirstTransaction => 'أضف أول معاملة';
-
-  @override
-  String categoriesDeleteNeedsReplacement(Object count) {
-    return 'التصنيف ده مستخدم في $count معاملة، ومفيش تصنيف تاني من نفس النوع تنقلهم عليه. أنشئ تصنيف بديل الأول، وبعدين احذف ده.';
-  }
-
-  @override
-  String get dataManagementDangerTitle => 'منطقة الخطر';
-
-  @override
-  String get dataManagementClearAllTitle => 'مسح كل البيانات';
-
-  @override
-  String get dataManagementClearAllBody =>
-      'هيمسح كل حاجة: الدورات المالية، المعاملات، التصنيفات، الميزانيات، أهداف الادخار وحركاتها، المعاملات المتكررة، وطرق الدفع. إعداداتك (العملة واللغة والمظهر) هتفضل زي ما هي. الإجراء ده مينفعش يتراجع عنه.';
-
-  @override
-  String get dataManagementClearAllConfirm => 'امسح كل حاجة';
-
-  @override
-  String get dataManagementCleared => 'تم مسح كل البيانات';
-
-  @override
-  String get categoriesAddExpense => 'تصنيف مصروف جديد';
-
-  @override
-  String get categoriesAddIncome => 'تصنيف دخل جديد';
 }

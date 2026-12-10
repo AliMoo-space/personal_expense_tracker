@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/errors/failures.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../domain/services/period_rules.dart';
+import '../../../../domain/usecases/periods/delete_financial_period.dart';
 import '../../../../domain/usecases/periods/get_periods_overview.dart';
+import '../../../../domain/usecases/periods/rename_financial_period.dart';
 import '../../../../domain/usecases/periods/reset_financial_period.dart';
 import '../../../../domain/usecases/periods/start_first_period.dart';
 import 'periods_state.dart';
@@ -55,11 +57,15 @@ class PeriodsCubit extends Cubit<PeriodsState> {
     this._getPeriodsOverview,
     this._startFirstPeriod,
     this._resetFinancialPeriod,
+    this._deleteFinancialPeriod,
+    this._renameFinancialPeriod,
   ) : super(PeriodsState.initial());
 
   final GetPeriodsOverview _getPeriodsOverview;
   final StartFirstPeriod _startFirstPeriod;
   final ResetFinancialPeriod _resetFinancialPeriod;
+  final DeleteFinancialPeriod _deleteFinancialPeriod;
+  final RenameFinancialPeriod _renameFinancialPeriod;
 
   Future<void> load() async {
     emit(state.copyWith(isLoading: true, clearError: true));
@@ -156,6 +162,44 @@ class PeriodsCubit extends Cubit<PeriodsState> {
         newStartDate: newStartDate,
       ),
     );
+  }
+
+  /// Deletes a period and reloads the overview. Only an empty period
+  /// can be deleted: the repository refuses when the period has any
+  /// transaction. Deleting the active period leaves the app with no
+  /// active period, so the home screen returns to its first-run
+  /// welcome. Returns false with [PeriodsState.errorCode] set when
+  /// the delete is refused.
+  Future<bool> deletePeriod(int periodId) async {
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      await _deleteFinancialPeriod(periodId);
+      final overview = await _getPeriodsOverview();
+      emit(state.copyWith(overview: overview, isSaving: false));
+      return true;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return false;
+    }
+  }
+
+  /// Renames a period (name only — dates are never edited) and
+  /// reloads the overview. Returns false with
+  /// [PeriodsState.errorCode] set when the name is invalid.
+  Future<bool> renamePeriod({
+    required int periodId,
+    required String name,
+  }) async {
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      await _renameFinancialPeriod(periodId: periodId, name: name);
+      final overview = await _getPeriodsOverview();
+      emit(state.copyWith(overview: overview, isSaving: false));
+      return true;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return false;
+    }
   }
 
   /// Reloads the overview without showing the loading spinner, for

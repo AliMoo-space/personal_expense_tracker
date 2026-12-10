@@ -30,9 +30,22 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     try {
       final all = await _transactions.getAllTransactions();
       final active = await _periods.getActivePeriod();
-      final filter = state.filter.periodId == null && active != null
-          ? state.filter.copyWith(periodId: active.id)
-          : state.filter;
+      // The filter may point at a period deleted from the history
+      // screen; fall back to the active period (or no period filter)
+      // instead of filtering on a ghost period.
+      var filter = state.filter;
+      final filterPeriodId = filter.periodId;
+      if (filterPeriodId != null) {
+        final exists = await _periods.getPeriodById(filterPeriodId) != null;
+        if (!exists) {
+          filter = filter.copyWith(
+            periodId: active?.id,
+            clearPeriod: active == null,
+          );
+        }
+      } else if (active != null) {
+        filter = filter.copyWith(periodId: active.id);
+      }
       emit(
         state.copyWith(
           transactions: all,

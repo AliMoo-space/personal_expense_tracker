@@ -11,6 +11,9 @@ String periodErrorMessage(AppLocalizations l10n, String code) =>
       'period_already_exists' => l10n.errorPeriodAlreadyExists,
       'period_no_active' => l10n.errorPeriodNoActive,
       'period_not_found' => l10n.errorPeriodNotFound,
+      'period_has_transactions' => l10n.errorPeriodHasTransactions,
+      'period_name_required' => l10n.errorPeriodNameRequired,
+      'period_name_too_long' => l10n.errorPeriodNameTooLong,
       'period_opening_balance_negative' =>
         l10n.errorPeriodOpeningBalanceNegative,
       'transaction_no_period_for_date' =>

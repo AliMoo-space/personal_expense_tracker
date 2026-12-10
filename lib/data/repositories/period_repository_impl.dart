@@ -225,6 +225,65 @@ class PeriodRepositoryImpl implements PeriodRepository {
     });
   }
 
+  @override
+  Future<void> deletePeriod(int id) async {
+    await _db.transaction(() async {
+      final row = await (_db.select(_db.financialPeriods)
+            ..where((p) => p.id.equals(id)))
+          .getSingleOrNull();
+      if (row == null) {
+        throw const NotFoundFailure('period_not_found');
+      }
+      // Transactions are never deleted with a period: refuse while
+      // any transaction still belongs to it, so nothing is orphaned
+      // (the FK would otherwise null their period link).
+      final transactionCount = await (_db.selectOnly(_db.transactions)
+            ..addColumns([_db.transactions.id.count()])
+            ..where(_db.transactions.periodId.equals(id)))
+          .map((row) => row.read(_db.transactions.id.count()) ?? 0)
+          .getSingle();
+      if (transactionCount > 0) {
+        throw const ValidationFailure('period_has_transactions');
+      }
+      // Budgets cascade at the database level (FK onDelete cascade),
+      // so deleting the row removes the period and its budgets in
+      // the same transaction.
+      await (_db.delete(_db.financialPeriods)
+            ..where((p) => p.id.equals(id)))
+          .go();
+    });
+  }
+
+  @override
+  Future<domain.FinancialPeriod> renamePeriod({
+    required int id,
+    required String name,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationFailure('period_name_required');
+    }
+    if (trimmed.length > 120) {
+      throw const ValidationFailure('period_name_too_long');
+    }
+    final updated = await _db.transaction(() async {
+      final row = await (_db.select(_db.financialPeriods)
+            ..where((p) => p.id.equals(id)))
+          .getSingleOrNull();
+      if (row == null) {
+        throw const NotFoundFailure('period_not_found');
+      }
+      await (_db.update(_db.financialPeriods)
+            ..where((p) => p.id.equals(id)))
+          .write(FinancialPeriodsCompanion(name: Value<String>(trimmed)));
+      final fresh = await (_db.select(_db.financialPeriods)
+            ..where((p) => p.id.equals(id)))
+          .getSingle();
+      return _toEntity(fresh);
+    });
+    return updated;
+  }
+
   Future<PeriodSummary> _summaryFor(domain.FinancialPeriod period) async {
     final rows = await (_db.select(_db.transactions)
           ..where((t) => t.periodId.equals(period.id)))

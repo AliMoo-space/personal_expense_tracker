@@ -178,6 +178,37 @@ over as the new period's opening balance.
      welcome. `flutter analyze` clean, `flutter test` 203/203
      passed (was 191/191 before this polish).
 
+- **Period deletion & rename (done 2026-12-10):** Ali asked to
+  control periods, not just reset them. Financial History now has
+  a per-period menu (⋮) with **Rename** and **Delete**.
+  - **Delete rule — only an empty period can be deleted.** A period
+    with any transaction is refused: the dialog explains that the
+    period has N transactions and that transactions are never
+    deleted with a period (delete the transactions first or keep
+    the period). The repository enforces this inside one DB
+    transaction, so a refused delete changes nothing.
+  - **Budgets cascade.** Deleting an empty period also deletes its
+    budgets (database FK cascade) — they are meaningless without
+    the period — and the confirmation dialog says so.
+  - **Deleting the active period is allowed when it is empty**,
+    and leaves the app with no active period: Home returns to the
+    first-run welcome, the quick-add button hides, and the other
+    screens reload so no screen keeps showing the deleted period
+    (Budgets/Statistics/Transactions drop a selected period or
+    filter that no longer exists).
+  - **The total balance stays consistent:** the next period's stored
+    opening balance still carries the money forward, so deleting an
+    empty period only drops its own opening when it was the only
+    period left (covered by a repository test).
+  - **Rename changes the name only** — dates, balances and status
+    are never edited, because they are derived from the period's
+    transactions and the reset chain. Empty names are rejected;
+    names are capped at 120 characters.
+  - Covered by 16 new tests (repository, cubit, widget — including
+    the blocked delete, the budget cascade and the return to the
+    welcome screen). `flutter analyze` clean, `flutter test`
+    219/219 passed (was 203/203 before this change).
+
 ## Definition of Done
 
 The 15 items of §21, checked one by one against the real app

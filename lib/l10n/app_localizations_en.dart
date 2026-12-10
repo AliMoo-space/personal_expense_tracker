@@ -83,6 +83,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetsTitle => 'Budgets';
 
   @override
+  String get categoriesAddExpense => 'New expense category';
+
+  @override
+  String get categoriesAddIncome => 'New income category';
+
+  @override
   String get categoriesAddTitle => 'New category';
 
   @override
@@ -90,6 +96,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesDeleteBody => 'This category will be deleted.';
+
+  @override
+  String categoriesDeleteNeedsReplacement(Object count) {
+    return 'This category is used by $count transactions, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.';
+  }
 
   @override
   String get categoriesDeleteTitle => 'Delete category?';
@@ -204,6 +215,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataManagementBackupTitle => 'Backup';
 
   @override
+  String get dataManagementClearAllBody =>
+      'This deletes everything: financial periods, transactions, categories, budgets, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.';
+
+  @override
+  String get dataManagementClearAllConfirm => 'Delete everything';
+
+  @override
+  String get dataManagementClearAllTitle => 'Clear all data';
+
+  @override
+  String get dataManagementCleared => 'All data cleared';
+
+  @override
+  String get dataManagementDangerTitle => 'Danger zone';
+
+  @override
   String get dataManagementExportBackup => 'Create a backup';
 
   @override
@@ -315,6 +342,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The end date is before the start date';
 
   @override
+  String get errorPeriodHasTransactions =>
+      'This period has transactions and cannot be deleted';
+
+  @override
+  String get errorPeriodNameRequired => 'A period name is required';
+
+  @override
+  String get errorPeriodNameTooLong =>
+      'The period name is too long (120 characters maximum)';
+
+  @override
   String get errorPeriodNewStartBeforePreviousEnd =>
       'The new period must start after the previous period ends';
 
@@ -381,6 +419,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTransactionTitleRequired => 'A title is required';
 
   @override
+  String get homeAddFirstTransaction => 'Add your first transaction';
+
+  @override
   String get homeBudgetTitle => 'Budget';
 
   @override
@@ -412,6 +453,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeViewAll => 'View all';
+
+  @override
+  String get homeWelcomeBody =>
+      'Your money moves in financial periods you start yourself — add your income and expenses, and always know where you stand.';
+
+  @override
+  String get homeWelcomeTitle => 'Start tracking your money';
+
+  @override
+  String homeZeroTransactionsBody(Object amount) {
+    return 'Your opening balance is $amount. Add your first transaction to start tracking this period.';
+  }
+
+  @override
+  String get homeZeroTransactionsTitle => 'No transactions yet';
 
   @override
   String get languageArabic => 'Arabic';
@@ -487,6 +543,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodClosed => 'Closed';
 
   @override
+  String get periodDeleteActiveNote =>
+      'This is the active period. After deleting it there will be no active period, and Home returns to the welcome screen.';
+
+  @override
+  String periodDeleteBlockedBody(Object count) {
+    return 'This period has $count transactions. Transactions are never deleted with a period — delete the transactions first or keep the period.';
+  }
+
+  @override
+  String get periodDeleteBlockedTitle => 'This period cannot be deleted';
+
+  @override
+  String get periodDeleteBody =>
+      'This period and its budgets will be deleted permanently. This cannot be undone.';
+
+  @override
+  String get periodDeleteTitle => 'Delete period?';
+
+  @override
+  String get periodDeleted => 'Period deleted';
+
+  @override
   String get periodEndDate => 'End date';
 
   @override
@@ -512,6 +590,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get periodOpeningBalance => 'Opening balance';
+
+  @override
+  String get periodRenameTitle => 'Rename period';
+
+  @override
+  String get periodRenamed => 'Period renamed';
 
   @override
   String get periodStartDate => 'Start date';
@@ -981,49 +1065,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionsUpdated => 'Transaction updated';
-
-  @override
-  String get homeWelcomeTitle => 'Start tracking your money';
-
-  @override
-  String get homeWelcomeBody =>
-      'Your money moves in financial periods you start yourself — add your income and expenses, and always know where you stand.';
-
-  @override
-  String get homeZeroTransactionsTitle => 'No transactions yet';
-
-  @override
-  String homeZeroTransactionsBody(Object amount) {
-    return 'Your opening balance is $amount. Add your first transaction to start tracking this period.';
-  }
-
-  @override
-  String get homeAddFirstTransaction => 'Add your first transaction';
-
-  @override
-  String categoriesDeleteNeedsReplacement(Object count) {
-    return 'This category is used by $count transactions, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.';
-  }
-
-  @override
-  String get dataManagementDangerTitle => 'Danger zone';
-
-  @override
-  String get dataManagementClearAllTitle => 'Clear all data';
-
-  @override
-  String get dataManagementClearAllBody =>
-      'This deletes everything: financial periods, transactions, categories, budgets, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.';
-
-  @override
-  String get dataManagementClearAllConfirm => 'Delete everything';
-
-  @override
-  String get dataManagementCleared => 'All data cleared';
-
-  @override
-  String get categoriesAddExpense => 'New expense category';
-
-  @override
-  String get categoriesAddIncome => 'New income category';
 }

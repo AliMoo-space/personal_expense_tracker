@@ -32,8 +32,14 @@ class StatisticsCubit extends Cubit<StatisticsState> {
     try {
       final periods = await _periods.getAllPeriods();
       final active = await _periods.getActivePeriod();
+      // A kept selection may point at a period deleted from the
+      // history screen; fall back to the active (or newest) period
+      // instead of showing a ghost period.
+      final keptId = state.selectedPeriodId;
       final selectedId =
-          state.selectedPeriodId ?? active?.id ?? periods.firstOrNull?.id;
+          keptId != null && periods.any((p) => p.id == keptId)
+          ? keptId
+          : active?.id ?? periods.firstOrNull?.id;
       final allSummaries = await _periods.getAllSummaries();
       final categories = await _categories.getAllCategories();
       final totalSaved = await _savings.getTotalSavedMinor();

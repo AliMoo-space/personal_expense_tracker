@@ -23,7 +23,9 @@ import '../../domain/repositories/savings_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/services/biometric_lock_service.dart';
+import '../../domain/usecases/periods/delete_financial_period.dart';
 import '../../domain/usecases/periods/get_periods_overview.dart';
+import '../../domain/usecases/periods/rename_financial_period.dart';
 import '../../domain/usecases/periods/reset_financial_period.dart';
 import '../../domain/usecases/periods/start_first_period.dart';
 import '../../features/budgets/presentation/cubit/budgets_cubit.dart';
@@ -95,6 +97,12 @@ Future<void> setupLocator({
   getIt.registerLazySingleton<GetPeriodsOverview>(
     () => GetPeriodsOverview(getIt<PeriodRepository>()),
   );
+  getIt.registerLazySingleton<DeleteFinancialPeriod>(
+    () => DeleteFinancialPeriod(getIt<PeriodRepository>()),
+  );
+  getIt.registerLazySingleton<RenameFinancialPeriod>(
+    () => RenameFinancialPeriod(getIt<PeriodRepository>()),
+  );
   getIt.registerFactory<SettingsCubit>(
     () => SettingsCubit(getIt<SettingsRepository>()),
   );
@@ -103,6 +111,8 @@ Future<void> setupLocator({
       getIt<GetPeriodsOverview>(),
       getIt<StartFirstPeriod>(),
       getIt<ResetFinancialPeriod>(),
+      getIt<DeleteFinancialPeriod>(),
+      getIt<RenameFinancialPeriod>(),
     ),
   );
   getIt.registerFactory<TransactionsCubit>(

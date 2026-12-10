@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -242,6 +239,18 @@ abstract class AppLocalizations {
   /// **'Budgets'**
   String get budgetsTitle;
 
+  /// No description provided for @categoriesAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'New expense category'**
+  String get categoriesAddExpense;
+
+  /// No description provided for @categoriesAddIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'New income category'**
+  String get categoriesAddIncome;
+
   /// No description provided for @categoriesAddTitle.
   ///
   /// In en, this message translates to:
@@ -259,6 +268,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This category will be deleted.'**
   String get categoriesDeleteBody;
+
+  /// No description provided for @categoriesDeleteNeedsReplacement.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is used by {count} transactions, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.'**
+  String categoriesDeleteNeedsReplacement(Object count);
 
   /// No description provided for @categoriesDeleteTitle.
   ///
@@ -470,6 +485,36 @@ abstract class AppLocalizations {
   /// **'Backup'**
   String get dataManagementBackupTitle;
 
+  /// No description provided for @dataManagementClearAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes everything: financial periods, transactions, categories, budgets, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.'**
+  String get dataManagementClearAllBody;
+
+  /// No description provided for @dataManagementClearAllConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get dataManagementClearAllConfirm;
+
+  /// No description provided for @dataManagementClearAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all data'**
+  String get dataManagementClearAllTitle;
+
+  /// No description provided for @dataManagementCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'All data cleared'**
+  String get dataManagementCleared;
+
+  /// No description provided for @dataManagementDangerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger zone'**
+  String get dataManagementDangerTitle;
+
   /// No description provided for @dataManagementExportBackup.
   ///
   /// In en, this message translates to:
@@ -663,6 +708,24 @@ abstract class AppLocalizations {
   /// **'The end date is before the start date'**
   String get errorPeriodEndBeforeStart;
 
+  /// No description provided for @errorPeriodHasTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'This period has transactions and cannot be deleted'**
+  String get errorPeriodHasTransactions;
+
+  /// No description provided for @errorPeriodNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A period name is required'**
+  String get errorPeriodNameRequired;
+
+  /// No description provided for @errorPeriodNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The period name is too long (120 characters maximum)'**
+  String get errorPeriodNameTooLong;
+
   /// No description provided for @errorPeriodNewStartBeforePreviousEnd.
   ///
   /// In en, this message translates to:
@@ -783,6 +846,12 @@ abstract class AppLocalizations {
   /// **'A title is required'**
   String get errorTransactionTitleRequired;
 
+  /// No description provided for @homeAddFirstTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first transaction'**
+  String get homeAddFirstTransaction;
+
   /// No description provided for @homeBudgetTitle.
   ///
   /// In en, this message translates to:
@@ -848,6 +917,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View all'**
   String get homeViewAll;
+
+  /// No description provided for @homeWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your money moves in financial periods you start yourself — add your income and expenses, and always know where you stand.'**
+  String get homeWelcomeBody;
+
+  /// No description provided for @homeWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start tracking your money'**
+  String get homeWelcomeTitle;
+
+  /// No description provided for @homeZeroTransactionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opening balance is {amount}. Add your first transaction to start tracking this period.'**
+  String homeZeroTransactionsBody(Object amount);
+
+  /// No description provided for @homeZeroTransactionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get homeZeroTransactionsTitle;
 
   /// No description provided for @languageArabic.
   ///
@@ -993,6 +1086,42 @@ abstract class AppLocalizations {
   /// **'Closed'**
   String get periodClosed;
 
+  /// No description provided for @periodDeleteActiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the active period. After deleting it there will be no active period, and Home returns to the welcome screen.'**
+  String get periodDeleteActiveNote;
+
+  /// No description provided for @periodDeleteBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This period has {count} transactions. Transactions are never deleted with a period — delete the transactions first or keep the period.'**
+  String periodDeleteBlockedBody(Object count);
+
+  /// No description provided for @periodDeleteBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This period cannot be deleted'**
+  String get periodDeleteBlockedTitle;
+
+  /// No description provided for @periodDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This period and its budgets will be deleted permanently. This cannot be undone.'**
+  String get periodDeleteBody;
+
+  /// No description provided for @periodDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete period?'**
+  String get periodDeleteTitle;
+
+  /// No description provided for @periodDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Period deleted'**
+  String get periodDeleted;
+
   /// No description provided for @periodEndDate.
   ///
   /// In en, this message translates to:
@@ -1046,6 +1175,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opening balance'**
   String get periodOpeningBalance;
+
+  /// No description provided for @periodRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename period'**
+  String get periodRenameTitle;
+
+  /// No description provided for @periodRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Period renamed'**
+  String get periodRenamed;
 
   /// No description provided for @periodStartDate.
   ///
@@ -1952,84 +2093,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction updated'**
   String get transactionsUpdated;
-
-  /// No description provided for @homeWelcomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Start tracking your money'**
-  String get homeWelcomeTitle;
-
-  /// No description provided for @homeWelcomeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your money moves in financial periods you start yourself — add your income and expenses, and always know where you stand.'**
-  String get homeWelcomeBody;
-
-  /// No description provided for @homeZeroTransactionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No transactions yet'**
-  String get homeZeroTransactionsTitle;
-
-  /// No description provided for @homeZeroTransactionsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your opening balance is {amount}. Add your first transaction to start tracking this period.'**
-  String homeZeroTransactionsBody(Object amount);
-
-  /// No description provided for @homeAddFirstTransaction.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first transaction'**
-  String get homeAddFirstTransaction;
-
-  /// No description provided for @categoriesDeleteNeedsReplacement.
-  ///
-  /// In en, this message translates to:
-  /// **'This category is used by {count} transactions, and there is no other category of this type to move them to. Create a replacement category first, then delete this one.'**
-  String categoriesDeleteNeedsReplacement(Object count);
-
-  /// No description provided for @dataManagementDangerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Danger zone'**
-  String get dataManagementDangerTitle;
-
-  /// No description provided for @dataManagementClearAllTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all data'**
-  String get dataManagementClearAllTitle;
-
-  /// No description provided for @dataManagementClearAllBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This deletes everything: financial periods, transactions, categories, budgets, savings goals and their history, recurring transactions and payment methods. Your settings (currency, language, theme) stay as they are. This cannot be undone.'**
-  String get dataManagementClearAllBody;
-
-  /// No description provided for @dataManagementClearAllConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete everything'**
-  String get dataManagementClearAllConfirm;
-
-  /// No description provided for @dataManagementCleared.
-  ///
-  /// In en, this message translates to:
-  /// **'All data cleared'**
-  String get dataManagementCleared;
-
-  /// No description provided for @categoriesAddExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'New expense category'**
-  String get categoriesAddExpense;
-
-  /// No description provided for @categoriesAddIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'New income category'**
-  String get categoriesAddIncome;
 }
 
 class _AppLocalizationsDelegate

@@ -27,8 +27,14 @@ class BudgetsCubit extends Cubit<BudgetsState> {
     try {
       final periods = await _periods.getAllPeriods();
       final active = await _periods.getActivePeriod();
+      // A kept selection may point at a period deleted from the
+      // history screen; fall back to the active (or newest) period
+      // instead of showing a ghost period.
+      final keptId = state.selectedPeriodId;
       final selectedId =
-          state.selectedPeriodId ?? active?.id ?? periods.firstOrNull?.id;
+          keptId != null && periods.any((p) => p.id == keptId)
+          ? keptId
+          : active?.id ?? periods.firstOrNull?.id;
       final progress = selectedId == null
           ? <BudgetProgress>[]
           : await _budgets.getBudgetProgress(selectedId);
