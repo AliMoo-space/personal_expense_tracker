@@ -9,6 +9,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get accumulatedSavings => 'Accumulated savings';
+
+  @override
   String get actualBalance => 'Actual balance';
 
   @override
@@ -25,6 +28,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appTitle => 'Expense Tracker';
+
+  @override
+  String get availableBalance => 'Available balance';
 
   @override
   String get budgetsAddTitle => 'New budget';
@@ -92,6 +98,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoriesAddIncome => 'New income category';
 
   @override
+  String get categoriesAddSavings => 'New savings category';
+
+  @override
   String get categoriesAddTitle => 'New category';
 
   @override
@@ -143,6 +152,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoriesSaved => 'Category saved';
+
+  @override
+  String get categoriesSavings => 'Savings categories';
 
   @override
   String get categoriesTitle => 'Categories';
@@ -286,6 +298,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get earlyCloseContinue => 'Continue early closing';
+
+  @override
+  String earlyCloseWarningBody(Object scheduledDate) {
+    return 'This period is scheduled to end on $scheduledDate. Are you sure you want to close it early?';
+  }
+
+  @override
+  String get earlyCloseWarningTitle => 'Close period early?';
+
+  @override
+  String get errorAmountTooLarge => 'The amount is too large';
+
+  @override
   String get errorBackupFile => 'Could not access the file.';
 
   @override
@@ -339,6 +365,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorPeriodAlreadyExists => 'A financial period already exists';
+
+  @override
+  String get errorPeriodBudgetNegative =>
+      'The monthly budget cannot be negative';
+
+  @override
+  String get errorPeriodCloseBeforeLastTransaction =>
+      'The closing date cannot be earlier than the last transaction in this period';
+
+  @override
+  String get errorPeriodClosedBudgetImmutable =>
+      'Cannot change the budget of a closed period';
+
+  @override
+  String get errorPeriodClosedOpeningBalanceImmutable =>
+      'Cannot change the opening balance of a closed period';
 
   @override
   String get errorPeriodEndBeforeStart =>
@@ -422,10 +464,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTransactionTitleRequired => 'A title is required';
 
   @override
+  String get homeAddExpense => 'Add expense';
+
+  @override
   String get homeAddFirstTransaction => 'Add your first transaction';
 
   @override
+  String get homeAddIncome => 'Add income';
+
+  @override
   String get homeBudgetTitle => 'Budget';
+
+  @override
+  String get homeCurrentPeriodSavings => 'This period';
+
+  @override
+  String get homeEditOpeningBalanceHint => 'Tap to edit opening balance';
 
   @override
   String get homeExpensesByCategory => 'Expenses by category';
@@ -440,10 +494,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreetingMorning => 'Good morning';
 
   @override
+  String get homeHideBalance => 'Hide balance';
+
+  @override
   String get homeHistoryButton => 'Financial history';
 
   @override
+  String get homeNewPeriodReadyBadge => 'New period ready';
+
+  @override
   String get homeNoExpensesYet => 'No expenses in this period yet';
+
+  @override
+  String homePeriodDaysLeft(Object count) {
+    return '$count days left';
+  }
+
+  @override
+  String get homePeriodEndsToday => 'Ends today';
+
+  @override
+  String homePeriodStartsOn(Object date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String get homePreviousSavings => 'Previous periods';
 
   @override
   String get homeRecentTransactions => 'Recent transactions';
@@ -452,7 +528,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeResetButton => 'Reset financial period';
 
   @override
+  String get homeSavingsGoalsTitle => 'Savings goals';
+
+  @override
   String get homeSavingsTitle => 'Savings';
+
+  @override
+  String get homeShowBalance => 'Show balance';
 
   @override
   String get homeStartPeriodButton => 'Start your first financial period';
@@ -473,6 +555,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String homeZeroTransactionsBody(Object amount) {
     return 'Your opening balance is $amount. Add your first transaction to start tracking this period.';
+  }
+
+  @override
+  String homeZeroTransactionsBudgetBody(Object amount) {
+    return 'Your period budget is $amount. Add your first transaction to start tracking this period.';
   }
 
   @override
@@ -549,7 +636,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodActive => 'Active';
 
   @override
+  String get periodBudgetUpdated => 'Period budget updated';
+
+  @override
   String get periodClosed => 'Closed';
+
+  @override
+  String get periodCurrentOpeningBalance => 'Current opening balance';
 
   @override
   String get periodDeleteActiveNote =>
@@ -574,6 +667,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodDeleted => 'Period deleted';
 
   @override
+  String get periodEditBudgetBody =>
+      'Changes only this active period\'s budget. Your default monthly salary and archived periods will not change.';
+
+  @override
+  String get periodEditBudgetTitle => 'Edit period budget';
+
+  @override
+  String get periodEditOpeningBalanceBody =>
+      'Updates this active period\'s opening balance and saves it as the default starting balance for future periods. Transactions, savings, and archived periods will not change.';
+
+  @override
+  String get periodEditOpeningBalanceTitle => 'Edit opening balance';
+
+  @override
+  String get periodEndAction => 'End period';
+
+  @override
+  String get periodEndAndStartNew => 'End period & start new';
+
+  @override
   String get periodEndDate => 'End date';
 
   @override
@@ -584,6 +697,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get periodIncome => 'Income';
+
+  @override
+  String get periodMonthlyBudget => 'Monthly budget / salary';
 
   @override
   String get periodName => 'Period name';
@@ -601,16 +717,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodOpeningBalance => 'Opening balance';
 
   @override
+  String get periodOpeningBalanceUpdated => 'Opening balance updated';
+
+  @override
+  String get periodRemainingBudget => 'Remaining budget';
+
+  @override
   String get periodRenameTitle => 'Rename period';
 
   @override
   String get periodRenamed => 'Period renamed';
 
   @override
+  String get periodSavings => 'Savings';
+
+  @override
+  String get periodScheduledEndDate => 'Scheduled end date';
+
+  @override
   String get periodStartDate => 'Start date';
 
   @override
   String get periodTransactionCount => 'Transactions';
+
+  @override
+  String get periodUpdateDefaultSalary => 'Save as default monthly salary';
 
   @override
   String get periodsEmptyBody =>
@@ -621,6 +752,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get periodsTitle => 'Financial periods';
+
+  @override
+  String get quickEntryDescriptionHint => 'Short description (optional)';
 
   @override
   String get recurringActive => 'Active';
@@ -708,16 +842,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recurringType => 'Type';
 
   @override
+  String get resetClosingEndDate => 'Current period closing date';
+
+  @override
   String get resetConfirm => 'Confirm reset';
 
   @override
   String get resetDone => 'The period was closed and a new one started';
 
   @override
+  String resetFinalConfirmBody(Object closingDate, Object nextStartDate) {
+    return 'The current period will close on $closingDate and the next period will start on $nextStartDate. All historical transactions and accumulated savings will be preserved.';
+  }
+
+  @override
+  String get resetFinalConfirmTitle => 'Confirm period closing?';
+
+  @override
+  String get resetImpactAccumulatedSavings => 'Accumulated savings (preserved)';
+
+  @override
+  String get resetImpactAvailableAfter => 'New available balance';
+
+  @override
+  String get resetImpactNewBudget => 'New period budget';
+
+  @override
   String get resetImpactNewNet => 'New period net';
 
   @override
   String get resetImpactNewOpening => 'New period opening balance';
+
+  @override
+  String get resetImpactNextStartDate => 'Next period start date';
+
+  @override
+  String get resetImpactPeriodSavings => 'Current period savings';
 
   @override
   String get resetImpactPreviousClosing => 'Current period closing balance';
@@ -729,10 +889,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetImpactTitle => 'Reset impact';
 
   @override
+  String get resetImpactTotalFundsAfter => 'Total funds after reset';
+
+  @override
   String get resetImpactTotalUnchanged => 'Total balance does not change';
 
   @override
   String get resetNewEndDate => 'New period end date (optional)';
+
+  @override
+  String get resetNewPeriodBudget => 'New period budget / salary';
+
+  @override
+  String get resetNewPeriodOpeningBalance => 'New period opening balance';
 
   @override
   String get resetNewStartDate => 'New period start date';
@@ -746,6 +915,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetPeriodTitle => 'Reset financial period';
+
+  @override
+  String get resetStepCloseCurrent => '1. Close current period';
+
+  @override
+  String get resetStepNewPeriod => '2. Set up new period';
+
+  @override
+  String get resetStepReview => '3. Review & confirm';
+
+  @override
+  String resetSuccessArchived(Object periodName) {
+    return '\"$periodName\" has been closed and archived safely.';
+  }
+
+  @override
+  String get resetSuccessCta => 'Start in new period';
+
+  @override
+  String get resetSuccessDuration => 'Duration';
+
+  @override
+  String get resetSuccessTitle => 'New period started';
+
+  @override
+  String get resetUpdateDefaultOpeningBalance =>
+      'Also update default starting balance';
+
+  @override
+  String get resetUpdateDefaultSalary => 'Also update default monthly salary';
 
   @override
   String get savingsAddTitle => 'New savings goal';
@@ -857,7 +1056,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDataManagement => 'Data management';
 
   @override
+  String get settingsDefaultMonthlySalary => 'Default monthly salary / budget';
+
+  @override
+  String get settingsDefaultMonthlySalaryBody =>
+      'Suggested budget for new and automatically created periods. Changing it never modifies active or archived periods.';
+
+  @override
+  String get settingsDefaultMonthlySalaryEditTitle => 'Default monthly salary';
+
+  @override
+  String get settingsDefaultMonthlySalarySaved =>
+      'Default monthly salary saved';
+
+  @override
+  String get settingsDefaultOpeningBalance => 'Default starting balance';
+
+  @override
+  String get settingsDefaultOpeningBalanceBody =>
+      'Starting opening balance for new and automatically created periods. Changing it never modifies archived periods.';
+
+  @override
+  String get settingsDefaultOpeningBalanceSaved =>
+      'Default starting balance saved';
+
+  @override
   String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsMonthlyBudgetSection => 'Monthly salary & budget';
 
   @override
   String get settingsPaymentMethods => 'Payment methods';
@@ -931,6 +1158,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statisticsYearly => 'Yearly';
 
   @override
+  String get suggestedCatBills => 'Bills';
+
+  @override
+  String get suggestedCatBonuses => 'Bonuses';
+
+  @override
+  String get suggestedCatCoffee => 'Coffee & Drinks';
+
+  @override
+  String get suggestedCatEducation => 'Education';
+
+  @override
+  String get suggestedCatEmergencyFund => 'Emergency fund';
+
+  @override
+  String get suggestedCatEntertainment => 'Entertainment';
+
+  @override
+  String get suggestedCatExtraIncome => 'Extra Income';
+
+  @override
+  String get suggestedCatFood => 'Food';
+
+  @override
+  String get suggestedCatFreelance => 'Freelance';
+
+  @override
+  String get suggestedCatGifts => 'Gifts';
+
+  @override
+  String get suggestedCatGroceries => 'Groceries';
+
+  @override
+  String get suggestedCatHealth => 'Health';
+
+  @override
+  String get suggestedCatHousing => 'Housing';
+
+  @override
+  String get suggestedCatInvestment => 'Investment';
+
+  @override
+  String get suggestedCatInvestments => 'Investments';
+
+  @override
+  String get suggestedCatMonthlySavings => 'Monthly savings';
+
+  @override
+  String get suggestedCatOther => 'Other';
+
+  @override
+  String get suggestedCatSalary => 'Salary';
+
+  @override
+  String get suggestedCatShopping => 'Shopping';
+
+  @override
+  String get suggestedCatSubscriptions => 'Subscriptions';
+
+  @override
+  String get suggestedCatTransport => 'Transport';
+
+  @override
+  String get suggestedCatTravelSavings => 'Travel';
+
+  @override
   String get themeDark => 'Dark';
 
   @override
@@ -940,10 +1233,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSystem => 'System';
 
   @override
+  String get totalFunds => 'Total funds';
+
+  @override
   String get transactionAddCategory => 'New category';
 
   @override
+  String get transactionAddSuggestedCategories => 'Add suggested categories';
+
+  @override
   String get transactionAddTitle => 'Add transaction';
+
+  @override
+  String get transactionAdditionalDetails => 'Additional details';
+
+  @override
+  String get transactionAllCategories => 'All categories';
 
   @override
   String get transactionAmount => 'Amount';
@@ -964,6 +1269,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionEditTitle => 'Edit transaction';
 
   @override
+  String get transactionFewerCategories => 'Show less';
+
+  @override
+  String get transactionNoCategoriesForType =>
+      'No categories yet. Create one or pick from suggestions.';
+
+  @override
   String get transactionNotes => 'Notes (optional)';
 
   @override
@@ -973,6 +1285,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionPaymentMethodNone => 'Not set';
 
   @override
+  String get transactionSaveButton => 'Save transaction';
+
+  @override
+  String get transactionSavingsHint =>
+      'Transferred from your available period budget to accumulated savings (not counted as an expense).';
+
+  @override
+  String transactionSuggestedAddCount(Object count) {
+    return 'Add selected ($count)';
+  }
+
+  @override
+  String transactionSuggestedAdded(Object count) {
+    return 'Added $count categories';
+  }
+
+  @override
+  String get transactionSuggestedAlreadyExists => 'Already added';
+
+  @override
+  String get transactionSuggestedBody =>
+      'Choose the categories you want to add:';
+
+  @override
+  String get transactionSuggestedTitle => 'Suggested categories';
+
+  @override
   String get transactionTime => 'Time (optional)';
 
   @override
@@ -980,6 +1319,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionTitleField => 'Title';
+
+  @override
+  String get transactionTitleOptionalHint =>
+      'Optional — defaults to category name';
 
   @override
   String get transactionType => 'Type';
@@ -1034,6 +1377,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionsFilterPeriod => 'Period';
+
+  @override
+  String get transactionsFilterSavings => 'Savings';
 
   @override
   String get transactionsFilterType => 'Type';

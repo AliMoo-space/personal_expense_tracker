@@ -176,9 +176,11 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
   domain.Transaction _toEntity(Transaction row) => domain.Transaction(
     id: row.id,
-    type: row.type == 'income'
-        ? domain.TransactionType.income
-        : domain.TransactionType.expense,
+    type: switch (row.type) {
+      'income' => domain.TransactionType.income,
+      'savings' => domain.TransactionType.savings,
+      _ => domain.TransactionType.expense,
+    },
     amountMinor: row.amountMinor,
     categoryId: row.categoryId,
     periodId: row.periodId ?? -1,
@@ -200,6 +202,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
         name: row.name,
         startDate: row.startDate,
         endDate: row.endDate,
+        budgetMinor: row.budgetMinor,
         openingBalanceMinor: row.openingBalance,
         closingBalanceMinor: row.closingBalance,
         status: row.status == 'active'

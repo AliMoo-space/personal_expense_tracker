@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_expense_tracker/core/errors/failures.dart';
 import 'package:personal_expense_tracker/domain/entities/financial_period.dart';
+import 'package:personal_expense_tracker/domain/entities/period_summary.dart';
+import 'package:personal_expense_tracker/domain/entities/periods_overview.dart';
 import 'package:personal_expense_tracker/domain/services/period_rules.dart';
 
 FinancialPeriod period({
   int id = 1,
   DateTime? start,
   DateTime? end,
+  int budget = 0,
   int opening = 0,
   PeriodStatus status = PeriodStatus.active,
 }) => FinancialPeriod(
@@ -14,6 +17,7 @@ FinancialPeriod period({
   name: 'Period $id',
   startDate: start ?? DateTime(2026, 1, 5),
   endDate: end,
+  budgetMinor: budget,
   openingBalanceMinor: opening,
   closingBalanceMinor: null,
   status: status,
@@ -203,5 +207,364 @@ void main() {
       PeriodRules.defaultNameFor(DateTime(2026, 1, 5)),
       '2026-01-05',
     );
+  });
+
+  group('monthly cycle dates', () {
+    test('defaultEndDateFor handles non-first-of-month, month/year & leap boundaries', () {
+      expect(PeriodRules.defaultEndDateFor(DateTime(2026, 1, 5)), DateTime(2026, 2, 4));
+      expect(PeriodRules.defaultEndDateFor(DateTime(2026, 2, 5)), DateTime(2026, 3, 4));
+      expect(PeriodRules.defaultEndDateFor(DateTime(2026, 3, 5)), DateTime(2026, 4, 4));
+      expect(PeriodRules.defaultEndDateFor(DateTime(2026, 12, 5)), DateTime(2027, 1, 4));
+      expect(PeriodRules.defaultEndDateFor(DateTime(2026, 1, 1)), DateTime(2026, 1, 31));
+      expect(PeriodRules.defaultEndDateFor(DateTime(2026, 1, 31)), DateTime(2026, 2, 27));
+      expect(PeriodRules.defaultEndDateFor(DateTime(2024, 1, 31)), DateTime(2024, 2, 28));
+    });
+
+    test('nextStartDateAfter advances by one calendar day across month/year', () {
+      expect(PeriodRules.nextStartDateAfter(DateTime(2026, 2, 4)), DateTime(2026, 2, 5));
+      expect(PeriodRules.nextStartDateAfter(DateTime(2026, 1, 31)), DateTime(2026, 2, 1));
+      expect(PeriodRules.nextStartDateAfter(DateTime(2026, 12, 31)), DateTime(2027, 1, 1));
+    });
+  });
+
+  group('early closing and auto-close triggers', () {
+    final scheduled = period(
+      id: 1,
+      start: DateTime(2026, 1, 5),
+      end: DateTime(2026, 2, 4),
+    );
+    final openEnded = period(id: 2, start: DateTime(2026, 1, 5));
+
+    test('isEarlyClosing is true strictly before scheduled end date', () {
+      expect(
+        PeriodRules.isEarlyClosing(
+          activePeriod: scheduled,
+          today: DateTime(2026, 2, 2),
+        ),
+        isTrue,
+      );
+      expect(
+        PeriodRules.isEarlyClosing(
+          activePeriod: scheduled,
+          today: DateTime(2026, 2, 4),
+        ),
+        isFalse,
+      );
+      expect(
+        PeriodRules.isEarlyClosing(
+          activePeriod: scheduled,
+          today: DateTime(2026, 2, 5),
+        ),
+        isFalse,
+      );
+      expect(
+        PeriodRules.isEarlyClosing(
+          activePeriod: openEnded,
+          today: DateTime(2026, 1, 10),
+        ),
+        isFalse,
+      );
+    });
+
+    test('isOverdueForAutoClose triggers once the day after endDate begins', () {
+      expect(
+        PeriodRules.isOverdueForAutoClose(
+          activePeriod: scheduled,
+          today: DateTime(2026, 2, 4),
+        ),
+        isFalse,
+      );
+      expect(
+        PeriodRules.isOverdueForAutoClose(
+          activePeriod: scheduled,
+          today: DateTime(2026, 2, 5),
+        ),
+        isTrue,
+      );
+      expect(
+        PeriodRules.isOverdueForAutoClose(
+          activePeriod: openEnded,
+          today: DateTime(2026, 12, 31),
+        ),
+        isFalse,
+      );
+    });
+
+    test('defaultClosingEndDate preselects today, clamped to active start', () {
+      expect(
+        PeriodRules.defaultClosingEndDate(
+          activePeriod: scheduled,
+          today: DateTime(2026, 2, 2, 14, 30),
+        ),
+        DateTime(2026, 2, 2),
+      );
+      expect(
+        PeriodRules.defaultClosingEndDate(
+          activePeriod: scheduled,
+          today: DateTime(2026, 1, 1),
+        ),
+        DateTime(2026, 1, 5),
+      );
+    });
+  });
+
+  group('validateResetDates', () {
+    final previous = period(
+      id: 1,
+      start: DateTime(2025, 12, 5),
+      end: DateTime(2026, 1, 4),
+      status: PeriodStatus.closed,
+    );
+    final active = period(
+      id: 2,
+      start: DateTime(2026, 1, 5),
+      end: DateTime(2026, 2, 4),
+    );
+    final existing = <FinancialPeriod>[previous, active];
+
+    test('accepts valid early closing and adjacent next period', () {
+      PeriodRules.validateResetDates(
+        activePeriod: active,
+        closingEndDate: DateTime(2026, 2, 2),
+        newStartDate: DateTime(2026, 2, 3),
+        newEndDate: DateTime(2026, 3, 2),
+        existingPeriods: existing,
+        latestActiveTransactionDate: DateTime(2026, 2, 1),
+      );
+    });
+
+    test('rejects closingEndDate before active startDate', () {
+      expect(
+        () => PeriodRules.validateResetDates(
+          activePeriod: active,
+          closingEndDate: DateTime(2026, 1, 4),
+          newStartDate: DateTime(2026, 1, 5),
+          existingPeriods: existing,
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_end_before_start',
+          ),
+        ),
+      );
+    });
+
+    test('rejects closingEndDate before latest active transaction date', () {
+      expect(
+        () => PeriodRules.validateResetDates(
+          activePeriod: active,
+          closingEndDate: DateTime(2026, 1, 20),
+          newStartDate: DateTime(2026, 1, 21),
+          existingPeriods: existing,
+          latestActiveTransactionDate: DateTime(2026, 1, 25),
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_close_before_last_transaction',
+          ),
+        ),
+      );
+    });
+
+    test('rejects newStartDate on or before closingEndDate', () {
+      expect(
+        () => PeriodRules.validateResetDates(
+          activePeriod: active,
+          closingEndDate: DateTime(2026, 2, 2),
+          newStartDate: DateTime(2026, 2, 2),
+          existingPeriods: existing,
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_new_start_before_previous_end',
+          ),
+        ),
+      );
+    });
+
+    test('rejects newEndDate before newStartDate', () {
+      expect(
+        () => PeriodRules.validateResetDates(
+          activePeriod: active,
+          closingEndDate: DateTime(2026, 2, 2),
+          newStartDate: DateTime(2026, 2, 3),
+          newEndDate: DateTime(2026, 2, 2),
+          existingPeriods: existing,
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_end_before_start',
+          ),
+        ),
+      );
+    });
+
+    test('rejects overlap with an unrelated existing period', () {
+      final futurePeriod = period(
+        id: 3,
+        start: DateTime(2026, 3, 1),
+        end: DateTime(2026, 3, 31),
+        status: PeriodStatus.closed,
+      );
+      expect(
+        () => PeriodRules.validateResetDates(
+          activePeriod: active,
+          closingEndDate: DateTime(2026, 2, 4),
+          newStartDate: DateTime(2026, 2, 5),
+          newEndDate: DateTime(2026, 3, 4),
+          existingPeriods: <FinancialPeriod>[previous, active, futurePeriod],
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_overlaps_existing',
+          ),
+        ),
+      );
+    });
+  });
+
+  group('opening balance, savings, available balance and total funds formulas', () {
+    test('available balance strictly uses opening balance + income - expense - savings and ignores budgetMinor', () {
+      final p1 = period(
+        id: 1,
+        start: DateTime(2026, 1, 5),
+        end: DateTime(2026, 2, 4),
+        budget: 1000000, // Monthly salary/budget MUST NOT be added
+        opening: 500000, // EGP 5,000 opening balance
+      );
+      final summary = PeriodSummary(
+        period: p1,
+        totalIncomeMinor: 300000, // +3,000
+        totalExpenseMinor: 400000, // -4,000
+        totalSavingsMinor: 100000, // -1,000
+        transactionCount: 3,
+      );
+      // 5,000 + 3,000 - 4,000 - 1,000 = 3,000 (not 13,000)
+      expect(summary.availableBalanceMinor, 300000);
+      expect(summary.remainingBudgetMinor, 300000);
+      expect(summary.closingBalanceMinor, 300000);
+    });
+
+    test('savings transfers from available balance to accumulated savings without changing total funds', () {
+      final p1 = period(
+        id: 1,
+        start: DateTime(2026, 1, 5),
+        end: DateTime(2026, 2, 4),
+        budget: 1000000, // ignored in available balance
+        opening: 1000000, // EGP 10,000 opening balance
+      );
+      // Before savings: 8,000 expense, 0 savings
+      final beforeSavings = PeriodSummary(
+        period: p1,
+        totalIncomeMinor: 0,
+        totalExpenseMinor: 800000,
+        totalSavingsMinor: 0,
+        transactionCount: 1,
+      );
+      final overviewBefore = PeriodsOverview(
+        activePeriod: p1,
+        activeSummary: beforeSavings,
+        previousPeriodsSavingsMinor: 0,
+        allSummaries: <PeriodSummary>[beforeSavings],
+      );
+      expect(overviewBefore.availableBalanceMinor, 200000);
+      expect(overviewBefore.accumulatedSavingsMinor, 0);
+      expect(overviewBefore.totalFundsMinor, 200000);
+
+      // After recording 2,000 savings: available drops to 0, total funds stays 2,000
+      final afterSavings = PeriodSummary(
+        period: p1,
+        totalIncomeMinor: 0,
+        totalExpenseMinor: 800000,
+        totalSavingsMinor: 200000,
+        transactionCount: 2,
+      );
+      final overviewAfter = PeriodsOverview(
+        activePeriod: p1,
+        activeSummary: afterSavings,
+        previousPeriodsSavingsMinor: 0,
+        allSummaries: <PeriodSummary>[afterSavings],
+      );
+      expect(overviewAfter.availableBalanceMinor, 0);
+      expect(overviewAfter.currentPeriodSavingsMinor, 200000);
+      expect(overviewAfter.accumulatedSavingsMinor, 200000);
+      expect(overviewAfter.totalFundsMinor, 200000);
+
+      // Next period starts with 10,000 opening balance, preserving 2,000 accumulated savings
+      final p2 = period(
+        id: 2,
+        start: DateTime(2026, 2, 5),
+        end: DateTime(2026, 3, 4),
+        opening: 1000000,
+      );
+      final p2Summary = PeriodSummary(
+        period: p2,
+        totalIncomeMinor: 0,
+        totalExpenseMinor: 0,
+        totalSavingsMinor: 0,
+        transactionCount: 0,
+      );
+      final overviewP2 = PeriodsOverview(
+        activePeriod: p2,
+        activeSummary: p2Summary,
+        previousPeriodsSavingsMinor: 200000,
+        allSummaries: <PeriodSummary>[p2Summary, afterSavings],
+      );
+      expect(overviewP2.availableBalanceMinor, 1000000);
+      expect(overviewP2.currentPeriodSavingsMinor, 0);
+      expect(overviewP2.previousPeriodsSavingsMinor, 200000);
+      expect(overviewP2.accumulatedSavingsMinor, 200000);
+      expect(overviewP2.totalFundsMinor, 1200000);
+    });
+
+    test('validateOpeningBalanceMinor rejects negative and overflowing values', () {
+      PeriodRules.validateOpeningBalanceMinor(0);
+      PeriodRules.validateOpeningBalanceMinor(1000000);
+      expect(
+        () => PeriodRules.validateOpeningBalanceMinor(-1),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_opening_balance_negative',
+          ),
+        ),
+      );
+      expect(
+        () => PeriodRules.validateOpeningBalanceMinor(100000000000000),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'amount_too_large',
+          ),
+        ),
+      );
+    });
+
+    test('validateBudgetMinor rejects negative values', () {
+      PeriodRules.validateBudgetMinor(0);
+      PeriodRules.validateBudgetMinor(1000000);
+      expect(
+        () => PeriodRules.validateBudgetMinor(-1),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.message,
+            'message',
+            'period_budget_negative',
+          ),
+        ),
+      );
+    });
   });
 }

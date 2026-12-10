@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../domain/entities/category.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
@@ -63,12 +64,21 @@ class CategoriesPage extends StatelessWidget {
                       icon: const Icon(Icons.add),
                       label: Text(l10n.categoriesAddIncome),
                     ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => showCategoryFormDialog(
+                        context,
+                        type: CategoryType.savings,
+                      ),
+                      icon: const Icon(Icons.savings_outlined),
+                      label: Text(l10n.categoriesAddSavings),
+                    ),
                   ],
                 ),
               );
             }
             return ListView(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
               children: <Widget>[
                 _Section(
                   title: l10n.categoriesIncome,
@@ -79,6 +89,11 @@ class CategoriesPage extends StatelessWidget {
                   title: l10n.categoriesExpense,
                   categories: state.expenseCategories,
                   type: CategoryType.expense,
+                ),
+                _Section(
+                  title: l10n.categoriesSavings,
+                  categories: state.savingsCategories,
+                  type: CategoryType.savings,
                 ),
               ],
             );
@@ -108,29 +123,46 @@ class _Section extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+          padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => showCategoryFormDialog(context, type: type),
-                icon: const Icon(Icons.add, size: 18),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                ),
+                icon: const Icon(Icons.add_rounded, size: 18),
                 label: Text(l10n.commonAdd),
               ),
             ],
           ),
         ),
-        for (final category in categories) ...<Widget>[
-          _CategoryRow(category: category),
-          const Divider(height: 1),
-        ],
+        if (categories.isNotEmpty)
+          Container(
+            decoration: AppTheme.cardDecoration(context, radius: 18),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                children: <Widget>[
+                  for (var i = 0; i < categories.length; i++) ...<Widget>[
+                    _CategoryRow(category: categories[i]),
+                    if (i < categories.length - 1)
+                      const Divider(height: 1, indent: 68, endIndent: 16),
+                  ],
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -144,6 +176,8 @@ class _CategoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final color = Color(category.color);
     final usedBy = context
         .watch<TransactionsCubit>()
@@ -152,19 +186,39 @@ class _CategoryRow extends StatelessWidget {
         .where((t) => t.categoryId == category.id)
         .length;
     return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: Theme.of(
-          context,
-        ).colorScheme.surfaceContainerHighest,
-        child: Icon(CategoryIcons.fromName(category.icon), color: color),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: isDark ? 0.20 : 0.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(
+          CategoryIcons.fromName(category.icon),
+          color: color,
+          size: 20,
+        ),
       ),
-      title: Text(category.name),
-      subtitle: usedBy == 0 ? null : Text(l10n.categoriesUsedBy(usedBy)),
+      title: Text(
+        category.name,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: usedBy == 0
+          ? null
+          : Text(
+              l10n.categoriesUsedBy(usedBy),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           IconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined, size: 20),
             tooltip: l10n.commonEdit,
             onPressed: () => showCategoryFormDialog(
               context,
@@ -173,7 +227,7 @@ class _CategoryRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline),
+            icon: const Icon(Icons.delete_outline, size: 20),
             tooltip: l10n.commonDelete,
             onPressed: () => _confirmDelete(context, usedBy),
           ),

@@ -97,27 +97,43 @@ class StatisticsCubit extends Cubit<StatisticsState> {
       emit(state.copyWith(granularity: granularity));
 
   /// Reloads the data without showing the loading spinner, for use
-  /// after a transaction changed.
+  /// after a transaction/period/category change or pull-to-refresh.
   Future<void> refresh() async {
-    final periodId = state.selectedPeriodId;
-    if (periodId == null) return;
     try {
-      final summary = await _periods.getSummary(periodId);
-      final transactions = await _transactions.getTransactionsForPeriod(
-        periodId,
-      );
+      final periods = await _periods.getAllPeriods();
+      final active = await _periods.getActivePeriod();
+      final keptId = state.selectedPeriodId;
+      final selectedId =
+          keptId != null && periods.any((p) => p.id == keptId)
+          ? keptId
+          : active?.id ?? periods.firstOrNull?.id;
       final allSummaries = await _periods.getAllSummaries();
+      final categories = await _categories.getAllCategories();
       final totalSaved = await _savings.getTotalSavedMinor();
+      final summary = selectedId == null
+          ? null
+          : allSummaries
+                .where((s) => s.period.id == selectedId)
+                .firstOrNull;
+      final List<Transaction> transactions = selectedId == null
+          ? <Transaction>[]
+          : await _transactions.getTransactionsForPeriod(selectedId);
       emit(
         state.copyWith(
+          periods: periods,
+          selectedPeriodId: selectedId,
+          clearSelectedPeriod: selectedId == null,
           summary: summary,
-          transactions: transactions,
           allSummaries: allSummaries,
+          transactions: transactions,
+          categories: categories,
           totalSavedMinor: totalSaved,
         ),
       );
     } on Failure catch (failure) {
       emit(state.copyWith(errorCode: failure.message));
+    } catch (_) {
+      emit(state.copyWith(errorCode: 'error_generic'));
     }
   }
 

@@ -23,6 +23,29 @@ abstract final class AppDates {
       Digits.formatDate(format, date);
 
   /// Whole days from [from] to [to] (negative when [to] is before [from]).
+  /// Computed via UTC calendar dates so local DST transitions never cause
+  /// off-by-one day errors.
   static int daysBetween(DateTime from, DateTime to) =>
-      startOfDay(to).difference(startOfDay(from)).inDays;
+      DateTime.utc(to.year, to.month, to.day)
+          .difference(DateTime.utc(from.year, from.month, from.day))
+          .inDays;
+
+  /// Adds [days] calendar days to [date] at local start of day without
+  /// DST drift.
+  static DateTime addDays(DateTime date, int days) =>
+      DateTime(date.year, date.month, date.day + days);
+
+  /// Adds [months] calendar months to [date] at local start of day, clamping
+  /// the day of month when the target month has fewer days (e.g. Jan 31 + 1
+  /// month -> Feb 28/29).
+  static DateTime addMonthsClamped(DateTime date, int months) {
+    final totalMonths = (date.year * 12) + (date.month - 1) + months;
+    final targetYear = totalMonths ~/ 12;
+    final targetMonth = (totalMonths % 12) + 1;
+    final lastDayOfTargetMonth = DateTime(targetYear, targetMonth + 1, 0).day;
+    final targetDay = date.day <= lastDayOfTargetMonth
+        ? date.day
+        : lastDayOfTargetMonth;
+    return DateTime(targetYear, targetMonth, targetDay);
+  }
 }

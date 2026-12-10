@@ -1,5 +1,6 @@
 import '../../core/errors/failures.dart';
 import '../../core/utils/app_dates.dart';
+import '../../core/utils/money.dart';
 import '../entities/financial_period.dart';
 
 /// Pure rules of the financial-period system. No Flutter, no database.
@@ -71,6 +72,139 @@ abstract final class PeriodRules {
     }
   }
 
+  /// Default scheduled end date for a monthly cycle starting on [startDate]:
+  /// one calendar month later minus one day, e.g.:
+  /// - Jan 5 -> Feb 4
+  /// - Feb 5 -> Mar 4
+  /// - Mar 5 -> Apr 4
+  /// - Dec 5 -> Jan 4 (next year)
+  /// - Jan 31 -> Feb 27/28 (clamped to month end)
+  static DateTime defaultEndDateFor(DateTime startDate) {
+    final start = AppDates.startOfDay(startDate);
+    final nextMonth = AppDates.addMonthsClamped(start, 1);
+    final end = AppDates.addDays(nextMonth, -1);
+    return end.isBefore(start) ? start : end;
+  }
+
+  /// The standard start date for the next period following [endDate]:
+  /// the next calendar day (DST-safe).
+  static DateTime nextStartDateAfter(DateTime endDate) =>
+      AppDates.addDays(AppDates.startOfDay(endDate), 1);
+
+  /// Whether closing [activePeriod] on [today] is an early closing
+  /// (strictly before its scheduled end date). Returns false when the
+  /// period has no scheduled end date.
+  static bool isEarlyClosing({
+    required FinancialPeriod activePeriod,
+    required DateTime today,
+  }) {
+    final scheduledEnd = activePeriod.endDate;
+    if (scheduledEnd == null) return false;
+    return AppDates.startOfDay(today).isBefore(
+      AppDates.startOfDay(scheduledEnd),
+    );
+  }
+
+  /// Whether [activePeriod] is overdue for automatic closing on [today].
+  /// For a period ending on Feb 4 (inclusive), automatic closing triggers
+  /// once Feb 5 begins (`today > scheduledEndDate`). Legacy open-ended
+  /// periods (`endDate == null`) are never auto-closed.
+  static bool isOverdueForAutoClose({
+    required FinancialPeriod activePeriod,
+    required DateTime today,
+  }) {
+    if (!activePeriod.isActive) return false;
+    final scheduledEnd = activePeriod.endDate;
+    if (scheduledEnd == null) return false;
+    return AppDates.startOfDay(today).isAfter(
+      AppDates.startOfDay(scheduledEnd),
+    );
+  }
+
+  /// Default proposed closing end date when opening the manual reset flow:
+  /// preselects actual current local date [today], clamped to
+  /// [activePeriod.startDate] if [today] is earlier than the period start.
+  static DateTime defaultClosingEndDate({
+    required FinancialPeriod activePeriod,
+    required DateTime today,
+  }) {
+    final start = AppDates.startOfDay(activePeriod.startDate);
+    final currentDay = AppDates.startOfDay(today);
+    return currentDay.isBefore(start) ? start : currentDay;
+  }
+
+  /// Validates a period's monthly budget/salary (must be >= 0 and finite).
+  static void validateBudgetMinor(int budgetMinor) {
+    if (budgetMinor < 0) {
+      throw const ValidationFailure('period_budget_negative');
+    }
+    if (budgetMinor > Money.maxAmountMinor) {
+      throw const ValidationFailure('amount_too_large');
+    }
+  }
+
+  /// Validates a period's opening balance (must be >= 0 and within safe bounds).
+  static void validateOpeningBalanceMinor(int openingBalanceMinor) {
+    if (openingBalanceMinor < 0) {
+      throw const ValidationFailure('period_opening_balance_negative');
+    }
+    if (openingBalanceMinor > Money.maxAmountMinor) {
+      throw const ValidationFailure('amount_too_large');
+    }
+  }
+
+  /// Validates a manual reset with an explicit [closingEndDate] for
+  /// [activePeriod] and a [newStartDate] / optional [newEndDate] for the
+  /// next period.
+  ///
+  /// Enforces:
+  /// - [closingEndDate] is not before [activePeriod.startDate].
+  /// - [closingEndDate] is not before [latestActiveTransactionDate] (so no
+  ///   recorded transaction in the closing period falls outside its range).
+  /// - [newStartDate] is strictly after [closingEndDate].
+  /// - [newEndDate] (if set) is not before [newStartDate].
+  /// - Neither the closed range nor the new range overlaps any other
+  ///   existing period.
+  static void validateResetDates({
+    required FinancialPeriod activePeriod,
+    required DateTime closingEndDate,
+    required DateTime newStartDate,
+    DateTime? newEndDate,
+    required List<FinancialPeriod> existingPeriods,
+    DateTime? latestActiveTransactionDate,
+  }) {
+    final activeStart = AppDates.startOfDay(activePeriod.startDate);
+    final closeEnd = AppDates.startOfDay(closingEndDate);
+    final nextStart = AppDates.startOfDay(newStartDate);
+    final nextEnd = newEndDate == null ? null : AppDates.startOfDay(newEndDate);
+
+    if (closeEnd.isBefore(activeStart)) {
+      throw const ValidationFailure('period_end_before_start');
+    }
+    if (latestActiveTransactionDate != null &&
+        closeEnd.isBefore(AppDates.startOfDay(latestActiveTransactionDate))) {
+      throw const ValidationFailure('period_close_before_last_transaction');
+    }
+    if (!nextStart.isAfter(closeEnd)) {
+      throw const ValidationFailure('period_new_start_before_previous_end');
+    }
+    if (nextEnd != null && nextEnd.isBefore(nextStart)) {
+      throw const ValidationFailure('period_end_before_start');
+    }
+
+    final otherPeriods = existingPeriods
+        .where((p) => p.id != activePeriod.id)
+        .toList();
+    for (final other in otherPeriods) {
+      if (rangesOverlap(activeStart, closeEnd, other.startDate, other.endDate)) {
+        throw const ValidationFailure('period_overlaps_existing');
+      }
+      if (rangesOverlap(nextStart, nextEnd, other.startDate, other.endDate)) {
+        throw const ValidationFailure('period_overlaps_existing');
+      }
+    }
+  }
+
   /// Validates a reset: the new period must start strictly after the
   /// active period. When the active period has an explicit end date,
   /// the new start must be after that end date; when it has none, the
@@ -96,26 +230,65 @@ abstract final class PeriodRules {
   }
 
   /// The end date the active period gets when it is closed by a reset:
-  /// its explicit end date when set, otherwise the day before the new
-  /// period starts.
+  /// [explicitClosingEndDate] when provided, else its explicit end date
+  /// when set, otherwise the calendar day before the new period starts.
   static DateTime closingEndDateFor({
     required FinancialPeriod activePeriod,
     required DateTime newStartDate,
+    DateTime? explicitClosingEndDate,
   }) {
+    if (explicitClosingEndDate != null) {
+      return AppDates.startOfDay(explicitClosingEndDate);
+    }
     if (activePeriod.endDate != null) {
       return AppDates.startOfDay(activePeriod.endDate!);
     }
-    return AppDates.startOfDay(newStartDate).subtract(
-      const Duration(days: 1),
-    );
+    return AppDates.addDays(AppDates.startOfDay(newStartDate), -1);
   }
 
-  /// Closing balance of a period: opening balance + net movement.
-  static int closingBalance({
+  /// Available spendable balance of a period:
+  /// `Opening Balance + Income - Expenses - Savings`.
+  /// Monthly budget / salary is intentionally never added here.
+  static int availableBalanceMinor({
     required int openingBalanceMinor,
     required int totalIncomeMinor,
     required int totalExpenseMinor,
-  }) => openingBalanceMinor + totalIncomeMinor - totalExpenseMinor;
+    required int totalSavingsMinor,
+  }) =>
+      openingBalanceMinor +
+      totalIncomeMinor -
+      totalExpenseMinor -
+      totalSavingsMinor;
+
+  /// Remaining spendable balance of a period (delegates to
+  /// [availableBalanceMinor]; [budgetMinor] is intentionally ignored so
+  /// monthly salary/budget is never automatically added to Available Balance).
+  static int remainingBudgetMinor({
+    int budgetMinor = 0,
+    int openingBalanceMinor = 0,
+    required int totalIncomeMinor,
+    required int totalExpenseMinor,
+    required int totalSavingsMinor,
+  }) => availableBalanceMinor(
+    openingBalanceMinor: openingBalanceMinor,
+    totalIncomeMinor: totalIncomeMinor,
+    totalExpenseMinor: totalExpenseMinor,
+    totalSavingsMinor: totalSavingsMinor,
+  );
+
+  /// Closing balance of a period: remaining available balance at close.
+  static int closingBalance({
+    required int openingBalanceMinor,
+    int budgetMinor = 0,
+    required int totalIncomeMinor,
+    required int totalExpenseMinor,
+    int totalSavingsMinor = 0,
+  }) => availableBalanceMinor(
+    openingBalanceMinor: openingBalanceMinor,
+    totalIncomeMinor: totalIncomeMinor,
+    totalExpenseMinor: totalExpenseMinor,
+    totalSavingsMinor: totalSavingsMinor,
+  );
 
   /// Opening balance of a new period after a reset: the previous
   /// period's closing balance plus any documented opening adjustment

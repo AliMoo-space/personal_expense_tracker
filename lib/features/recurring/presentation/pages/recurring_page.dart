@@ -77,18 +77,18 @@ class RecurringPage extends StatelessWidget {
           final locale = Localizations.localeOf(context).languageCode;
           final dateFormat = DateFormat.yMMMd(locale);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
             children: <Widget>[
-              const Divider(height: 1),
-              for (final rule in state.rules) ...<Widget>[
-                _RuleRow(
-                  rule: rule,
-                  categories: categories,
-                  currencyCode: currencyCode,
-                  dateFormat: dateFormat,
+              for (final rule in state.rules)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _RuleRow(
+                    rule: rule,
+                    categories: categories,
+                    currencyCode: currencyCode,
+                    dateFormat: dateFormat,
+                  ),
                 ),
-                const Divider(height: 1),
-              ],
             ],
           );
         },
@@ -148,12 +148,17 @@ class _RuleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final category =
         categories.where((c) => c.id == rule.categoryId).firstOrNull;
     final isIncome = rule.type == TransactionType.income;
     final amountColor = isIncome
         ? AppTheme.incomeOf(context)
-        : Theme.of(context).colorScheme.error;
+        : theme.colorScheme.error;
+    final badgeColor = category == null
+        ? theme.colorScheme.primary
+        : Color(category.color);
     final nextDue = RecurrenceRules.nextDueAfter(
       startDate: rule.startDate,
       frequency: rule.frequency,
@@ -161,94 +166,111 @@ class _RuleRow extends StatelessWidget {
           rule.startDate.subtract(const Duration(days: 1)),
       endDate: rule.endDate,
     );
-    return InkWell(
-      onTap: () async {
-        final result = await Navigator.of(context).push<GenerationResult?>(
-          MaterialPageRoute<GenerationResult?>(
-            builder: (_) => AddEditRecurringPage(existing: rule),
-          ),
-        );
-        if (result == null || !context.mounted) return;
-        await RecurringPage._afterGeneration(context, result, l10n);
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: <Widget>[
-            CircleAvatar(
-              backgroundColor: Theme.of(
-                context,
-              ).colorScheme.surfaceContainerHighest,
-              child: Icon(
-                CategoryIcons.fromName(category?.icon ?? 'more_horiz'),
-                color: category == null
-                    ? Theme.of(context).colorScheme.primary
-                    : Color(category.color),
+    return Container(
+      decoration: AppTheme.cardDecoration(context, radius: 18),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () async {
+            final result = await Navigator.of(context).push<GenerationResult?>(
+              MaterialPageRoute<GenerationResult?>(
+                builder: (_) => AddEditRecurringPage(existing: rule),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    rule.title,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(
-                    '${_frequencyLabel(l10n, rule.frequency)} · '
-                    '${l10n.recurringNextDue}: '
-                    '${nextDue == null ? l10n.recurringNoDue : AppDates.format(dateFormat, nextDue)}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  if (rule.endDate != null)
-                    Text(
-                      '${l10n.recurringEndDate}: '
-                      '${AppDates.format(dateFormat, rule.endDate!)}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            );
+            if (result == null || !context.mounted) return;
+            await RecurringPage._afterGeneration(context, result, l10n);
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
               children: <Widget>[
-                Text(
-                  '${isIncome ? '+' : '−'}'
-                  '${Money.format(rule.amountMinor, currencyCode: currencyCode)}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: isDark ? 0.20 : 0.12),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    CategoryIcons.fromName(category?.icon ?? 'more_horiz'),
+                    color: badgeColor,
+                    size: 21,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        rule.title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${_frequencyLabel(l10n, rule.frequency)} · '
+                        '${l10n.recurringNextDue}: '
+                        '${nextDue == null ? l10n.recurringNoDue : AppDates.format(dateFormat, nextDue)}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (rule.endDate != null)
+                        Text(
+                          '${l10n.recurringEndDate}: '
+                          '${AppDates.format(dateFormat, rule.endDate!)}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(
+                      '${isIncome ? '+' : '−'}'
+                      '${Money.format(rule.amountMinor, currencyCode: currencyCode)}',
+                      style: theme.textTheme.titleSmall?.copyWith(
                         color: amountColor,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w700,
                         fontFeatures: AppTheme.tabularFigures,
                       ),
-                ),
-                Switch(
-                  value: rule.isActive,
-                  onChanged: (bool value) async {
-                    final cubit = context.read<RecurringCubit>();
-                    final result = await cubit.setActive(rule.id, value);
-                    if (!context.mounted || result == null) {
-                      if (context.mounted) {
-                        showErrorSnackBar(
+                    ),
+                    Switch(
+                      value: rule.isActive,
+                      onChanged: (bool value) async {
+                        final cubit = context.read<RecurringCubit>();
+                        final result = await cubit.setActive(rule.id, value);
+                        if (!context.mounted || result == null) {
+                          if (context.mounted) {
+                            showErrorSnackBar(
+                              context,
+                              periodErrorMessage(
+                                l10n,
+                                cubit.state.errorCode ?? 'error_generic',
+                              ),
+                            );
+                          }
+                          return;
+                        }
+                        await RecurringPage._afterGeneration(
                           context,
-                          periodErrorMessage(
-                            l10n,
-                            cubit.state.errorCode ?? 'error_generic',
-                          ),
+                          result,
+                          l10n,
                         );
-                      }
-                      return;
-                    }
-                    await RecurringPage._afterGeneration(
-                      context,
-                      result,
-                      l10n,
-                    );
-                  },
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

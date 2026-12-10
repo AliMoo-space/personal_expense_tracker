@@ -14,6 +14,9 @@ class AppSettings extends Equatable {
     required this.themeMode,
     required this.currencyCode,
     this.biometricLockEnabled = false,
+    this.hideBalance = false,
+    this.defaultMonthlyBudgetMinor = 0,
+    this.defaultOpeningBalanceMinor = 0,
   });
 
   factory AppSettings.defaults() => const AppSettings(
@@ -30,16 +33,36 @@ class AppSettings extends Equatable {
   /// or device PIN/pattern as fallback) on every launch.
   final bool biometricLockEnabled;
 
+  /// When true, sensitive balance figures on the dashboard are masked.
+  final bool hideBalance;
+
+  /// Legacy / optional reference monthly salary/budget (minor units).
+  /// Never automatically added to Available Balance.
+  final int defaultMonthlyBudgetMinor;
+
+  /// Latest user-defined default opening balance (minor units) used to
+  /// initialize newly created periods (manual or automatic). Defaults to 0
+  /// for first-time users and never retroactively modifies archived periods.
+  final int defaultOpeningBalanceMinor;
+
   AppSettings copyWith({
     Locale? locale,
     ThemeMode? themeMode,
     String? currencyCode,
     bool? biometricLockEnabled,
+    bool? hideBalance,
+    int? defaultMonthlyBudgetMinor,
+    int? defaultOpeningBalanceMinor,
   }) => AppSettings(
     locale: locale ?? this.locale,
     themeMode: themeMode ?? this.themeMode,
     currencyCode: currencyCode ?? this.currencyCode,
     biometricLockEnabled: biometricLockEnabled ?? this.biometricLockEnabled,
+    hideBalance: hideBalance ?? this.hideBalance,
+    defaultMonthlyBudgetMinor:
+        defaultMonthlyBudgetMinor ?? this.defaultMonthlyBudgetMinor,
+    defaultOpeningBalanceMinor:
+        defaultOpeningBalanceMinor ?? this.defaultOpeningBalanceMinor,
   );
 
   @override
@@ -48,5 +71,8 @@ class AppSettings extends Equatable {
     themeMode,
     currencyCode,
     biometricLockEnabled,
+    hideBalance,
+    defaultMonthlyBudgetMinor,
+    defaultOpeningBalanceMinor,
   ];
 }

@@ -9,15 +9,20 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
-import '../../presentation/cubit/periods_cubit.dart';
+import '../../../../domain/services/period_rules.dart';
+import '../../../budgets/presentation/cubit/budgets_cubit.dart';
+import '../../../settings/presentation/cubit/settings_cubit.dart';
+import '../../../statistics/presentation/cubit/statistics_cubit.dart';
+import '../../../transactions/presentation/cubit/transactions_cubit.dart';
+import '../cubit/periods_cubit.dart';
 import '../cubit/periods_state.dart';
 import '../widgets/period_error_text.dart';
 
 /// Creates the very first financial period.
 ///
-/// The opening balance is entered by the user (0 by default) and seeds
-/// the real, accumulated balance. The name is optional; when empty the
-/// start date is used as the name.
+/// The user can start on any calendar date (not necessarily the 1st of a
+/// month), customize the scheduled end date (defaulting to one monthly cycle),
+/// and optionally set an opening balance (defaults to 0 for first-time users).
 class StartFirstPeriodPage extends StatefulWidget {
   const StartFirstPeriodPage({super.key});
 
@@ -28,14 +33,35 @@ class StartFirstPeriodPage extends StatefulWidget {
 class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _openingController = TextEditingController(text: '0');
+  late final TextEditingController _openingBalanceController;
   final _notesController = TextEditingController();
-  DateTime _startDate = AppDates.startOfDay(DateTime.now());
+  late DateTime _startDate;
+  DateTime? _endDate;
+  bool _endDateManuallyEdited = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startDate = AppDates.startOfDay(DateTime.now());
+    _endDate = PeriodRules.defaultEndDateFor(_startDate);
+    final defaultOpeningMinor =
+        context.read<SettingsCubit>().state.defaultOpeningBalanceMinor;
+    _openingBalanceController = TextEditingController(
+      text: _formatEditableMinor(defaultOpeningMinor),
+    );
+  }
+
+  String _formatEditableMinor(int minor) {
+    if (minor % Money.minorUnitsPerMajor == 0) {
+      return '${minor ~/ Money.minorUnitsPerMajor}';
+    }
+    return Money.toMajor(minor).toStringAsFixed(2);
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _openingController.dispose();
+    _openingBalanceController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -45,13 +71,16 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMd(locale);
+    final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.startFirstPeriodTitle)),
       body: BlocListener<PeriodsCubit, PeriodsState>(
         listener: (BuildContext context, PeriodsState state) {
           if (state.errorCode != null) {
             showErrorSnackBar(
-                context, periodErrorMessage(l10n, state.errorCode!));
+              context,
+              periodErrorMessage(l10n, state.errorCode!),
+            );
             context.read<PeriodsCubit>().clearError();
           }
         },
@@ -64,9 +93,8 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
               const SizedBox(height: 24),
               TextFormField(
                 controller: _nameController,
-                decoration: InputDecoration(
-                  labelText: l10n.periodName,
-                ),
+                maxLength: 120,
+                decoration: InputDecoration(labelText: l10n.periodName),
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 16),
@@ -90,41 +118,97 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
                     firstDate: DateTime(2000),
                     lastDate: DateTime(2100),
                   );
-                  if (picked != null) {
-                    setState(
-                      () => _startDate = AppDates.startOfDay(picked),
-                    );
+                  if (picked != null && mounted) {
+                    final newStart = AppDates.startOfDay(picked);
+                    setState(() {
+                      _startDate = newStart;
+                      if (!_endDateManuallyEdited ||
+                          (_endDate != null && _endDate!.isBefore(newStart))) {
+                        _endDate = PeriodRules.defaultEndDateFor(newStart);
+                        _endDateManuallyEdited = false;
+                      }
+                    });
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                ),
+                title: Text(l10n.periodScheduledEndDate),
+                subtitle: Text(
+                  _endDate == null
+                      ? l10n.periodOpenEnded
+                      : AppDates.format(dateFormat, _endDate!),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (_endDate != null)
+                      IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => setState(() {
+                          _endDate = null;
+                          _endDateManuallyEdited = true;
+                        }),
+                      ),
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ],
+                ),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate:
+                        _endDate ?? PeriodRules.defaultEndDateFor(_startDate),
+                    firstDate: _startDate,
+                    lastDate: DateTime(2100),
+                  );
+                  if (picked != null && mounted) {
+                    setState(() {
+                      _endDate = AppDates.startOfDay(picked);
+                      _endDateManuallyEdited = true;
+                    });
                   }
                 },
               ),
               const SizedBox(height: 16),
               TextFormField(
-                controller: _openingController,
+                controller: _openingBalanceController,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontFeatures: AppTheme.tabularFigures,
-                    ),
+                  fontWeight: FontWeight.bold,
+                  fontFeatures: AppTheme.tabularFigures,
+                ),
                 decoration: InputDecoration(
                   labelText: l10n.periodOpeningBalance,
+                  suffixText: currencyCode,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
                 inputFormatters: const <TextInputFormatter>[
-                  DigitNormalizingFormatter(),
+                  AmountInputFormatter(),
                 ],
                 validator: (String? value) {
-                  final minor = Money.tryParseMajorToMinor(value ?? '');
-                  if (minor == null) return l10n.errorTransactionAmountInvalid;
+                  final raw = (value ?? '').trim();
+                  if (raw.isEmpty) return null;
+                  final minor = Money.tryParseMajorToMinor(raw);
+                  if (minor == null || minor < 0) {
+                    return l10n.errorPeriodOpeningBalanceNegative;
+                  }
                   return null;
                 },
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _notesController,
-                decoration: InputDecoration(
-                  labelText: l10n.periodNotes,
-                ),
+                decoration: InputDecoration(labelText: l10n.periodNotes),
                 maxLines: 3,
               ),
               const SizedBox(height: 24),
@@ -135,18 +219,34 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
                         ? null
                         : () async {
                             if (!_formKey.currentState!.validate()) return;
-                            final openingMinor = Money.tryParseMajorToMinor(
-                              _openingController.text,
-                            )!;
+                            final rawOpening =
+                                _openingBalanceController.text.trim();
+                            final openingMinor = rawOpening.isEmpty
+                                ? 0
+                                : Money.tryParseMajorToMinor(rawOpening)!;
+                            final settingsCubit = context.read<SettingsCubit>();
+                            final transactionsCubit =
+                                context.read<TransactionsCubit>();
+                            final budgetsCubit = context.read<BudgetsCubit>();
+                            final statisticsCubit =
+                                context.read<StatisticsCubit>();
                             final ok = await context
                                 .read<PeriodsCubit>()
                                 .startFirstPeriod(
                                   name: _nameController.text,
                                   startDate: _startDate,
+                                  endDate: _endDate,
                                   openingBalanceMinor: openingMinor,
                                   notes: _notesController.text,
                                 );
-                            if (ok && context.mounted) {
+                            if (!ok) return;
+                            await settingsCubit.setDefaultOpeningBalance(
+                              openingMinor,
+                            );
+                            await transactionsCubit.load();
+                            await budgetsCubit.load();
+                            await statisticsCubit.load();
+                            if (context.mounted) {
                               Navigator.of(context).pop();
                             }
                           },

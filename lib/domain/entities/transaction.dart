@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// Income or expense.
-enum TransactionType { income, expense }
+/// Income, expense, or explicit savings transfer linked to a period.
+enum TransactionType { income, expense, savings }
 
 /// A single income/expense transaction.
 ///

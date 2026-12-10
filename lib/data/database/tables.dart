@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-/// Drift table definitions (schema v1).
+/// Drift table definitions (schema v2).
 ///
 /// Money is stored as integers in minor units (see core/utils/money.dart).
 /// Dates are stored as [DateTime] (Drift persists them as epoch millis).
@@ -12,6 +12,7 @@ class FinancialPeriods extends Table {
   TextColumn get name => text().withLength(min: 1, max: 120)();
   DateTimeColumn get startDate => dateTime()();
   DateTimeColumn get endDate => dateTime().nullable()();
+  IntColumn get budgetMinor => integer().withDefault(const Constant(0))();
   IntColumn get openingBalance =>
       integer().withDefault(const Constant(0))();
   IntColumn get closingBalance => integer().nullable()();
@@ -28,7 +29,7 @@ class FinancialPeriods extends Table {
 
 class Transactions extends Table {
   IntColumn get id => integer().autoIncrement()();
-  // 'income' | 'expense'
+  // 'income' | 'expense' | 'savings'
   TextColumn get type => text()();
   IntColumn get amountMinor => integer()();
   IntColumn get categoryId =>
@@ -62,7 +63,7 @@ class Transactions extends Table {
 class Categories extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 120)();
-  // 'income' | 'expense'
+  // 'income' | 'expense' | 'savings'
   TextColumn get type => text()();
   // Icon identifier (e.g. Material icon name) and ARGB color value.
   TextColumn get icon => text()();

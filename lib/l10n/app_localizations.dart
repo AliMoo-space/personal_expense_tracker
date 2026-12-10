@@ -98,6 +98,12 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
+  /// No description provided for @accumulatedSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated savings'**
+  String get accumulatedSavings;
+
   /// No description provided for @actualBalance.
   ///
   /// In en, this message translates to:
@@ -133,6 +139,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expense Tracker'**
   String get appTitle;
+
+  /// No description provided for @availableBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Available balance'**
+  String get availableBalance;
 
   /// No description provided for @budgetsAddTitle.
   ///
@@ -260,6 +272,12 @@ abstract class AppLocalizations {
   /// **'New income category'**
   String get categoriesAddIncome;
 
+  /// No description provided for @categoriesAddSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'New savings category'**
+  String get categoriesAddSavings;
+
   /// No description provided for @categoriesAddTitle.
   ///
   /// In en, this message translates to:
@@ -355,6 +373,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Category saved'**
   String get categoriesSaved;
+
+  /// No description provided for @categoriesSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings categories'**
+  String get categoriesSavings;
 
   /// No description provided for @categoriesTitle.
   ///
@@ -615,6 +639,30 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String dataManagementVersion(Object version);
 
+  /// No description provided for @earlyCloseContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue early closing'**
+  String get earlyCloseContinue;
+
+  /// No description provided for @earlyCloseWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This period is scheduled to end on {scheduledDate}. Are you sure you want to close it early?'**
+  String earlyCloseWarningBody(Object scheduledDate);
+
+  /// No description provided for @earlyCloseWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close period early?'**
+  String get earlyCloseWarningTitle;
+
+  /// No description provided for @errorAmountTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is too large'**
+  String get errorAmountTooLarge;
+
   /// No description provided for @errorBackupFile.
   ///
   /// In en, this message translates to:
@@ -710,6 +758,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A financial period already exists'**
   String get errorPeriodAlreadyExists;
+
+  /// No description provided for @errorPeriodBudgetNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'The monthly budget cannot be negative'**
+  String get errorPeriodBudgetNegative;
+
+  /// No description provided for @errorPeriodCloseBeforeLastTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'The closing date cannot be earlier than the last transaction in this period'**
+  String get errorPeriodCloseBeforeLastTransaction;
+
+  /// No description provided for @errorPeriodClosedBudgetImmutable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot change the budget of a closed period'**
+  String get errorPeriodClosedBudgetImmutable;
+
+  /// No description provided for @errorPeriodClosedOpeningBalanceImmutable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot change the opening balance of a closed period'**
+  String get errorPeriodClosedOpeningBalanceImmutable;
 
   /// No description provided for @errorPeriodEndBeforeStart.
   ///
@@ -855,17 +927,41 @@ abstract class AppLocalizations {
   /// **'A title is required'**
   String get errorTransactionTitleRequired;
 
+  /// No description provided for @homeAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get homeAddExpense;
+
   /// No description provided for @homeAddFirstTransaction.
   ///
   /// In en, this message translates to:
   /// **'Add your first transaction'**
   String get homeAddFirstTransaction;
 
+  /// No description provided for @homeAddIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get homeAddIncome;
+
   /// No description provided for @homeBudgetTitle.
   ///
   /// In en, this message translates to:
   /// **'Budget'**
   String get homeBudgetTitle;
+
+  /// No description provided for @homeCurrentPeriodSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'This period'**
+  String get homeCurrentPeriodSavings;
+
+  /// No description provided for @homeEditOpeningBalanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit opening balance'**
+  String get homeEditOpeningBalanceHint;
 
   /// No description provided for @homeExpensesByCategory.
   ///
@@ -891,17 +987,53 @@ abstract class AppLocalizations {
   /// **'Good morning'**
   String get homeGreetingMorning;
 
+  /// No description provided for @homeHideBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide balance'**
+  String get homeHideBalance;
+
   /// No description provided for @homeHistoryButton.
   ///
   /// In en, this message translates to:
   /// **'Financial history'**
   String get homeHistoryButton;
 
+  /// No description provided for @homeNewPeriodReadyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New period ready'**
+  String get homeNewPeriodReadyBadge;
+
   /// No description provided for @homeNoExpensesYet.
   ///
   /// In en, this message translates to:
   /// **'No expenses in this period yet'**
   String get homeNoExpensesYet;
+
+  /// No description provided for @homePeriodDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days left'**
+  String homePeriodDaysLeft(Object count);
+
+  /// No description provided for @homePeriodEndsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends today'**
+  String get homePeriodEndsToday;
+
+  /// No description provided for @homePeriodStartsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String homePeriodStartsOn(Object date);
+
+  /// No description provided for @homePreviousSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous periods'**
+  String get homePreviousSavings;
 
   /// No description provided for @homeRecentTransactions.
   ///
@@ -915,11 +1047,23 @@ abstract class AppLocalizations {
   /// **'Reset financial period'**
   String get homeResetButton;
 
+  /// No description provided for @homeSavingsGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get homeSavingsGoalsTitle;
+
   /// No description provided for @homeSavingsTitle.
   ///
   /// In en, this message translates to:
   /// **'Savings'**
   String get homeSavingsTitle;
+
+  /// No description provided for @homeShowBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Show balance'**
+  String get homeShowBalance;
 
   /// No description provided for @homeStartPeriodButton.
   ///
@@ -956,6 +1100,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your opening balance is {amount}. Add your first transaction to start tracking this period.'**
   String homeZeroTransactionsBody(Object amount);
+
+  /// No description provided for @homeZeroTransactionsBudgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your period budget is {amount}. Add your first transaction to start tracking this period.'**
+  String homeZeroTransactionsBudgetBody(Object amount);
 
   /// No description provided for @homeZeroTransactionsTitle.
   ///
@@ -1101,11 +1251,23 @@ abstract class AppLocalizations {
   /// **'Active'**
   String get periodActive;
 
+  /// No description provided for @periodBudgetUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Period budget updated'**
+  String get periodBudgetUpdated;
+
   /// No description provided for @periodClosed.
   ///
   /// In en, this message translates to:
   /// **'Closed'**
   String get periodClosed;
+
+  /// No description provided for @periodCurrentOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Current opening balance'**
+  String get periodCurrentOpeningBalance;
 
   /// No description provided for @periodDeleteActiveNote.
   ///
@@ -1143,6 +1305,42 @@ abstract class AppLocalizations {
   /// **'Period deleted'**
   String get periodDeleted;
 
+  /// No description provided for @periodEditBudgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes only this active period\'s budget. Your default monthly salary and archived periods will not change.'**
+  String get periodEditBudgetBody;
+
+  /// No description provided for @periodEditBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit period budget'**
+  String get periodEditBudgetTitle;
+
+  /// No description provided for @periodEditOpeningBalanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates this active period\'s opening balance and saves it as the default starting balance for future periods. Transactions, savings, and archived periods will not change.'**
+  String get periodEditOpeningBalanceBody;
+
+  /// No description provided for @periodEditOpeningBalanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit opening balance'**
+  String get periodEditOpeningBalanceTitle;
+
+  /// No description provided for @periodEndAction.
+  ///
+  /// In en, this message translates to:
+  /// **'End period'**
+  String get periodEndAction;
+
+  /// No description provided for @periodEndAndStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'End period & start new'**
+  String get periodEndAndStartNew;
+
   /// No description provided for @periodEndDate.
   ///
   /// In en, this message translates to:
@@ -1166,6 +1364,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Income'**
   String get periodIncome;
+
+  /// No description provided for @periodMonthlyBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget / salary'**
+  String get periodMonthlyBudget;
 
   /// No description provided for @periodName.
   ///
@@ -1197,6 +1401,18 @@ abstract class AppLocalizations {
   /// **'Opening balance'**
   String get periodOpeningBalance;
 
+  /// No description provided for @periodOpeningBalanceUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance updated'**
+  String get periodOpeningBalanceUpdated;
+
+  /// No description provided for @periodRemainingBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining budget'**
+  String get periodRemainingBudget;
+
   /// No description provided for @periodRenameTitle.
   ///
   /// In en, this message translates to:
@@ -1209,6 +1425,18 @@ abstract class AppLocalizations {
   /// **'Period renamed'**
   String get periodRenamed;
 
+  /// No description provided for @periodSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get periodSavings;
+
+  /// No description provided for @periodScheduledEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled end date'**
+  String get periodScheduledEndDate;
+
   /// No description provided for @periodStartDate.
   ///
   /// In en, this message translates to:
@@ -1220,6 +1448,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transactions'**
   String get periodTransactionCount;
+
+  /// No description provided for @periodUpdateDefaultSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as default monthly salary'**
+  String get periodUpdateDefaultSalary;
 
   /// No description provided for @periodsEmptyBody.
   ///
@@ -1238,6 +1472,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Financial periods'**
   String get periodsTitle;
+
+  /// No description provided for @quickEntryDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short description (optional)'**
+  String get quickEntryDescriptionHint;
 
   /// No description provided for @recurringActive.
   ///
@@ -1401,6 +1641,12 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get recurringType;
 
+  /// No description provided for @resetClosingEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Current period closing date'**
+  String get resetClosingEndDate;
+
   /// No description provided for @resetConfirm.
   ///
   /// In en, this message translates to:
@@ -1413,6 +1659,36 @@ abstract class AppLocalizations {
   /// **'The period was closed and a new one started'**
   String get resetDone;
 
+  /// No description provided for @resetFinalConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current period will close on {closingDate} and the next period will start on {nextStartDate}. All historical transactions and accumulated savings will be preserved.'**
+  String resetFinalConfirmBody(Object closingDate, Object nextStartDate);
+
+  /// No description provided for @resetFinalConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm period closing?'**
+  String get resetFinalConfirmTitle;
+
+  /// No description provided for @resetImpactAccumulatedSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated savings (preserved)'**
+  String get resetImpactAccumulatedSavings;
+
+  /// No description provided for @resetImpactAvailableAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'New available balance'**
+  String get resetImpactAvailableAfter;
+
+  /// No description provided for @resetImpactNewBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'New period budget'**
+  String get resetImpactNewBudget;
+
   /// No description provided for @resetImpactNewNet.
   ///
   /// In en, this message translates to:
@@ -1424,6 +1700,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New period opening balance'**
   String get resetImpactNewOpening;
+
+  /// No description provided for @resetImpactNextStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period start date'**
+  String get resetImpactNextStartDate;
+
+  /// No description provided for @resetImpactPeriodSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Current period savings'**
+  String get resetImpactPeriodSavings;
 
   /// No description provided for @resetImpactPreviousClosing.
   ///
@@ -1443,6 +1731,12 @@ abstract class AppLocalizations {
   /// **'Reset impact'**
   String get resetImpactTitle;
 
+  /// No description provided for @resetImpactTotalFundsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Total funds after reset'**
+  String get resetImpactTotalFundsAfter;
+
   /// No description provided for @resetImpactTotalUnchanged.
   ///
   /// In en, this message translates to:
@@ -1454,6 +1748,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New period end date (optional)'**
   String get resetNewEndDate;
+
+  /// No description provided for @resetNewPeriodBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'New period budget / salary'**
+  String get resetNewPeriodBudget;
+
+  /// No description provided for @resetNewPeriodOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'New period opening balance'**
+  String get resetNewPeriodOpeningBalance;
 
   /// No description provided for @resetNewStartDate.
   ///
@@ -1478,6 +1784,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset financial period'**
   String get resetPeriodTitle;
+
+  /// No description provided for @resetStepCloseCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Close current period'**
+  String get resetStepCloseCurrent;
+
+  /// No description provided for @resetStepNewPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Set up new period'**
+  String get resetStepNewPeriod;
+
+  /// No description provided for @resetStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Review & confirm'**
+  String get resetStepReview;
+
+  /// No description provided for @resetSuccessArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{periodName}\" has been closed and archived safely.'**
+  String resetSuccessArchived(Object periodName);
+
+  /// No description provided for @resetSuccessCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Start in new period'**
+  String get resetSuccessCta;
+
+  /// No description provided for @resetSuccessDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get resetSuccessDuration;
+
+  /// No description provided for @resetSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New period started'**
+  String get resetSuccessTitle;
+
+  /// No description provided for @resetUpdateDefaultOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Also update default starting balance'**
+  String get resetUpdateDefaultOpeningBalance;
+
+  /// No description provided for @resetUpdateDefaultSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Also update default monthly salary'**
+  String get resetUpdateDefaultSalary;
 
   /// No description provided for @savingsAddTitle.
   ///
@@ -1689,11 +2049,59 @@ abstract class AppLocalizations {
   /// **'Data management'**
   String get settingsDataManagement;
 
+  /// No description provided for @settingsDefaultMonthlySalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Default monthly salary / budget'**
+  String get settingsDefaultMonthlySalary;
+
+  /// No description provided for @settingsDefaultMonthlySalaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested budget for new and automatically created periods. Changing it never modifies active or archived periods.'**
+  String get settingsDefaultMonthlySalaryBody;
+
+  /// No description provided for @settingsDefaultMonthlySalaryEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default monthly salary'**
+  String get settingsDefaultMonthlySalaryEditTitle;
+
+  /// No description provided for @settingsDefaultMonthlySalarySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Default monthly salary saved'**
+  String get settingsDefaultMonthlySalarySaved;
+
+  /// No description provided for @settingsDefaultOpeningBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Default starting balance'**
+  String get settingsDefaultOpeningBalance;
+
+  /// No description provided for @settingsDefaultOpeningBalanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting opening balance for new and automatically created periods. Changing it never modifies archived periods.'**
+  String get settingsDefaultOpeningBalanceBody;
+
+  /// No description provided for @settingsDefaultOpeningBalanceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Default starting balance saved'**
+  String get settingsDefaultOpeningBalanceSaved;
+
   /// No description provided for @settingsLanguage.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get settingsLanguage;
+
+  /// No description provided for @settingsMonthlyBudgetSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly salary & budget'**
+  String get settingsMonthlyBudgetSection;
 
   /// No description provided for @settingsPaymentMethods.
   ///
@@ -1833,6 +2241,138 @@ abstract class AppLocalizations {
   /// **'Yearly'**
   String get statisticsYearly;
 
+  /// No description provided for @suggestedCatBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get suggestedCatBills;
+
+  /// No description provided for @suggestedCatBonuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonuses'**
+  String get suggestedCatBonuses;
+
+  /// No description provided for @suggestedCatCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee & Drinks'**
+  String get suggestedCatCoffee;
+
+  /// No description provided for @suggestedCatEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get suggestedCatEducation;
+
+  /// No description provided for @suggestedCatEmergencyFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency fund'**
+  String get suggestedCatEmergencyFund;
+
+  /// No description provided for @suggestedCatEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get suggestedCatEntertainment;
+
+  /// No description provided for @suggestedCatExtraIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Income'**
+  String get suggestedCatExtraIncome;
+
+  /// No description provided for @suggestedCatFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get suggestedCatFood;
+
+  /// No description provided for @suggestedCatFreelance.
+  ///
+  /// In en, this message translates to:
+  /// **'Freelance'**
+  String get suggestedCatFreelance;
+
+  /// No description provided for @suggestedCatGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get suggestedCatGifts;
+
+  /// No description provided for @suggestedCatGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get suggestedCatGroceries;
+
+  /// No description provided for @suggestedCatHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get suggestedCatHealth;
+
+  /// No description provided for @suggestedCatHousing.
+  ///
+  /// In en, this message translates to:
+  /// **'Housing'**
+  String get suggestedCatHousing;
+
+  /// No description provided for @suggestedCatInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get suggestedCatInvestment;
+
+  /// No description provided for @suggestedCatInvestments.
+  ///
+  /// In en, this message translates to:
+  /// **'Investments'**
+  String get suggestedCatInvestments;
+
+  /// No description provided for @suggestedCatMonthlySavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly savings'**
+  String get suggestedCatMonthlySavings;
+
+  /// No description provided for @suggestedCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get suggestedCatOther;
+
+  /// No description provided for @suggestedCatSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get suggestedCatSalary;
+
+  /// No description provided for @suggestedCatShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get suggestedCatShopping;
+
+  /// No description provided for @suggestedCatSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get suggestedCatSubscriptions;
+
+  /// No description provided for @suggestedCatTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get suggestedCatTransport;
+
+  /// No description provided for @suggestedCatTravelSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get suggestedCatTravelSavings;
+
   /// No description provided for @themeDark.
   ///
   /// In en, this message translates to:
@@ -1851,17 +2391,41 @@ abstract class AppLocalizations {
   /// **'System'**
   String get themeSystem;
 
+  /// No description provided for @totalFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Total funds'**
+  String get totalFunds;
+
   /// No description provided for @transactionAddCategory.
   ///
   /// In en, this message translates to:
   /// **'New category'**
   String get transactionAddCategory;
 
+  /// No description provided for @transactionAddSuggestedCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Add suggested categories'**
+  String get transactionAddSuggestedCategories;
+
   /// No description provided for @transactionAddTitle.
   ///
   /// In en, this message translates to:
   /// **'Add transaction'**
   String get transactionAddTitle;
+
+  /// No description provided for @transactionAdditionalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional details'**
+  String get transactionAdditionalDetails;
+
+  /// No description provided for @transactionAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get transactionAllCategories;
 
   /// No description provided for @transactionAmount.
   ///
@@ -1899,6 +2463,18 @@ abstract class AppLocalizations {
   /// **'Edit transaction'**
   String get transactionEditTitle;
 
+  /// No description provided for @transactionFewerCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get transactionFewerCategories;
+
+  /// No description provided for @transactionNoCategoriesForType.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet. Create one or pick from suggestions.'**
+  String get transactionNoCategoriesForType;
+
   /// No description provided for @transactionNotes.
   ///
   /// In en, this message translates to:
@@ -1917,6 +2493,48 @@ abstract class AppLocalizations {
   /// **'Not set'**
   String get transactionPaymentMethodNone;
 
+  /// No description provided for @transactionSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save transaction'**
+  String get transactionSaveButton;
+
+  /// No description provided for @transactionSavingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred from your available period budget to accumulated savings (not counted as an expense).'**
+  String get transactionSavingsHint;
+
+  /// No description provided for @transactionSuggestedAddCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add selected ({count})'**
+  String transactionSuggestedAddCount(Object count);
+
+  /// No description provided for @transactionSuggestedAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {count} categories'**
+  String transactionSuggestedAdded(Object count);
+
+  /// No description provided for @transactionSuggestedAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get transactionSuggestedAlreadyExists;
+
+  /// No description provided for @transactionSuggestedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the categories you want to add:'**
+  String get transactionSuggestedBody;
+
+  /// No description provided for @transactionSuggestedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested categories'**
+  String get transactionSuggestedTitle;
+
   /// No description provided for @transactionTime.
   ///
   /// In en, this message translates to:
@@ -1934,6 +2552,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Title'**
   String get transactionTitleField;
+
+  /// No description provided for @transactionTitleOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — defaults to category name'**
+  String get transactionTitleOptionalHint;
 
   /// No description provided for @transactionType.
   ///
@@ -2036,6 +2660,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Period'**
   String get transactionsFilterPeriod;
+
+  /// No description provided for @transactionsFilterSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get transactionsFilterSavings;
 
   /// No description provided for @transactionsFilterType.
   ///

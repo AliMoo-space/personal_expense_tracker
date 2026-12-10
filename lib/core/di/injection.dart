@@ -24,10 +24,14 @@ import '../../domain/repositories/settings_repository.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/services/biometric_lock_service.dart';
 import '../../domain/usecases/periods/delete_financial_period.dart';
+import '../../domain/usecases/periods/ensure_initial_period.dart';
 import '../../domain/usecases/periods/get_periods_overview.dart';
+import '../../domain/usecases/periods/process_overdue_periods.dart';
 import '../../domain/usecases/periods/rename_financial_period.dart';
 import '../../domain/usecases/periods/reset_financial_period.dart';
 import '../../domain/usecases/periods/start_first_period.dart';
+import '../../domain/usecases/periods/update_active_period_budget.dart';
+import '../../domain/usecases/periods/update_active_period_opening_balance.dart';
 import '../../features/budgets/presentation/cubit/budgets_cubit.dart';
 import '../../features/categories/presentation/cubit/categories_cubit.dart';
 import '../../features/data_management/presentation/cubit/data_management_cubit.dart';
@@ -91,8 +95,17 @@ Future<void> setupLocator({
   getIt.registerLazySingleton<StartFirstPeriod>(
     () => StartFirstPeriod(getIt<PeriodRepository>()),
   );
+  getIt.registerLazySingleton<EnsureInitialPeriod>(
+    () => EnsureInitialPeriod(
+      getIt<PeriodRepository>(),
+      getIt<SettingsRepository>(),
+    ),
+  );
   getIt.registerLazySingleton<ResetFinancialPeriod>(
-    () => ResetFinancialPeriod(getIt<PeriodRepository>()),
+    () => ResetFinancialPeriod(
+      getIt<PeriodRepository>(),
+      getIt<SettingsRepository>(),
+    ),
   );
   getIt.registerLazySingleton<GetPeriodsOverview>(
     () => GetPeriodsOverview(getIt<PeriodRepository>()),
@@ -102,6 +115,21 @@ Future<void> setupLocator({
   );
   getIt.registerLazySingleton<RenameFinancialPeriod>(
     () => RenameFinancialPeriod(getIt<PeriodRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateActivePeriodBudget>(
+    () => UpdateActivePeriodBudget(getIt<PeriodRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateActivePeriodOpeningBalance>(
+    () => UpdateActivePeriodOpeningBalance(
+      getIt<PeriodRepository>(),
+      getIt<SettingsRepository>(),
+    ),
+  );
+  getIt.registerLazySingleton<ProcessOverduePeriods>(
+    () => ProcessOverduePeriods(
+      getIt<PeriodRepository>(),
+      getIt<SettingsRepository>(),
+    ),
   );
   getIt.registerFactory<SettingsCubit>(
     () => SettingsCubit(getIt<SettingsRepository>()),
@@ -113,6 +141,8 @@ Future<void> setupLocator({
       getIt<ResetFinancialPeriod>(),
       getIt<DeleteFinancialPeriod>(),
       getIt<RenameFinancialPeriod>(),
+      getIt<UpdateActivePeriodBudget>(),
+      getIt<UpdateActivePeriodOpeningBalance>(),
     ),
   );
   getIt.registerFactory<TransactionsCubit>(

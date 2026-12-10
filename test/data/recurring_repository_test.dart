@@ -227,7 +227,7 @@ void main() {
     await rules.generateDueOccurrences(upTo: DateTime(2026, 3, 15));
     await periods.resetPeriod(
       name: 'P2',
-      newStartDate: DateTime(2026, 2, 12),
+      newStartDate: DateTime(2026, 3, 12),
     );
     final result = await rules.generateDueOccurrences(
       upTo: DateTime(2026, 3, 15),

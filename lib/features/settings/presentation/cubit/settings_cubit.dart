@@ -16,6 +16,16 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(settings: settings, isLoading: false));
   }
 
+  /// Read-only refresh without flashing any loading spinner.
+  Future<void> refresh() async {
+    try {
+      final settings = await _repository.load();
+      emit(state.copyWith(settings: settings));
+    } catch (_) {
+      // Keep last known settings if storage read fails transiently.
+    }
+  }
+
   Future<void> setLocale(Locale locale) async {
     final settings = state.settings.copyWith(locale: locale);
     await _repository.save(settings);
@@ -37,6 +47,35 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setBiometricLockEnabled(bool enabled) async {
     final settings = state.settings.copyWith(
       biometricLockEnabled: enabled,
+    );
+    await _repository.save(settings);
+    emit(state.copyWith(settings: settings));
+  }
+
+  Future<void> setHideBalance(bool hidden) async {
+    final settings = state.settings.copyWith(hideBalance: hidden);
+    await _repository.save(settings);
+    emit(state.copyWith(settings: settings));
+  }
+
+  Future<void> toggleHideBalance() => setHideBalance(!state.hideBalance);
+
+  /// Updates the saved default monthly salary/budget reference. Never
+  /// added to Available Balance and never modifies active or archived periods.
+  Future<void> setDefaultMonthlyBudget(int budgetMinor) async {
+    final settings = state.settings.copyWith(
+      defaultMonthlyBudgetMinor: budgetMinor,
+    );
+    await _repository.save(settings);
+    emit(state.copyWith(settings: settings));
+  }
+
+  /// Updates the saved default starting opening balance used to initialize
+  /// newly created financial periods (manual or automatic). Never modifies
+  /// archived periods retroactively.
+  Future<void> setDefaultOpeningBalance(int openingBalanceMinor) async {
+    final settings = state.settings.copyWith(
+      defaultOpeningBalanceMinor: openingBalanceMinor,
     );
     await _repository.save(settings);
     emit(state.copyWith(settings: settings));

@@ -22,33 +22,78 @@ abstract class PeriodRepository {
   /// Summaries for all periods, newest first.
   Future<List<PeriodSummary>> getAllSummaries();
 
-  /// The real, accumulated balance: the first period's opening balance
-  /// plus the net movement of every transaction ever recorded. A reset
-  /// never changes this number.
-  Future<int> getTotalBalanceMinor();
+  /// Money currently available for spending in the active period, after
+  /// expenses and savings (0 when there is no active period).
+  Future<int> getAvailableBalanceMinor();
+
+  /// Accumulated savings recorded across all periods (current + closed).
+  Future<int> getAccumulatedSavingsMinor();
+
+  /// Total Funds = Available Balance + Accumulated Savings.
+  Future<int> getTotalFundsMinor();
 
   /// Creates the very first period. Fails when any period already
-  /// exists. [openingBalanceMinor] is entered by the user (0 default)
-  /// and must be >= 0.
+  /// exists. [budgetMinor] is the period's monthly salary/budget (>= 0).
+  /// [openingBalanceMinor] defaults to 0 (kept for legacy compatibility).
   Future<FinancialPeriod> createFirstPeriod({
     required String name,
     required DateTime startDate,
-    required int openingBalanceMinor,
+    DateTime? endDate,
+    int budgetMinor = 0,
+    int openingBalanceMinor = 0,
     String? notes,
   });
 
-  /// The manual reset, in one atomic step: closes the active period
-  /// (end date, closing balance, closed timestamp) and opens the new
-  /// one with opening balance = previous closing balance +
-  /// [openingAdjustmentMinor]. No transaction is deleted or moved and
-  /// no date is rewritten. Fails when there is no active period or
-  /// when the new dates violate [PeriodRules].
+  /// Manual reset, in one atomic step: closes the active period at
+  /// [closingEndDate] (or the period's scheduled end / day before
+  /// [newStartDate] when omitted) and opens the new period starting on
+  /// [newStartDate] with [newOpeningBalanceMinor] (no automatic carryover of
+  /// the previous period's remaining balance). No transaction is deleted or
+  /// moved and no date is rewritten. Fails when there is no active period or
+  /// when dates/amounts violate [PeriodRules].
   Future<FinancialPeriod> resetPeriod({
     required String name,
+    DateTime? closingEndDate,
     required DateTime newStartDate,
     DateTime? newEndDate,
-    int openingAdjustmentMinor,
+    int? newBudgetMinor,
+    int? newOpeningBalanceMinor,
+    int openingAdjustmentMinor = 0,
     String? notes,
+  });
+
+  /// Updates the active period's monthly budget/salary independently.
+  /// Never modifies archived/closed periods or the saved default monthly
+  /// salary setting. Fails with [ValidationFailure] `period_budget_negative`
+  /// when [budgetMinor] < 0, `period_closed_budget_immutable` when the
+  /// period is already closed, or [NotFoundFailure] `period_not_found`.
+  Future<FinancialPeriod> updatePeriodBudget({
+    required int id,
+    required int budgetMinor,
+  });
+
+  /// Updates the active period's opening balance independently.
+  /// Never modifies archived/closed periods, transactions, or savings.
+  /// Fails with [ValidationFailure] `period_opening_balance_negative` when
+  /// [openingBalanceMinor] < 0, `amount_too_large` when out of bounds,
+  /// `period_closed_opening_balance_immutable` when the period is already
+  /// closed, or [NotFoundFailure] `period_not_found`.
+  Future<FinancialPeriod> updatePeriodOpeningBalance({
+    required int id,
+    required int openingBalanceMinor,
+  });
+
+  /// Automatically closes any overdue active period whose scheduled
+  /// [FinancialPeriod.endDate] is strictly before today (`today > endDate`)
+  /// and opens subsequent periods chronologically initialized with
+  /// [defaultOpeningBalanceMinor] (zero automatic carryover of previous
+  /// remaining balance). Legacy open-ended periods (`endDate == null`) are
+  /// never auto-closed. Idempotent and safe against duplicate execution.
+  /// Returns the list of newly created periods (empty if none).
+  Future<List<FinancialPeriod>> processOverduePeriods({
+    int defaultBudgetMinor = 0,
+    int defaultOpeningBalanceMinor = 0,
+    DateTime? now,
   });
 
   /// Deletes a period that has no transactions. Its budgets are

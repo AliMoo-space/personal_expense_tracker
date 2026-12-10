@@ -68,42 +68,81 @@ class SavingsGoalsPage extends StatelessWidget {
           }
           final locale = Localizations.localeOf(context).languageCode;
           final dateFormat = DateFormat.yMMMd(locale);
-          final primary = Theme.of(context).colorScheme.primary;
+          final theme = Theme.of(context);
+          final primary = theme.colorScheme.primary;
           final income = AppTheme.incomeOf(context);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
             children: <Widget>[
-              Text(
-                l10n.savingsTotalSaved,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                Money.format(state.totalSavedMinor, currencyCode: currencyCode),
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: income,
-                      fontFeatures: AppTheme.tabularFigures,
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: AppTheme.cardDecoration(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppTheme.incomeSoftOf(context),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: Icon(
+                            Icons.savings_outlined,
+                            color: income,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          l10n.savingsTotalSaved,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.savingsInfoBody,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 12),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        Money.format(
+                          state.totalSavedMinor,
+                          currencyCode: currencyCode,
+                        ),
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          color: income,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                      ),
                     ),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.savingsInfoBody,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              const Divider(height: 1),
-              for (final goal in state.goals) ...<Widget>[
-                _GoalRow(
-                  goal: goal,
-                  currencyCode: currencyCode,
-                  dateFormat: dateFormat,
-                  primary: primary,
-                  income: income,
+              for (final goal in state.goals)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _GoalRow(
+                    goal: goal,
+                    currencyCode: currencyCode,
+                    dateFormat: dateFormat,
+                    primary: primary,
+                    income: income,
+                  ),
                 ),
-                const Divider(height: 1),
-              ],
             ],
           );
         },
@@ -142,100 +181,132 @@ class _GoalRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final percent = (goal.progressRatio * 100).round();
-    return InkWell(
-      onTap: () async {
-        await context.read<SavingsGoalsCubit>().selectGoal(goal);
-        if (!context.mounted) return;
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => SavingsGoalDetailsPage(goal: goal),
-          ),
-        );
-        if (context.mounted) {
-          context.read<SavingsGoalsCubit>().clearSelection();
-        }
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
+    final barColor = goal.isCompleted ? income : primary;
+    return Container(
+      decoration: AppTheme.cardDecoration(context, radius: 18),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: () async {
+            await context.read<SavingsGoalsCubit>().selectGoal(goal);
+            if (!context.mounted) return;
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SavingsGoalDetailsPage(goal: goal),
+              ),
+            );
+            if (context.mounted) {
+              context.read<SavingsGoalsCubit>().clearSelection();
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                CircleAvatar(
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
-                  child: Icon(
-                    CategoryIcons.fromName(goal.icon ?? 'savings'),
-                    color: primary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        goal.name,
-                        style: Theme.of(context).textTheme.titleMedium,
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: goal.isCompleted
+                            ? AppTheme.incomeSoftOf(context)
+                            : theme.colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      Text(
-                        goal.targetDate == null
-                            ? l10n.savingsTargetDateNone
-                            : AppDates.format(dateFormat, goal.targetDate!),
-                        style: Theme.of(context).textTheme.bodySmall,
+                      child: Icon(
+                        CategoryIcons.fromName(goal.icon ?? 'savings'),
+                        color: barColor,
+                        size: 20,
                       ),
-                    ],
-                  ),
-                ),
-                if (goal.isCompleted)
-                  Text(
-                    l10n.savingsCompleted,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: income,
-                          fontWeight: FontWeight.bold,
-                        ),
-                  )
-                else
-                  Text(
-                    '$percent%',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            goal.name,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            goal.targetDate == null
+                                ? l10n.savingsTargetDateNone
+                                : AppDates.format(
+                                    dateFormat,
+                                    goal.targetDate!,
+                                  ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: goal.isCompleted
+                            ? AppTheme.incomeSoftOf(context)
+                            : theme.colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        goal.isCompleted ? l10n.savingsCompleted : '$percent%',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: barColor,
+                          fontWeight: FontWeight.w700,
                           fontFeatures: AppTheme.tabularFigures,
                         ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: goal.progressRatio.clamp(0.0, 1.0),
+                    minHeight: 8,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    color: barColor,
                   ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            LinearProgressIndicator(
-              value: goal.progressRatio,
-              minHeight: 6,
-              borderRadius: BorderRadius.circular(4),
-              backgroundColor: primary.withValues(alpha: 0.15),
-              color: goal.isCompleted ? income : primary,
-            ),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text(
-                  '${l10n.savingsSaved}: '
-                  '${Money.format(goal.savedMinor, currencyCode: currencyCode)}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontFeatures: AppTheme.tabularFigures,
-                      ),
                 ),
-                Text(
-                  '${l10n.savingsTarget}: '
-                  '${Money.format(goal.targetMinor, currencyCode: currencyCode)}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      '${l10n.savingsSaved}: '
+                      '${Money.format(goal.savedMinor, currencyCode: currencyCode)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
                         fontFeatures: AppTheme.tabularFigures,
                       ),
+                    ),
+                    Text(
+                      '${l10n.savingsTarget}: '
+                      '${Money.format(goal.targetMinor, currencyCode: currencyCode)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

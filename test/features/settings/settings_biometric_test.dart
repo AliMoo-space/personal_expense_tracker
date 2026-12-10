@@ -95,11 +95,11 @@ void main() {
     // The gate authenticates on launch; the fake fails, so the
     // locked screen is shown instead of the dashboard.
     expect(find.text('التطبيق مقفل'), findsOneWidget);
-    expect(find.text('ابدأ تتبّع مصروفك'), findsNothing);
+    expect(find.text('الرصيد المتاح'), findsNothing);
     fake.authResult = true;
     await tester.tap(find.text('إعادة المحاولة'));
     await tester.pumpAndSettle();
     expect(find.text('التطبيق مقفل'), findsNothing);
-    expect(find.text('ابدأ تتبّع مصروفك'), findsOneWidget);
+    expect(find.text('الرصيد المتاح'), findsOneWidget);
   });
 }

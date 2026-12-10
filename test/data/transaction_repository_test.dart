@@ -397,4 +397,28 @@ void main() {
     ]);
     expect(all.first.periodId, isNot(first.id));
   });
+
+  test('savings transaction links to period and round-trips as TransactionType.savings', () async {
+    final first = await periods.createFirstPeriod(
+      name: 'Period 1',
+      startDate: DateTime(2026, 1, 5),
+      endDate: DateTime(2026, 2, 4),
+      budgetMinor: 1000000,
+    );
+    final savingsCategoryId = await addCategory('Savings', 'savings');
+    final result = await transactions.addTransaction(
+      type: TransactionType.savings,
+      amountMinor: 200000,
+      categoryId: savingsCategoryId,
+      title: 'Monthly savings',
+      date: DateTime(2026, 1, 25),
+    );
+    expect(result.transaction.type, TransactionType.savings);
+    expect(result.transaction.periodId, first.id);
+    expect(result.wasClosedPeriod, isFalse);
+
+    final loaded = await transactions.getTransactionById(result.transaction.id);
+    expect(loaded!.type, TransactionType.savings);
+    expect(loaded.amountMinor, 200000);
+  });
 }

@@ -53,142 +53,224 @@ class SavingsGoalDetailsPage extends StatelessWidget {
           final locale = Localizations.localeOf(context).languageCode;
           final dateFormat = DateFormat.yMMMd(locale);
           final timeFormat = DateFormat.Hm(locale);
-          final primary = Theme.of(context).colorScheme.primary;
+          final theme = Theme.of(context);
+          final primary = theme.colorScheme.primary;
           final income = AppTheme.incomeOf(context);
-          final coral = Theme.of(context).colorScheme.error;
+          final coral = theme.colorScheme.error;
           final percent = (current.progressRatio * 100).round();
+          final barColor = current.isCompleted ? income : primary;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  CircleAvatar(
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
-                    child: Icon(
-                      CategoryIcons.fromName(current.icon ?? 'savings'),
-                      color: primary,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      current.targetDate == null
-                          ? l10n.savingsTargetDateNone
-                          : AppDates.format(dateFormat, current.targetDate!),
-                    ),
-                  ),
-                  if (current.isCompleted)
-                    Text(
-                      l10n.savingsCompleted,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: income,
-                            fontWeight: FontWeight.bold,
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: AppTheme.cardDecoration(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: current.isCompleted
+                                ? AppTheme.incomeSoftOf(context)
+                                : theme.colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(13),
                           ),
+                          child: Icon(
+                            CategoryIcons.fromName(current.icon ?? 'savings'),
+                            color: barColor,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                l10n.savingsSaved,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              Text(
+                                current.targetDate == null
+                                    ? l10n.savingsTargetDateNone
+                                    : AppDates.format(
+                                        dateFormat,
+                                        current.targetDate!,
+                                      ),
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: current.isCompleted
+                                ? AppTheme.incomeSoftOf(context)
+                                : theme.colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            current.isCompleted
+                                ? l10n.savingsCompleted
+                                : '$percent%',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: barColor,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: AppTheme.tabularFigures,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Text(
-                l10n.savingsSaved,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                Money.format(current.savedMinor, currencyCode: currencyCode),
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: income,
-                      fontFeatures: AppTheme.tabularFigures,
-                    ),
-              ),
-              const SizedBox(height: 12),
-              LinearProgressIndicator(
-                value: current.progressRatio,
-                minHeight: 6,
-                borderRadius: BorderRadius.circular(4),
-                backgroundColor: primary.withValues(alpha: 0.15),
-                color: current.isCompleted ? income : primary,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Text(
-                    '${l10n.savingsTarget}: '
-                    '${Money.format(current.targetMinor, currencyCode: currencyCode)}',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    const SizedBox(height: 16),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        Money.format(
+                          current.savedMinor,
+                          currencyCode: currencyCode,
+                        ),
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          color: income,
+                          fontWeight: FontWeight.w800,
                           fontFeatures: AppTheme.tabularFigures,
                         ),
-                  ),
-                  Text(
-                    '$percent% · ${l10n.savingsRemaining}: '
-                    '${Money.format(current.remainingMinor, currencyCode: currencyCode)}',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: current.progressRatio.clamp(0.0, 1.0),
+                        minHeight: 8,
+                        backgroundColor:
+                            theme.colorScheme.surfaceContainerHighest,
+                        color: barColor,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Text(
+                          '${l10n.savingsTarget}: '
+                          '${Money.format(current.targetMinor, currencyCode: currencyCode)}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
                         ),
-                  ),
-                ],
+                        Text(
+                          '$percent% · ${l10n.savingsRemaining}: '
+                          '${Money.format(current.remainingMinor, currencyCode: currencyCode)}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => _move(
+                              context,
+                              current,
+                              GoalMovementType.deposit,
+                            ),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: Text(l10n.savingsDeposit),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _move(
+                              context,
+                              current,
+                              GoalMovementType.withdraw,
+                            ),
+                            icon: const Icon(Icons.remove_rounded, size: 18),
+                            label: Text(l10n.savingsWithdraw),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => _move(
-                        context,
-                        current,
-                        GoalMovementType.deposit,
-                      ),
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.savingsDeposit),
-                    ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  l10n.savingsMovementsTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _move(
-                        context,
-                        current,
-                        GoalMovementType.withdraw,
-                      ),
-                      icon: const Icon(Icons.remove),
-                      label: Text(l10n.savingsWithdraw),
-                    ),
-                  ),
-                ],
+                ),
               ),
-              const SizedBox(height: 24),
-              const Divider(height: 1),
-              const SizedBox(height: 12),
-              Text(
-                l10n.savingsMovementsTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: AppTheme.cardDecoration(context, radius: 18),
+                child: state.movements.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Text(
+                          l10n.savingsMovementsEmpty,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      )
+                    : Column(
+                        children: <Widget>[
+                          for (
+                            var i = 0;
+                            i < state.movements.length;
+                            i++
+                          ) ...<Widget>[
+                            _MovementRow(
+                              movement: state.movements[i],
+                              currencyCode: currencyCode,
+                              dateFormat: dateFormat,
+                              timeFormat: timeFormat,
+                              income: income,
+                              coral: coral,
+                            ),
+                            if (i < state.movements.length - 1)
+                              const Divider(height: 1),
+                          ],
+                        ],
+                      ),
               ),
-              const SizedBox(height: 8),
-              if (state.movements.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(l10n.savingsMovementsEmpty),
-                )
-              else
-                for (final movement in state.movements) ...<Widget>[
-                  _MovementRow(
-                    movement: movement,
-                    currencyCode: currencyCode,
-                    dateFormat: dateFormat,
-                    timeFormat: timeFormat,
-                    income: income,
-                    coral: coral,
+              const SizedBox(height: 14),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  l10n.savingsInfoBody,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  const Divider(height: 1),
-                ],
-              const SizedBox(height: 16),
-              Text(
-                l10n.savingsInfoBody,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                ),
               ),
             ],
           );

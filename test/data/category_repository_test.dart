@@ -94,6 +94,17 @@ void main() {
       color: 0xFF000000,
     );
     expect(other.name, 'Food');
+    final savingsCat = await categories.addCategory(
+      name: 'Monthly Savings',
+      type: CategoryType.savings,
+      icon: 'savings',
+      color: 0xFF0F766E,
+    );
+    expect(savingsCat.type, CategoryType.savings);
+    final savingsList = await categories.getCategoriesByType(
+      CategoryType.savings,
+    );
+    expect(savingsList.map((c) => c.id), <int>[savingsCat.id]);
   });
 
   test('empty names are rejected', () async {

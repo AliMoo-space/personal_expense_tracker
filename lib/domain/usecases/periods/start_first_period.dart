@@ -1,12 +1,10 @@
-import '../../../core/errors/failures.dart';
 import '../../../core/utils/app_dates.dart';
 import '../../entities/financial_period.dart';
 import '../../repositories/period_repository.dart';
 import '../../services/period_rules.dart';
 
-/// Creates the very first financial period. The opening balance is
-/// entered by the user (0 when left empty) and is the seed of the real,
-/// accumulated balance.
+/// Creates the very first financial period with its configured start date,
+/// optional scheduled end date, and opening balance (defaulting to 0).
 class StartFirstPeriod {
   const StartFirstPeriod(this._repository);
 
@@ -15,18 +13,21 @@ class StartFirstPeriod {
   Future<FinancialPeriod> call({
     String? name,
     required DateTime startDate,
-    required int openingBalanceMinor,
+    DateTime? endDate,
+    int budgetMinor = 0,
+    int openingBalanceMinor = 0,
     String? notes,
   }) async {
-    if (openingBalanceMinor < 0) {
-      throw const ValidationFailure('period_opening_balance_negative');
-    }
+    PeriodRules.validateBudgetMinor(budgetMinor);
+    PeriodRules.validateOpeningBalanceMinor(openingBalanceMinor);
     final trimmedName = (name ?? '').trim();
     return _repository.createFirstPeriod(
       name: trimmedName.isEmpty
           ? PeriodRules.defaultNameFor(startDate)
           : trimmedName,
       startDate: AppDates.startOfDay(startDate),
+      endDate: endDate == null ? null : AppDates.startOfDay(endDate),
+      budgetMinor: budgetMinor,
       openingBalanceMinor: openingBalanceMinor,
       notes: (notes ?? '').trim().isEmpty ? null : notes!.trim(),
     );

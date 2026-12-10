@@ -162,8 +162,7 @@ class BudgetsPage extends StatelessWidget {
   }
 }
 
-/// A budget row for the selected period, with edit and delete,
-/// followed by a hairline.
+/// A budget card for the selected period, with edit and delete actions.
 class _BudgetCard extends StatelessWidget {
   const _BudgetCard({
     required this.progress,
@@ -177,23 +176,25 @@ class _BudgetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        _BudgetRow(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: AppTheme.cardDecoration(context, radius: 18),
+        child: _BudgetRow(
           progress: progress,
           categories: categories,
           currencyCode: currencyCode,
           editable: true,
         ),
-        const Divider(height: 1),
-      ],
+      ),
     );
   }
 }
 
 /// The shared content of a budget row: name, spent/limit, remaining,
-/// usage percentage and progress bar, with a status label and — for
-/// the selected period — edit and delete actions.
+/// usage percentage and rounded progress bar, with a soft semantic status
+/// badge and — for the selected period — edit and delete actions.
 class _BudgetRow extends StatelessWidget {
   const _BudgetRow({
     required this.progress,
@@ -210,6 +211,8 @@ class _BudgetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final budget = progress.budget;
     final category = budget.categoryId == null
         ? null
@@ -219,122 +222,151 @@ class _BudgetRow extends StatelessWidget {
         : (category?.name ?? l10n.transactionUnknownCategory);
     final percent = (progress.usageRatio * 100).round();
     final color = switch (progress.status) {
-      BudgetStatus.overLimit => Theme.of(context).colorScheme.error,
-      BudgetStatus.nearLimit => Theme.of(context).colorScheme.secondary,
+      BudgetStatus.overLimit => theme.colorScheme.error,
+      BudgetStatus.nearLimit => theme.colorScheme.secondary,
       BudgetStatus.onTrack => AppTheme.incomeOf(context),
+    };
+    final softColor = switch (progress.status) {
+      BudgetStatus.overLimit => AppTheme.expenseSoftOf(context),
+      BudgetStatus.nearLimit => AppTheme.warningSoftOf(context),
+      BudgetStatus.onTrack => AppTheme.incomeSoftOf(context),
     };
     final statusText = switch (progress.status) {
       BudgetStatus.overLimit => l10n.budgetsOverLimit,
       BudgetStatus.nearLimit => l10n.budgetsNearLimit,
       BudgetStatus.onTrack => l10n.budgetsOnTrack,
     };
+    final iconColor = category != null
+        ? Color(category.color)
+        : theme.colorScheme.primary;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              if (category != null)
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
-                  child: Icon(
-                    CategoryIcons.fromName(category.icon),
-                    color: Color(category.color),
-                    size: 18,
-                  ),
-                )
-              else
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
-                  child: Icon(
-                    Icons.account_balance_wallet_outlined,
-                    color: Theme.of(context).colorScheme.primary,
-                    size: 18,
-                  ),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: isDark ? 0.20 : 0.12),
+                  borderRadius: BorderRadius.circular(11),
                 ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  name,
-                  style: Theme.of(context).textTheme.titleMedium,
+                child: Icon(
+                  category != null
+                      ? CategoryIcons.fromName(category.icon)
+                      : Icons.account_balance_wallet_outlined,
+                  color: iconColor,
+                  size: 19,
                 ),
               ),
-              Text(
-                statusText,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.bold,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      name,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 3),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: softColor,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        statusText,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (editable) ...<Widget>[
                 IconButton(
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: const Icon(Icons.edit_outlined, size: 20),
                   tooltip: l10n.commonEdit,
+                  visualDensity: VisualDensity.compact,
                   onPressed: () => _editBudget(context),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outlined),
+                  icon: const Icon(Icons.delete_outlined, size: 20),
                   tooltip: l10n.commonDelete,
+                  visualDensity: VisualDensity.compact,
                   onPressed: () => _deleteBudget(context),
                 ),
               ],
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 12),
           Row(
             children: <Widget>[
               Expanded(
                 child: Text(
                   '${l10n.budgetsSpent}: '
                   '${Money.format(progress.spentMinor, currencyCode: currencyCode)}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontFeatures: AppTheme.tabularFigures,
-                      ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
                 ),
               ),
               Text(
                 '${l10n.budgetsLimit}: '
                 '${Money.format(budget.limitMinor, currencyCode: currencyCode)}',
                 textAlign: TextAlign.end,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontFeatures: AppTheme.tabularFigures,
-                    ),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: AppTheme.tabularFigures,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          LinearProgressIndicator(
-            value: progress.usageRatio.clamp(0.0, 1.0),
-            minHeight: 6,
-            borderRadius: BorderRadius.circular(4),
-            backgroundColor: color.withValues(alpha: 0.15),
-            color: color,
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: progress.usageRatio.clamp(0.0, 1.0),
+              minHeight: 8,
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              color: color,
+            ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Row(
             children: <Widget>[
               Expanded(
                 child: Text(
                   '$percent%',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontFeatures: AppTheme.tabularFigures,
-                      ),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
                 ),
               ),
               Text(
                 '${l10n.budgetsRemaining}: '
                 '${Money.format(progress.remainingMinor, currencyCode: currencyCode)}',
                 textAlign: TextAlign.end,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontFeatures: AppTheme.tabularFigures,
-                    ),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: AppTheme.tabularFigures,
+                ),
               ),
             ],
           ),

@@ -68,7 +68,9 @@ void main() {
     expect(summary.totalExpenseMinor, 25000);
     expect(summary.transactionCount, 1);
     // Opening 100,000 − expense 25,000 = 75,000.
-    expect(await periods2.getTotalBalanceMinor(), 75000);
+    expect(await periods2.getAvailableBalanceMinor(), 75000);
+    expect(await periods2.getAccumulatedSavingsMinor(), 0);
+    expect(await periods2.getTotalFundsMinor(), 75000);
 
     final allTx = await TransactionRepositoryImpl(reopened)
         .getAllTransactions();

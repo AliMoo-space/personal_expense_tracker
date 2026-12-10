@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../common/widgets/app_snack_bar.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
@@ -22,6 +23,7 @@ class DataManagementPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cubit = context.read<DataManagementCubit>();
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.dataManagementTitle)),
       body: BlocConsumer<DataManagementCubit, DataManagementState>(
@@ -48,81 +50,135 @@ class DataManagementPage extends StatelessWidget {
         },
         builder: (BuildContext context, DataManagementState state) {
           return ListView(
-            padding: const EdgeInsets.only(bottom: 96),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
             children: <Widget>[
               if (state.isBusy) const LinearProgressIndicator(),
               _SectionHeader(l10n.dataManagementBackupTitle),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(l10n.dataManagementBackupBody),
-              ),
-              const SizedBox(height: 8),
-              ListTile(
-                leading: const Icon(Icons.backup_outlined),
-                title: Text(l10n.dataManagementExportBackup),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: state.isBusy ? null : cubit.exportBackup,
-              ),
-              ListTile(
-                leading: const Icon(Icons.share_outlined),
-                title: Text(l10n.dataManagementShareBackup),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: state.isBusy ? null : cubit.shareBackup,
-              ),
-              ListTile(
-                leading: const Icon(Icons.restore_outlined),
-                title: Text(l10n.dataManagementImportBackup),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: state.isBusy ? null : cubit.pickImportFile,
+              _GroupCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                      child: Text(
+                        l10n.dataManagementBackupBody,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    _ActionTile(
+                      icon: Icons.backup_outlined,
+                      title: l10n.dataManagementExportBackup,
+                      onTap: state.isBusy ? null : cubit.exportBackup,
+                    ),
+                    const Divider(height: 1, indent: 64, endIndent: 16),
+                    _ActionTile(
+                      icon: Icons.share_outlined,
+                      title: l10n.dataManagementShareBackup,
+                      onTap: state.isBusy ? null : cubit.shareBackup,
+                    ),
+                    const Divider(height: 1, indent: 64, endIndent: 16),
+                    _ActionTile(
+                      icon: Icons.restore_outlined,
+                      title: l10n.dataManagementImportBackup,
+                      onTap: state.isBusy ? null : cubit.pickImportFile,
+                    ),
+                  ],
+                ),
               ),
               _SectionHeader(l10n.dataManagementExportCsvTitle),
-              ListTile(
-                leading: const Icon(Icons.table_chart_outlined),
-                title: Text(l10n.dataManagementExportTransactions),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: state.isBusy ? null : cubit.exportTransactionsCsv,
-              ),
-              ListTile(
-                leading: const Icon(Icons.summarize_outlined),
-                title: Text(l10n.dataManagementExportPeriods),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: state.isBusy ? null : cubit.exportPeriodsCsv,
+              _GroupCard(
+                child: Column(
+                  children: <Widget>[
+                    _ActionTile(
+                      icon: Icons.table_chart_outlined,
+                      title: l10n.dataManagementExportTransactions,
+                      onTap: state.isBusy ? null : cubit.exportTransactionsCsv,
+                    ),
+                    const Divider(height: 1, indent: 64, endIndent: 16),
+                    _ActionTile(
+                      icon: Icons.summarize_outlined,
+                      title: l10n.dataManagementExportPeriods,
+                      onTap: state.isBusy ? null : cubit.exportPeriodsCsv,
+                    ),
+                  ],
+                ),
               ),
               _SectionHeader(l10n.dataManagementAboutTitle),
-              ListTile(
-                leading: const Icon(Icons.info_outlined),
-                title: Text(l10n.appTitle),
-                subtitle: Text(
-                  l10n.dataManagementVersion('1.0.0+1'),
+              _GroupCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    ListTile(
+                      leading: const _BadgeIcon(icon: Icons.info_outlined),
+                      title: Text(
+                        l10n.appTitle,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(l10n.dataManagementVersion('1.0.0+1')),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                      child: Text(
+                        l10n.dataManagementAboutBody,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(l10n.dataManagementAboutBody),
               ),
               _SectionHeader(l10n.dataManagementPrivacyTitle),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                child: Text(l10n.dataManagementPrivacyBody),
-              ),
-              _SectionHeader(l10n.dataManagementDangerTitle),
-              ListTile(
-                leading: Icon(
-                  Icons.delete_forever_outlined,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                title: Text(
-                  l10n.dataManagementClearAllTitle,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
+              _GroupCard(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    l10n.dataManagementPrivacyBody,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: state.isBusy
-                    ? null
-                    : () => _showClearAllDialog(context, l10n),
               ),
-              const SizedBox(height: 24),
+              _SectionHeader(l10n.dataManagementDangerTitle),
+              _GroupCard(
+                borderColor: theme.colorScheme.error.withValues(alpha: 0.35),
+                child: ListTile(
+                  leading: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppTheme.expenseSoftOf(context),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.delete_forever_outlined,
+                      size: 20,
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                  title: Text(
+                    l10n.dataManagementClearAllTitle,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right,
+                    color: theme.colorScheme.error,
+                  ),
+                  onTap: state.isBusy
+                      ? null
+                      : () => _showClearAllDialog(context, l10n),
+                ),
+              ),
+              const SizedBox(height: 16),
             ],
           );
         },
@@ -232,6 +288,75 @@ class DataManagementPage extends StatelessWidget {
   }
 }
 
+class _GroupCard extends StatelessWidget {
+  const _GroupCard({required this.child, this.borderColor});
+
+  final Widget child;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: AppTheme.cardDecoration(
+        context,
+        radius: 18,
+        borderColor: borderColor,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(type: MaterialType.transparency, child: child),
+    );
+  }
+}
+
+class _BadgeIcon extends StatelessWidget {
+  const _BadgeIcon({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, size: 20, color: theme.colorScheme.primary),
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      leading: _BadgeIcon(icon: icon),
+      title: Text(
+        title,
+        style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+      ),
+      trailing: Icon(
+        Icons.chevron_right,
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader(this.title);
 
@@ -241,12 +366,12 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
       child: Text(
         title,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.bold,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

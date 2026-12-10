@@ -203,4 +203,25 @@ void main() {
       <String>['Salary', 'Dinner', 'Lunch'],
     );
   });
+
+  test('ignores concurrent addTransaction calls while already saving', () async {
+    final first = cubit.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 1000,
+      categoryId: foodId,
+      title: 'Coffee',
+      date: DateTime(2026, 1, 10),
+    );
+    final second = cubit.addTransaction(
+      type: TransactionType.expense,
+      amountMinor: 1000,
+      categoryId: foodId,
+      title: 'Coffee',
+      date: DateTime(2026, 1, 10),
+    );
+    final results = await Future.wait([first, second]);
+    expect(results[0], isNotNull);
+    expect(results[1], isNull);
+    expect(cubit.state.transactions, hasLength(1));
+  });
 }

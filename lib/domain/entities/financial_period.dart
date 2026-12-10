@@ -19,6 +19,7 @@ class FinancialPeriod extends Equatable {
     required this.name,
     required this.startDate,
     required this.endDate,
+    this.budgetMinor = 0,
     required this.openingBalanceMinor,
     required this.closingBalanceMinor,
     required this.status,
@@ -33,18 +34,22 @@ class FinancialPeriod extends Equatable {
   /// Calendar start date (start of day). Inclusive.
   final DateTime startDate;
 
-  /// Calendar end date (start of day), null while the period is open.
-  /// Inclusive when set.
+  /// Scheduled end date while active (nullable for legacy open-ended
+  /// periods), or confirmed closing end date when closed. Inclusive.
   final DateTime? endDate;
 
-  /// Balance (minor units) carried into this period. For the first
-  /// period it is entered by the user (0 by default); for later periods
-  /// it equals the previous period's closing balance plus any
-  /// documented opening adjustment.
+  /// Optional historical/reference monthly budget stored on the period
+  /// (minor units). Never automatically added to Available Balance.
+  final int budgetMinor;
+
+  /// User-defined opening balance starting this period (minor units).
+  /// Defaults to 0 for first-time users, initialized from the saved default
+  /// opening balance for subsequent periods, and preserved unchanged in
+  /// archived history.
   final int openingBalanceMinor;
 
-  /// Balance (minor units) when the period was closed, null while open.
-  /// Equals opening balance + period net movement.
+  /// Remaining available balance (minor units) when the period was closed,
+  /// null while open.
   final int? closingBalanceMinor;
 
   final PeriodStatus status;
@@ -59,6 +64,8 @@ class FinancialPeriod extends Equatable {
     String? name,
     DateTime? startDate,
     DateTime? endDate,
+    bool clearEndDate = false,
+    int? budgetMinor,
     int? openingBalanceMinor,
     int? closingBalanceMinor,
     PeriodStatus? status,
@@ -69,7 +76,8 @@ class FinancialPeriod extends Equatable {
     id: id ?? this.id,
     name: name ?? this.name,
     startDate: startDate ?? this.startDate,
-    endDate: endDate ?? this.endDate,
+    endDate: clearEndDate ? null : (endDate ?? this.endDate),
+    budgetMinor: budgetMinor ?? this.budgetMinor,
     openingBalanceMinor: openingBalanceMinor ?? this.openingBalanceMinor,
     closingBalanceMinor: closingBalanceMinor ?? this.closingBalanceMinor,
     status: status ?? this.status,
@@ -84,6 +92,7 @@ class FinancialPeriod extends Equatable {
     name,
     startDate,
     endDate,
+    budgetMinor,
     openingBalanceMinor,
     closingBalanceMinor,
     status,

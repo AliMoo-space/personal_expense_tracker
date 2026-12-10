@@ -3,14 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../domain/entities/transaction.dart';
 
-/// Two-option expense/income toggle (Phase 4 restyle).
+/// Two- or three-option transaction type toggle (Expense / Income / optional Savings).
 ///
-/// A [SegmentedButton] cannot tint its two sides differently — its
+/// A [SegmentedButton] cannot tint its sides differently — its
 /// one style applies to whichever segment is selected — so the
-/// expense/income switch is a pair of tinted options instead: the
-/// selected side uses its own semantic color (Expense tint for
-/// expense, Income tint for income), never blue for both. The
-/// unselected side stays quiet on the secondary surface.
+/// switch uses tinted options instead: the selected side uses its own
+/// semantic color (coral for expense, emerald for income, sapphire for
+/// savings), while unselected sides stay quiet on the secondary surface.
 class TypeToggle extends StatelessWidget {
   const TypeToggle({
     super.key,
@@ -18,15 +17,18 @@ class TypeToggle extends StatelessWidget {
     required this.onChanged,
     required this.expenseLabel,
     required this.incomeLabel,
+    this.savingsLabel,
   });
 
   final TransactionType selected;
   final ValueChanged<TransactionType> onChanged;
   final String expenseLabel;
   final String incomeLabel;
+  final String? savingsLabel;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Row(
       children: <Widget>[
         Expanded(
@@ -34,7 +36,7 @@ class TypeToggle extends StatelessWidget {
             label: expenseLabel,
             icon: Icons.remove_circle_outline,
             selected: selected == TransactionType.expense,
-            activeColor: Theme.of(context).colorScheme.error,
+            activeColor: theme.colorScheme.error,
             onTap: () => onChanged(TransactionType.expense),
           ),
         ),
@@ -48,6 +50,18 @@ class TypeToggle extends StatelessWidget {
             onTap: () => onChanged(TransactionType.income),
           ),
         ),
+        if (savingsLabel != null) ...<Widget>[
+          const SizedBox(width: 8),
+          Expanded(
+            child: _TypeOption(
+              label: savingsLabel!,
+              icon: Icons.savings_outlined,
+              selected: selected == TransactionType.savings,
+              activeColor: theme.colorScheme.primary,
+              onTap: () => onChanged(TransactionType.savings),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -75,27 +89,42 @@ class _TypeOption extends StatelessWidget {
         selected ? activeColor : theme.colorScheme.onSurfaceVariant;
     return Material(
       color: selected
-          ? activeColor.withValues(alpha: 0.12)
+          ? activeColor.withValues(alpha: 0.14)
           : theme.colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: selected
+              ? activeColor.withValues(alpha: 0.45)
+              : Colors.transparent,
+          width: 1.2,
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
           height: 48,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(icon, color: foreground),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: foreground,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(icon, size: 18, color: foreground),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: foreground,
+                      fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

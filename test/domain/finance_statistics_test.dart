@@ -165,6 +165,30 @@ void main() {
       );
       expect(buckets.every((b) => b.expenseMinor == 0), isTrue);
     });
+
+    test('savings transactions are excluded from income/expense buckets and daily average', () {
+      final txs = <Transaction>[
+        _tx(id: 1, type: TransactionType.expense, amountMinor: 40000, date: DateTime(2026, 1, 5)),
+        _tx(id: 2, type: TransactionType.savings, amountMinor: 200000, date: DateTime(2026, 1, 5)),
+      ];
+      final buckets = FinanceStatistics.bucketTransactions(
+        transactions: txs,
+        start: DateTime(2026, 1, 5),
+        end: DateTime(2026, 1, 6),
+        granularity: TimeGranularity.daily,
+        locale: 'en',
+      );
+      expect(buckets[0].expenseMinor, 40000);
+      expect(buckets[0].incomeMinor, 0);
+      expect(
+        FinanceStatistics.averageDailyExpense(
+          transactions: txs,
+          start: DateTime(2026, 1, 5),
+          end: DateTime(2026, 1, 6),
+        ),
+        20000,
+      );
+    });
   });
 
   group('averageDailyExpense', () {

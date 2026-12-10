@@ -123,21 +123,37 @@ class BudgetsCubit extends Cubit<BudgetsState> {
     }
   }
 
-  /// Reloads the selected period's progress (and history) without
-  /// showing the loading spinner, for use after a transaction
-  /// changed: spent amounts move but the screen should not flash.
+  /// Reloads periods, selected period progress, and history without showing
+  /// the loading spinner, for use after mutations or pull-to-refresh.
   Future<void> refresh() async {
-    final periodId = state.selectedPeriodId;
-    if (periodId == null) return;
     try {
-      final progress = await _budgets.getBudgetProgress(periodId);
+      final periods = await _periods.getAllPeriods();
+      final active = await _periods.getActivePeriod();
+      final keptId = state.selectedPeriodId;
+      final selectedId =
+          keptId != null && periods.any((p) => p.id == keptId)
+          ? keptId
+          : active?.id ?? periods.firstOrNull?.id;
+      final progress = selectedId == null
+          ? <BudgetProgress>[]
+          : await _budgets.getBudgetProgress(selectedId);
       final history = await _loadHistory(
-        periods: state.periods,
-        exceptId: periodId,
+        periods: periods,
+        exceptId: selectedId,
       );
-      emit(state.copyWith(progress: progress, history: history));
+      emit(
+        state.copyWith(
+          periods: periods,
+          selectedPeriodId: selectedId,
+          clearSelectedPeriod: selectedId == null,
+          progress: progress,
+          history: history,
+        ),
+      );
     } on Failure catch (failure) {
       emit(state.copyWith(errorCode: failure.message));
+    } catch (_) {
+      emit(state.copyWith(errorCode: 'error_generic'));
     }
   }
 

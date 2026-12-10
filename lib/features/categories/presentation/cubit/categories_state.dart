@@ -27,6 +27,9 @@ class CategoriesState extends Equatable {
   List<Category> get expenseCategories => categories
       .where((c) => c.type == CategoryType.expense)
       .toList();
+  List<Category> get savingsCategories => categories
+      .where((c) => c.type == CategoryType.savings)
+      .toList();
 
   /// Replacement candidates for deleting [category]: same-type
   /// categories except itself, ordered by name.

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// Income or expense category.
-enum CategoryType { income, expense }
+/// Income, expense, or savings category.
+enum CategoryType { income, expense, savings }
 
 /// A transaction category.
 ///

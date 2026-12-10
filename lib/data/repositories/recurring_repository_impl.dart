@@ -294,9 +294,11 @@ class RecurringRepositoryImpl implements RecurringRepository {
   domain.RecurringTransaction _toEntity(RecurringTransaction row) =>
       domain.RecurringTransaction(
         id: row.id,
-        type: row.type == 'income'
-            ? tx_domain.TransactionType.income
-            : tx_domain.TransactionType.expense,
+        type: switch (row.type) {
+          'income' => tx_domain.TransactionType.income,
+          'savings' => tx_domain.TransactionType.savings,
+          _ => tx_domain.TransactionType.expense,
+        },
         title: row.title,
         amountMinor: row.amountMinor,
         categoryId: row.categoryId,
@@ -325,6 +327,7 @@ class RecurringRepositoryImpl implements RecurringRepository {
         name: row.name,
         startDate: row.startDate,
         endDate: row.endDate,
+        budgetMinor: row.budgetMinor,
         openingBalanceMinor: row.openingBalance,
         closingBalanceMinor: row.closingBalance,
         status: row.status == 'active'

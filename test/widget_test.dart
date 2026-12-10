@@ -72,9 +72,12 @@ void main() {
     expect(find.text('الميزانيات'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
 
-    // With no period yet, Home offers to start the first one.
-    expect(find.text('ابدأ تتبّع مصروفك'), findsOneWidget);
-    expect(find.text('ابدأ دورتك المالية الأولى'), findsOneWidget);
+    // First launch renders the actual Home dashboard directly (0.00 balance,
+    // quick actions, and zero-transactions state) with no welcome gate.
+    expect(find.text('الرصيد المتاح'), findsOneWidget);
+    expect(find.text('إضافة مصروف'), findsOneWidget);
+    expect(find.text('إضافة دخل'), findsOneWidget);
+    expect(find.text('ابدأ تتبّع مصروفك'), findsNothing);
 
     // The Settings screen is functional in Phase 1.
     await tester.tap(find.text('الإعدادات').first);

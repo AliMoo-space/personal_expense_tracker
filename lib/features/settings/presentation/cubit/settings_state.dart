@@ -15,6 +15,9 @@ class SettingsState extends Equatable {
   Locale get locale => settings.locale;
   ThemeMode get themeMode => settings.themeMode;
   String get currencyCode => settings.currencyCode;
+  bool get hideBalance => settings.hideBalance;
+  int get defaultMonthlyBudgetMinor => settings.defaultMonthlyBudgetMinor;
+  int get defaultOpeningBalanceMinor => settings.defaultOpeningBalanceMinor;
 
   SettingsState copyWith({AppSettings? settings, bool? isLoading}) =>
       SettingsState(

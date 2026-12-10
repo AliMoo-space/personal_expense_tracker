@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
+import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/category.dart';
 import '../../../../domain/entities/financial_period.dart';
 import '../../../../domain/entities/payment_method.dart';
@@ -20,10 +22,8 @@ import '../cubit/transactions_state.dart';
 import '../widgets/transaction_tile.dart';
 import 'transaction_details_page.dart';
 
-/// All transactions, grouped by date, with search and filters
-/// (type, category, date range, period, payment method) and sorting
-/// by date or amount. Tap a transaction for its details, edit and
-/// delete (with confirmation).
+/// All transactions, grouped into elevated day cards with a tidy
+/// search + filter bar, filtered summary strip, and sort menu.
 class TransactionsPage extends StatelessWidget {
   const TransactionsPage({super.key});
 
@@ -38,33 +38,33 @@ class TransactionsPage extends StatelessWidget {
           BlocBuilder<TransactionsCubit, TransactionsState>(
             builder: (BuildContext context, TransactionsState state) {
               return PopupMenuButton<TransactionSort>(
-                icon: const Icon(Icons.sort_outlined),
+                icon: const Icon(Icons.sort_rounded),
                 tooltip: l10n.transactionsSort,
                 onSelected: (TransactionSort sort) =>
                     context.read<TransactionsCubit>().setSort(sort),
                 itemBuilder: (BuildContext context) =>
                     <PopupMenuEntry<TransactionSort>>[
-                  _sortItem(
-                    l10n.transactionsSortDateDesc,
-                    TransactionSort.dateDesc,
-                    state.filter.sort,
-                  ),
-                  _sortItem(
-                    l10n.transactionsSortDateAsc,
-                    TransactionSort.dateAsc,
-                    state.filter.sort,
-                  ),
-                  _sortItem(
-                    l10n.transactionsSortAmountDesc,
-                    TransactionSort.amountDesc,
-                    state.filter.sort,
-                  ),
-                  _sortItem(
-                    l10n.transactionsSortAmountAsc,
-                    TransactionSort.amountAsc,
-                    state.filter.sort,
-                  ),
-                ],
+                      _sortItem(
+                        l10n.transactionsSortDateDesc,
+                        TransactionSort.dateDesc,
+                        state.filter.sort,
+                      ),
+                      _sortItem(
+                        l10n.transactionsSortDateAsc,
+                        TransactionSort.dateAsc,
+                        state.filter.sort,
+                      ),
+                      _sortItem(
+                        l10n.transactionsSortAmountDesc,
+                        TransactionSort.amountDesc,
+                        state.filter.sort,
+                      ),
+                      _sortItem(
+                        l10n.transactionsSortAmountAsc,
+                        TransactionSort.amountAsc,
+                        state.filter.sort,
+                      ),
+                    ],
               );
             },
           ),
@@ -94,6 +94,21 @@ class TransactionsPage extends StatelessWidget {
               context.watch<PaymentMethodsCubit>().state.activeMethods;
           final filtered = state.filteredTransactions;
           final groups = TransactionStats.groupByDay(filtered);
+
+          var totalIncomeMinor = 0;
+          var totalExpenseMinor = 0;
+          var totalSavingsMinor = 0;
+          for (final tx in filtered) {
+            switch (tx.type) {
+              case TransactionType.income:
+                totalIncomeMinor += tx.amountMinor;
+              case TransactionType.expense:
+                totalExpenseMinor += tx.amountMinor;
+              case TransactionType.savings:
+                totalSavingsMinor += tx.amountMinor;
+            }
+          }
+
           return Column(
             children: <Widget>[
               _FilterBar(
@@ -111,10 +126,24 @@ class TransactionsPage extends StatelessWidget {
                             : l10n.transactionsClearFilters,
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 96),
-                        itemCount: groups.length,
+                        padding: const EdgeInsets.only(top: 6, bottom: 104),
+                        itemCount: groups.length + 1,
                         itemBuilder: (BuildContext context, int index) {
-                          final group = groups[index];
+                          if (index == 0) {
+                            return Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                              child: _FilteredSummaryBar(
+                                incomeMinor: totalIncomeMinor,
+                                expenseMinor: totalExpenseMinor,
+                                savingsMinor: totalSavingsMinor,
+                                showSavings:
+                                    totalSavingsMinor > 0 ||
+                                    state.filter.type == TransactionType.savings,
+                                currencyCode: currencyCode,
+                              ),
+                            );
+                          }
+                          final group = groups[index - 1];
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
@@ -123,29 +152,62 @@ class TransactionsPage extends StatelessWidget {
                                 netMinor: group.netMinor,
                                 currencyCode: currencyCode,
                               ),
-                              for (final transaction in group.transactions)
-                                TransactionTile(
-                                  transaction: transaction,
-                                  category: categories
-                                      .where(
-                                        (c) => c.id == transaction.categoryId,
-                                      )
-                                      .firstOrNull,
-                                  paymentMethod: methods
-                                      .where(
-                                        (m) =>
-                                            m.id == transaction.paymentMethodId,
-                                      )
-                                      .firstOrNull,
-                                  currencyCode: currencyCode,
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => TransactionDetailsPage(
-                                        transaction: transaction,
-                                      ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Container(
+                                  decoration: AppTheme.cardDecoration(context),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: Material(
+                                    type: MaterialType.transparency,
+                                    child: Column(
+                                      children: <Widget>[
+                                        for (
+                                          var i = 0;
+                                          i < group.transactions.length;
+                                          i++
+                                        )
+                                          TransactionTile(
+                                            transaction: group.transactions[i],
+                                            category: categories
+                                                .where(
+                                                  (c) =>
+                                                      c.id ==
+                                                      group
+                                                          .transactions[i]
+                                                          .categoryId,
+                                                )
+                                                .firstOrNull,
+                                            paymentMethod: methods
+                                                .where(
+                                                  (m) =>
+                                                      m.id ==
+                                                      group
+                                                          .transactions[i]
+                                                          .paymentMethodId,
+                                                )
+                                                .firstOrNull,
+                                            currencyCode: currencyCode,
+                                            showDivider:
+                                                i <
+                                                group.transactions.length - 1,
+                                            onTap: () =>
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute<void>(
+                                                    builder: (_) =>
+                                                        TransactionDetailsPage(
+                                                          transaction: group
+                                                              .transactions[i],
+                                                        ),
+                                                  ),
+                                                ),
+                                          ),
+                                      ],
                                     ),
                                   ),
                                 ),
+                              ),
                             ],
                           );
                         },
@@ -162,17 +224,157 @@ class TransactionsPage extends StatelessWidget {
     String label,
     TransactionSort value,
     TransactionSort current,
-  ) =>
-      PopupMenuItem<TransactionSort>(
-        value: value,
-        child: Row(
-          children: <Widget>[
-            if (value == current) const Icon(Icons.check, size: 18),
-            if (value == current) const SizedBox(width: 8),
-            Text(label),
+  ) => PopupMenuItem<TransactionSort>(
+    value: value,
+    child: Row(
+      children: <Widget>[
+        if (value == current) const Icon(Icons.check, size: 18),
+        if (value == current) const SizedBox(width: 8),
+        Text(label),
+      ],
+    ),
+  );
+}
+
+class _FilteredSummaryBar extends StatelessWidget {
+  const _FilteredSummaryBar({
+    required this.incomeMinor,
+    required this.expenseMinor,
+    required this.savingsMinor,
+    required this.showSavings,
+    required this.currencyCode,
+  });
+
+  final int incomeMinor;
+  final int expenseMinor;
+  final int savingsMinor;
+  final bool showSavings;
+  final String currencyCode;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final incomeColor = AppTheme.incomeOf(context);
+    final expenseColor = theme.colorScheme.error;
+    final savingsColor = theme.colorScheme.primary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: AppTheme.cardDecoration(context, radius: 18),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _SummaryItem(
+                  label: l10n.periodIncome,
+                  amount: Money.format(incomeMinor, currencyCode: currencyCode),
+                  color: incomeColor,
+                  softColor: AppTheme.incomeSoftOf(context),
+                  icon: Icons.south_west_rounded,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 32,
+                margin: const EdgeInsets.symmetric(horizontal: 10),
+                color: theme.dividerColor,
+              ),
+              Expanded(
+                child: _SummaryItem(
+                  label: l10n.periodExpense,
+                  amount: Money.format(
+                    expenseMinor,
+                    currencyCode: currencyCode,
+                  ),
+                  color: expenseColor,
+                  softColor: AppTheme.expenseSoftOf(context),
+                  icon: Icons.north_east_rounded,
+                ),
+              ),
+            ],
+          ),
+          if (showSavings) ...<Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Divider(height: 1, color: theme.dividerColor),
+            ),
+            _SummaryItem(
+              label: l10n.periodSavings,
+              amount: Money.format(savingsMinor, currencyCode: currencyCode),
+              color: savingsColor,
+              softColor: theme.colorScheme.primaryContainer,
+              icon: Icons.savings_outlined,
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryItem extends StatelessWidget {
+  const _SummaryItem({
+    required this.label,
+    required this.amount,
+    required this.color,
+    required this.softColor,
+    required this.icon,
+  });
+
+  final String label;
+  final String amount;
+  final Color color;
+  final Color softColor;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: <Widget>[
+        Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            color: softColor,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(icon, size: 16, color: color),
         ),
-      );
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                label,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  amount,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _FilterBar extends StatelessWidget {
@@ -189,67 +391,113 @@ class _FilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMd(locale);
+
     return BlocBuilder<TransactionsCubit, TransactionsState>(
       builder: (BuildContext context, TransactionsState state) {
         final cubit = context.read<TransactionsCubit>();
         final filter = state.filter;
-        return Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: l10n.transactionsSearchHint,
-                  prefixIcon: const Icon(Icons.search),
-                  isDense: true,
-                ),
-                onChanged: cubit.setQuery,
+        return Container(
+          padding: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: theme.scaffoldBackgroundColor,
+            border: Border(
+              bottom: BorderSide(
+                color: theme.dividerColor.withValues(alpha: 0.7),
               ),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: <Widget>[
-                  _TypeChip(
-                    label: l10n.commonAll,
-                    selected: filter.type == null,
-                    onSelected: () => cubit.setTypeFilter(null),
+          ),
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: l10n.transactionsSearchHint,
+                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
                   ),
-                  _TypeChip(
-                    label: l10n.transactionsFilterIncome,
-                    selected: filter.type == TransactionType.income,
-                    onSelected: () =>
-                        cubit.setTypeFilter(TransactionType.income),
+                  onChanged: cubit.setQuery,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  _TypeChip(
-                    label: l10n.transactionsFilterExpense,
-                    selected: filter.type == TransactionType.expense,
-                    onSelected: () =>
-                        cubit.setTypeFilter(TransactionType.expense),
-                  ),
-                  const SizedBox(width: 4),
-                  SizedBox(
-                    width: 180,
-                    child: DropdownButtonFormField<int?>(
-                      initialValue: filter.periodId,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        hintText: l10n.transactionsFilterPeriod,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _TypePill(
+                          label: l10n.commonAll,
+                          selected: filter.type == null,
+                          activeColor: theme.colorScheme.primary,
+                          activeBg: theme.colorScheme.surface,
+                          onTap: () => cubit.setTypeFilter(null),
                         ),
                       ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: _TypePill(
+                          label: l10n.transactionsFilterExpense,
+                          selected: filter.type == TransactionType.expense,
+                          activeColor: theme.colorScheme.error,
+                          activeBg: AppTheme.expenseSoftOf(context),
+                          onTap: () =>
+                              cubit.setTypeFilter(TransactionType.expense),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: _TypePill(
+                          label: l10n.transactionsFilterIncome,
+                          selected: filter.type == TransactionType.income,
+                          activeColor: AppTheme.incomeOf(context),
+                          activeBg: AppTheme.incomeSoftOf(context),
+                          onTap: () =>
+                              cubit.setTypeFilter(TransactionType.income),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: _TypePill(
+                          label: l10n.transactionsFilterSavings,
+                          selected: filter.type == TransactionType.savings,
+                          activeColor: theme.colorScheme.primary,
+                          activeBg: theme.colorScheme.primaryContainer,
+                          onTap: () =>
+                              cubit.setTypeFilter(TransactionType.savings),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: <Widget>[
+                    _FilterDropdownPill<int?>(
+                      icon: Icons.calendar_today_outlined,
+                      value: filter.periodId,
+                      isActive: filter.periodId != null,
+                      hint: l10n.transactionsFilterPeriod,
                       items: <DropdownMenuItem<int?>>[
                         DropdownMenuItem<int?>(
                           child: Text(
                             l10n.transactionsFilterAllPeriods,
                             overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
                           ),
                         ),
                         for (final period in periods)
@@ -258,33 +506,22 @@ class _FilterBar extends StatelessWidget {
                             child: Text(
                               period.name,
                               overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
                             ),
                           ),
                       ],
-                      onChanged: (int? value) => cubit.setPeriodFilter(value),
+                      onChanged: cubit.setPeriodFilter,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 180,
-                    child: DropdownButtonFormField<int?>(
-                      initialValue: filter.categoryId,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        hintText: l10n.transactionsFilterCategory,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                      ),
+                    const SizedBox(width: 8),
+                    _FilterDropdownPill<int?>(
+                      icon: Icons.category_outlined,
+                      value: filter.categoryId,
+                      isActive: filter.categoryId != null,
+                      hint: l10n.transactionsFilterCategory,
                       items: <DropdownMenuItem<int?>>[
                         DropdownMenuItem<int?>(
                           child: Text(
-                            l10n.commonAll,
+                            l10n.transactionsFilterCategory,
                             overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
                           ),
                         ),
                         for (final category in categories)
@@ -293,33 +530,22 @@ class _FilterBar extends StatelessWidget {
                             child: Text(
                               category.name,
                               overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
                             ),
                           ),
                       ],
-                      onChanged: (int? value) => cubit.setCategoryFilter(value),
+                      onChanged: cubit.setCategoryFilter,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 180,
-                    child: DropdownButtonFormField<int?>(
-                      initialValue: filter.paymentMethodId,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        hintText: l10n.transactionsFilterPaymentMethod,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 8,
-                        ),
-                      ),
+                    const SizedBox(width: 8),
+                    _FilterDropdownPill<int?>(
+                      icon: Icons.payments_outlined,
+                      value: filter.paymentMethodId,
+                      isActive: filter.paymentMethodId != null,
+                      hint: l10n.transactionsFilterPaymentMethod,
                       items: <DropdownMenuItem<int?>>[
                         DropdownMenuItem<int?>(
                           child: Text(
-                            l10n.commonAll,
+                            l10n.transactionsFilterPaymentMethod,
                             overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
                           ),
                         ),
                         for (final method in methods)
@@ -328,74 +554,226 @@ class _FilterBar extends StatelessWidget {
                             child: Text(
                               method.name,
                               overflow: TextOverflow.ellipsis,
-                              maxLines: 1,
                             ),
                           ),
                       ],
-                      onChanged: (int? value) =>
-                          cubit.setPaymentMethodFilter(value),
+                      onChanged: cubit.setPaymentMethodFilter,
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  TextButton.icon(
-                    onPressed: () async {
-                      final range = await showDateRangePicker(
-                        context: context,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime(2100),
-                        initialDateRange: filter.from != null
-                            ? DateTimeRange(
-                                start: filter.from!,
-                                end: filter.to ?? filter.from!,
-                              )
-                            : null,
-                      );
-                      if (range != null) {
-                        cubit.setDateRange(range.start, range.end);
-                      }
-                    },
-                    icon: const Icon(Icons.date_range_outlined, size: 18),
-                    label: Text(
-                      filter.from == null
+                    const SizedBox(width: 8),
+                    _DateRangePill(
+                      isActive: filter.from != null,
+                      label: filter.from == null
                           ? l10n.transactionsFilterDateFrom
                           : '${AppDates.format(dateFormat, filter.from!)}'
-                              ' — ${AppDates.format(dateFormat, filter.to ?? filter.from!)}',
+                                ' — ${AppDates.format(dateFormat, filter.to ?? filter.from!)}',
+                      onTap: () async {
+                        final range = await showDateRangePicker(
+                          context: context,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime(2100),
+                          initialDateRange: filter.from != null
+                              ? DateTimeRange(
+                                  start: filter.from!,
+                                  end: filter.to ?? filter.from!,
+                                )
+                              : null,
+                        );
+                        if (range != null) {
+                          cubit.setDateRange(range.start, range.end);
+                        }
+                      },
                     ),
-                  ),
-                  if (!filter.isEmpty)
-                    TextButton(
-                      onPressed: cubit.clearFilters,
-                      child: Text(l10n.transactionsClearFilters),
-                    ),
-                ],
+                    if (!filter.isEmpty) ...<Widget>[
+                      const SizedBox(width: 8),
+                      TextButton.icon(
+                        onPressed: cubit.clearFilters,
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          foregroundColor: theme.colorScheme.error,
+                        ),
+                        icon: const Icon(Icons.close_rounded, size: 16),
+                        label: Text(l10n.transactionsClearFilters),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
   }
 }
 
-class _TypeChip extends StatelessWidget {
-  const _TypeChip({
+class _TypePill extends StatelessWidget {
+  const _TypePill({
     required this.label,
     required this.selected,
-    required this.onSelected,
+    required this.activeColor,
+    required this.activeBg,
+    required this.onTap,
   });
 
   final String label;
   final bool selected;
-  final VoidCallback onSelected;
+  final Color activeColor;
+  final Color activeBg;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: FilterChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) => onSelected(),
+    final theme = Theme.of(context);
+    return Material(
+      color: selected ? activeBg : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 36,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: selected
+                  ? activeColor
+                  : theme.colorScheme.onSurfaceVariant,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterDropdownPill<T> extends StatelessWidget {
+  const _FilterDropdownPill({
+    required this.icon,
+    required this.value,
+    required this.isActive,
+    required this.hint,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final T value;
+  final bool isActive;
+  final String hint;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final bg = isActive
+        ? theme.colorScheme.primaryContainer
+        : theme.colorScheme.surface;
+    final border = isActive
+        ? theme.colorScheme.primary.withValues(alpha: 0.45)
+        : theme.colorScheme.outlineVariant;
+    final fg = isActive
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+
+    return Container(
+      height: 36,
+      padding: const EdgeInsetsDirectional.only(start: 10, end: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 15, color: fg),
+          const SizedBox(width: 6),
+          DropdownButtonHideUnderline(
+            child: DropdownButton<T>(
+              value: value,
+              isDense: true,
+              icon: Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: fg),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: isActive
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurface,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              ),
+              hint: Text(
+                hint,
+                style: theme.textTheme.labelMedium?.copyWith(color: fg),
+              ),
+              dropdownColor: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              items: items,
+              onChanged: onChanged,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DateRangePill extends StatelessWidget {
+  const _DateRangePill({
+    required this.isActive,
+    required this.label,
+    required this.onTap,
+  });
+
+  final bool isActive;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final bg = isActive
+        ? theme.colorScheme.primaryContainer
+        : theme.colorScheme.surface;
+    final border = isActive
+        ? theme.colorScheme.primary.withValues(alpha: 0.45)
+        : theme.colorScheme.outlineVariant;
+    final fg = isActive
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+
+    return Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(Icons.date_range_outlined, size: 16, color: fg),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: isActive
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface,
+                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

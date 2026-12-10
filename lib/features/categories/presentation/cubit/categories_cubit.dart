@@ -94,6 +94,18 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     }
   }
 
+  /// Read-only reload without flashing the loading spinner.
+  Future<void> refresh() async {
+    try {
+      final categories = await _repository.getAllCategories();
+      emit(state.copyWith(categories: categories));
+    } on Failure catch (failure) {
+      emit(state.copyWith(errorCode: failure.message));
+    } catch (_) {
+      emit(state.copyWith(errorCode: 'error_generic'));
+    }
+  }
+
   Future<void> _reload() async {
     final categories = await _repository.getAllCategories();
     emit(state.copyWith(categories: categories, isSaving: false));

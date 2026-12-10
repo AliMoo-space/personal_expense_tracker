@@ -174,6 +174,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     int? paymentMethodId,
     String? notes,
   }) async {
+    if (state.isSaving) return null;
     emit(state.copyWith(isSaving: true, clearError: true));
     try {
       final result = await _transactions.addTransaction(
@@ -211,6 +212,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     int? paymentMethodId,
     String? notes,
   }) async {
+    if (state.isSaving) return null;
     emit(state.copyWith(isSaving: true, clearError: true));
     try {
       final result = await _transactions.updateTransaction(
@@ -249,6 +251,32 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     } catch (_) {
       emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
       return false;
+    }
+  }
+
+  /// Read-only reload without flashing the full-screen loading spinner.
+  Future<void> refresh() async {
+    try {
+      final all = await _transactions.getAllTransactions();
+      final active = await _periods.getActivePeriod();
+      var filter = state.filter;
+      final filterPeriodId = filter.periodId;
+      if (filterPeriodId != null) {
+        final exists = await _periods.getPeriodById(filterPeriodId) != null;
+        if (!exists) {
+          filter = filter.copyWith(
+            periodId: active?.id,
+            clearPeriod: active == null,
+          );
+        }
+      } else if (active != null) {
+        filter = filter.copyWith(periodId: active.id);
+      }
+      emit(state.copyWith(transactions: all, filter: filter));
+    } on Failure catch (failure) {
+      emit(state.copyWith(errorCode: failure.message));
+    } catch (_) {
+      emit(state.copyWith(errorCode: 'error_generic'));
     }
   }
 

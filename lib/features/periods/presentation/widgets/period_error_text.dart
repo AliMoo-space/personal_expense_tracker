@@ -16,6 +16,14 @@ String periodErrorMessage(AppLocalizations l10n, String code) =>
       'period_name_too_long' => l10n.errorPeriodNameTooLong,
       'period_opening_balance_negative' =>
         l10n.errorPeriodOpeningBalanceNegative,
+      'period_closed_opening_balance_immutable' =>
+        l10n.errorPeriodClosedOpeningBalanceImmutable,
+      'amount_too_large' => l10n.errorAmountTooLarge,
+      'period_budget_negative' => l10n.errorPeriodBudgetNegative,
+      'period_closed_budget_immutable' =>
+        l10n.errorPeriodClosedBudgetImmutable,
+      'period_close_before_last_transaction' =>
+        l10n.errorPeriodCloseBeforeLastTransaction,
       'transaction_no_period_for_date' =>
         l10n.errorTransactionNoPeriodForDate,
       'transaction_amount_invalid' => l10n.errorTransactionAmountInvalid,

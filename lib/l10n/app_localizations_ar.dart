@@ -9,6 +9,9 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get accumulatedSavings => 'الادخار التراكمي';
+
+  @override
   String get actualBalance => 'الرصيد الفعلي';
 
   @override
@@ -25,6 +28,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appTitle => 'تتبّع المصاريف';
+
+  @override
+  String get availableBalance => 'الرصيد المتاح';
 
   @override
   String get budgetsAddTitle => 'ميزانية جديدة';
@@ -92,6 +98,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoriesAddIncome => 'تصنيف دخل جديد';
 
   @override
+  String get categoriesAddSavings => 'تصنيف ادخار جديد';
+
+  @override
   String get categoriesAddTitle => 'تصنيف جديد';
 
   @override
@@ -143,6 +152,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoriesSaved => 'تم حفظ التصنيف';
+
+  @override
+  String get categoriesSavings => 'تصنيفات الادخار';
 
   @override
   String get categoriesTitle => 'التصنيفات';
@@ -286,6 +298,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get earlyCloseContinue => 'متابعة الإغلاق المبكر';
+
+  @override
+  String earlyCloseWarningBody(Object scheduledDate) {
+    return 'موعد انتهاء هذه الدورة المجدول هو $scheduledDate. هل أنت متأكد من رغبتك في إغلاقها مبكرًا؟';
+  }
+
+  @override
+  String get earlyCloseWarningTitle => 'إغلاق الدورة مبكرًا؟';
+
+  @override
+  String get errorAmountTooLarge => 'المبلغ كبير جدًا';
+
+  @override
   String get errorBackupFile => 'تعذّر الوصول إلى الملف.';
 
   @override
@@ -336,6 +362,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorPeriodAlreadyExists => 'توجد دورة مالية بالفعل';
+
+  @override
+  String get errorPeriodBudgetNegative =>
+      'الميزانية الشهرية لا يمكن أن تكون سالبة';
+
+  @override
+  String get errorPeriodCloseBeforeLastTransaction =>
+      'لا يمكن أن يكون تاريخ الإغلاق قبل آخر معاملة في هذه الدورة';
+
+  @override
+  String get errorPeriodClosedBudgetImmutable =>
+      'لا يمكن تعديل ميزانية دورة مغلقة';
+
+  @override
+  String get errorPeriodClosedOpeningBalanceImmutable =>
+      'لا يمكن تعديل رصيد بداية دورة مغلقة';
 
   @override
   String get errorPeriodEndBeforeStart => 'تاريخ النهاية قبل تاريخ البداية';
@@ -416,10 +458,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorTransactionTitleRequired => 'العنوان مطلوب';
 
   @override
+  String get homeAddExpense => 'إضافة مصروف';
+
+  @override
   String get homeAddFirstTransaction => 'أضف أول معاملة';
 
   @override
+  String get homeAddIncome => 'إضافة دخل';
+
+  @override
   String get homeBudgetTitle => 'الميزانية';
+
+  @override
+  String get homeCurrentPeriodSavings => 'الدورة الحالية';
+
+  @override
+  String get homeEditOpeningBalanceHint => 'اضغط لتعديل رصيد البداية';
 
   @override
   String get homeExpensesByCategory => 'المصروفات حسب التصنيف';
@@ -434,10 +488,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeGreetingMorning => 'صباح الخير';
 
   @override
+  String get homeHideBalance => 'إخفاء الرصيد';
+
+  @override
   String get homeHistoryButton => 'الدورات السابقة';
 
   @override
+  String get homeNewPeriodReadyBadge => 'دورة جديدة جاهزة';
+
+  @override
   String get homeNoExpensesYet => 'لا توجد مصروفات في هذه الدورة بعد';
+
+  @override
+  String homePeriodDaysLeft(Object count) {
+    return 'متبقي $count يوم';
+  }
+
+  @override
+  String get homePeriodEndsToday => 'تنتهي اليوم';
+
+  @override
+  String homePeriodStartsOn(Object date) {
+    return 'تبدأ $date';
+  }
+
+  @override
+  String get homePreviousSavings => 'الدورات السابقة';
 
   @override
   String get homeRecentTransactions => 'آخر المعاملات';
@@ -446,7 +522,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeResetButton => 'تصفير الدورة المالية';
 
   @override
+  String get homeSavingsGoalsTitle => 'أهداف الادخار';
+
+  @override
   String get homeSavingsTitle => 'الادخار';
+
+  @override
+  String get homeShowBalance => 'إظهار الرصيد';
 
   @override
   String get homeStartPeriodButton => 'ابدأ دورتك المالية الأولى';
@@ -467,6 +549,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String homeZeroTransactionsBody(Object amount) {
     return 'رصيد البداية $amount. أضف أول معاملة عشان تبدأ تتبّع الدورة دي.';
+  }
+
+  @override
+  String homeZeroTransactionsBudgetBody(Object amount) {
+    return 'ميزانية هذه الدورة $amount. أضف أول معاملة عشان تبدأ تتبّع الدورة دي.';
   }
 
   @override
@@ -543,7 +630,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodActive => 'نشطة';
 
   @override
+  String get periodBudgetUpdated => 'تم تحديث ميزانية الدورة';
+
+  @override
   String get periodClosed => 'مغلقة';
+
+  @override
+  String get periodCurrentOpeningBalance => 'رصيد البداية الحالي';
 
   @override
   String get periodDeleteActiveNote =>
@@ -568,6 +661,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodDeleted => 'تم حذف الدورة';
 
   @override
+  String get periodEditBudgetBody =>
+      'يعدّل هذا ميزانية الدورة النشطة فقط. لن يتغير المرتب الشهري الافتراضي أو الدورات المؤرشفة.';
+
+  @override
+  String get periodEditBudgetTitle => 'تعديل ميزانية الدورة';
+
+  @override
+  String get periodEditOpeningBalanceBody =>
+      'يعدّل رصيد بداية الدورة النشطة ويحفظه كرصيد بداية افتراضي للدورات القادمة. لن تتغير المعاملات أو الادخار أو الدورات المؤرشفة.';
+
+  @override
+  String get periodEditOpeningBalanceTitle => 'تعديل رصيد البداية';
+
+  @override
+  String get periodEndAction => 'إنهاء الدورة';
+
+  @override
+  String get periodEndAndStartNew => 'إنهاء الدورة وبدء دورة جديدة';
+
+  @override
   String get periodEndDate => 'تاريخ النهاية';
 
   @override
@@ -578,6 +691,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get periodIncome => 'الدخل';
+
+  @override
+  String get periodMonthlyBudget => 'الميزانية / المرتب الشهري';
 
   @override
   String get periodName => 'اسم الدورة';
@@ -595,16 +711,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodOpeningBalance => 'رصيد البداية';
 
   @override
+  String get periodOpeningBalanceUpdated => 'تم تحديث رصيد البداية';
+
+  @override
+  String get periodRemainingBudget => 'المتبقي من الميزانية';
+
+  @override
   String get periodRenameTitle => 'تعديل اسم الدورة';
 
   @override
   String get periodRenamed => 'تم تعديل اسم الدورة';
 
   @override
+  String get periodSavings => 'الادخار';
+
+  @override
+  String get periodScheduledEndDate => 'تاريخ النهاية المجدول';
+
+  @override
   String get periodStartDate => 'تاريخ البداية';
 
   @override
   String get periodTransactionCount => 'عدد المعاملات';
+
+  @override
+  String get periodUpdateDefaultSalary => 'حفظ كمرتب شهري افتراضي';
 
   @override
   String get periodsEmptyBody => 'لا توجد دورات مالية بعد. ابدأ دورتك الأولى.';
@@ -614,6 +745,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get periodsTitle => 'الدورات المالية';
+
+  @override
+  String get quickEntryDescriptionHint => 'وصف قصير (اختياري)';
 
   @override
   String get recurringActive => 'نشط';
@@ -701,16 +835,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurringType => 'النوع';
 
   @override
+  String get resetClosingEndDate => 'تاريخ إغلاق الدورة الحالية';
+
+  @override
   String get resetConfirm => 'تأكيد التصفير';
 
   @override
   String get resetDone => 'تم إغلاق الدورة وبدء دورة جديدة';
 
   @override
+  String resetFinalConfirmBody(Object closingDate, Object nextStartDate) {
+    return 'سيتم إغلاق الدورة الحالية في $closingDate وبدء الدورة الجديدة في $nextStartDate. ستُحفظ جميع المعاملات السابقة والادخار التراكمي.';
+  }
+
+  @override
+  String get resetFinalConfirmTitle => 'تأكيد إغلاق الدورة؟';
+
+  @override
+  String get resetImpactAccumulatedSavings => 'الادخار التراكمي (محفوظ)';
+
+  @override
+  String get resetImpactAvailableAfter => 'الرصيد المتاح الجديد';
+
+  @override
+  String get resetImpactNewBudget => 'ميزانية الدورة الجديدة';
+
+  @override
   String get resetImpactNewNet => 'صافي الدورة الجديدة';
 
   @override
   String get resetImpactNewOpening => 'رصيد بداية الدورة الجديدة';
+
+  @override
+  String get resetImpactNextStartDate => 'تاريخ بداية الدورة الجديدة';
+
+  @override
+  String get resetImpactPeriodSavings => 'ادخار الدورة الحالية';
 
   @override
   String get resetImpactPreviousClosing => 'رصيد نهاية الدورة الحالية';
@@ -722,10 +882,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resetImpactTitle => 'تأثير التصفير';
 
   @override
+  String get resetImpactTotalFundsAfter => 'إجمالي الأموال بعد التصفير';
+
+  @override
   String get resetImpactTotalUnchanged => 'الرصيد الإجمالي لا يتغير';
 
   @override
   String get resetNewEndDate => 'تاريخ نهاية الدورة الجديدة (اختياري)';
+
+  @override
+  String get resetNewPeriodBudget => 'ميزانية / مرتب الدورة الجديدة';
+
+  @override
+  String get resetNewPeriodOpeningBalance => 'رصيد بداية الدورة الجديدة';
 
   @override
   String get resetNewStartDate => 'تاريخ بداية الدورة الجديدة';
@@ -739,6 +908,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetPeriodTitle => 'تصفير الدورة المالية';
+
+  @override
+  String get resetStepCloseCurrent => '1. إغلاق الدورة الحالية';
+
+  @override
+  String get resetStepNewPeriod => '2. إعداد الدورة الجديدة';
+
+  @override
+  String get resetStepReview => '3. مراجعة وتأكيد';
+
+  @override
+  String resetSuccessArchived(Object periodName) {
+    return 'تم إغلاق وأرشفة «$periodName» بنجاح وحفظ كل معاملاتها ومدخراتها.';
+  }
+
+  @override
+  String get resetSuccessCta => 'ابدأ في الدورة الجديدة';
+
+  @override
+  String get resetSuccessDuration => 'المدة';
+
+  @override
+  String get resetSuccessTitle => 'بدأت دورتك الجديدة';
+
+  @override
+  String get resetUpdateDefaultOpeningBalance =>
+      'تحديث رصيد البداية الافتراضي أيضًا';
+
+  @override
+  String get resetUpdateDefaultSalary => 'تحديث المرتب الشهري الافتراضي أيضًا';
 
   @override
   String get savingsAddTitle => 'هدف ادخار جديد';
@@ -850,7 +1049,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsDataManagement => 'إدارة البيانات';
 
   @override
+  String get settingsDefaultMonthlySalary =>
+      'المرتب / الميزانية الشهرية الافتراضية';
+
+  @override
+  String get settingsDefaultMonthlySalaryBody =>
+      'الميزانية المقترحة للدورات الجديدة والتلقائية. تعديلها لا يغيّر الدورات النشطة أو المؤرشفة.';
+
+  @override
+  String get settingsDefaultMonthlySalaryEditTitle => 'المرتب الشهري الافتراضي';
+
+  @override
+  String get settingsDefaultMonthlySalarySaved =>
+      'تم حفظ المرتب الشهري الافتراضي';
+
+  @override
+  String get settingsDefaultOpeningBalance => 'رصيد البداية الافتراضي';
+
+  @override
+  String get settingsDefaultOpeningBalanceBody =>
+      'رصيد البداية للدورات الجديدة والتلقائية. تعديله لا يغيّر الدورات المؤرشفة.';
+
+  @override
+  String get settingsDefaultOpeningBalanceSaved =>
+      'تم حفظ رصيد البداية الافتراضي';
+
+  @override
   String get settingsLanguage => 'اللغة';
+
+  @override
+  String get settingsMonthlyBudgetSection => 'المرتب والميزانية الشهرية';
 
   @override
   String get settingsPaymentMethods => 'طرق الدفع';
@@ -924,6 +1152,72 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statisticsYearly => 'سنوي';
 
   @override
+  String get suggestedCatBills => 'الفواتير';
+
+  @override
+  String get suggestedCatBonuses => 'المكافآت';
+
+  @override
+  String get suggestedCatCoffee => 'القهوة والمشروبات';
+
+  @override
+  String get suggestedCatEducation => 'التعليم';
+
+  @override
+  String get suggestedCatEmergencyFund => 'صندوق الطوارئ';
+
+  @override
+  String get suggestedCatEntertainment => 'الترفيه';
+
+  @override
+  String get suggestedCatExtraIncome => 'دخل إضافي';
+
+  @override
+  String get suggestedCatFood => 'الطعام';
+
+  @override
+  String get suggestedCatFreelance => 'العمل الحر';
+
+  @override
+  String get suggestedCatGifts => 'الهدايا';
+
+  @override
+  String get suggestedCatGroceries => 'البقالة';
+
+  @override
+  String get suggestedCatHealth => 'الصحة';
+
+  @override
+  String get suggestedCatHousing => 'السكن';
+
+  @override
+  String get suggestedCatInvestment => 'الاستثمار';
+
+  @override
+  String get suggestedCatInvestments => 'استثمارات';
+
+  @override
+  String get suggestedCatMonthlySavings => 'ادخار شهري';
+
+  @override
+  String get suggestedCatOther => 'أخرى';
+
+  @override
+  String get suggestedCatSalary => 'الراتب';
+
+  @override
+  String get suggestedCatShopping => 'التسوق';
+
+  @override
+  String get suggestedCatSubscriptions => 'الاشتراكات';
+
+  @override
+  String get suggestedCatTransport => 'المواصلات';
+
+  @override
+  String get suggestedCatTravelSavings => 'السفر';
+
+  @override
   String get themeDark => 'داكن';
 
   @override
@@ -933,10 +1227,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeSystem => 'حسب النظام';
 
   @override
+  String get totalFunds => 'إجمالي الأموال';
+
+  @override
   String get transactionAddCategory => 'تصنيف جديد';
 
   @override
+  String get transactionAddSuggestedCategories => 'إضافة تصنيفات مقترحة';
+
+  @override
   String get transactionAddTitle => 'إضافة معاملة';
+
+  @override
+  String get transactionAdditionalDetails => 'تفاصيل إضافية';
+
+  @override
+  String get transactionAllCategories => 'كل التصنيفات';
 
   @override
   String get transactionAmount => 'المبلغ';
@@ -957,6 +1263,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionEditTitle => 'تعديل المعاملة';
 
   @override
+  String get transactionFewerCategories => 'عرض أقل';
+
+  @override
+  String get transactionNoCategoriesForType =>
+      'لا توجد تصنيفات متاحة بعد. أنشئ تصنيفًا أو اختر من المقترحات.';
+
+  @override
   String get transactionNotes => 'ملاحظات (اختياري)';
 
   @override
@@ -966,6 +1279,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactionPaymentMethodNone => 'غير محددة';
 
   @override
+  String get transactionSaveButton => 'حفظ المعاملة';
+
+  @override
+  String get transactionSavingsHint =>
+      'يُحوَّل من رصيد الدورة المتاح إلى الادخار التراكمي (لا يُحتسب كمصروف).';
+
+  @override
+  String transactionSuggestedAddCount(Object count) {
+    return 'إضافة المحدد ($count)';
+  }
+
+  @override
+  String transactionSuggestedAdded(Object count) {
+    return 'تمت إضافة $count تصنيف';
+  }
+
+  @override
+  String get transactionSuggestedAlreadyExists => 'مضاف بالفعل';
+
+  @override
+  String get transactionSuggestedBody => 'اختر التصنيفات التي تريد إضافتها:';
+
+  @override
+  String get transactionSuggestedTitle => 'تصنيفات مقترحة';
+
+  @override
   String get transactionTime => 'الوقت (اختياري)';
 
   @override
@@ -973,6 +1312,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionTitleField => 'العنوان';
+
+  @override
+  String get transactionTitleOptionalHint =>
+      'اختياري — يُستخدم اسم التصنيف تلقائيًا';
 
   @override
   String get transactionType => 'النوع';
@@ -1026,6 +1369,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactionsFilterPeriod => 'الدورة المالية';
+
+  @override
+  String get transactionsFilterSavings => 'ادخار';
 
   @override
   String get transactionsFilterType => 'النوع';

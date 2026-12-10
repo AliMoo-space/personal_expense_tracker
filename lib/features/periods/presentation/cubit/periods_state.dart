@@ -20,7 +20,6 @@ class PeriodsState extends Equatable {
     overview: const PeriodsOverview(
       activePeriod: null,
       activeSummary: null,
-      totalBalanceMinor: 0,
       allSummaries: <PeriodSummary>[],
     ),
     isLoading: true,

@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../core/di/injection.dart';
+import '../../../domain/repositories/recurring_repository.dart';
+import '../../../domain/usecases/periods/process_overdue_periods.dart';
 import '../../budgets/presentation/cubit/budgets_cubit.dart';
 import '../../budgets/presentation/pages/budgets_page.dart';
 import '../../categories/presentation/cubit/categories_cubit.dart';
@@ -18,8 +21,8 @@ import '../../statistics/presentation/cubit/statistics_cubit.dart';
 import '../../statistics/presentation/pages/statistics_page.dart';
 import '../../transactions/presentation/cubit/transactions_cubit.dart';
 import '../../transactions/presentation/cubit/transactions_state.dart';
-import '../../transactions/presentation/pages/add_edit_transaction_page.dart';
 import '../../transactions/presentation/pages/transactions_page.dart';
+import '../../transactions/presentation/widgets/add_edit_transaction_sheet.dart';
 
 /// Bottom-navigation shell: Home / Transactions / Statistics / Budgets /
 /// Settings, with a central quick-add button for a new transaction.
@@ -38,7 +41,7 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   int _currentIndex = 0;
 
   /// The last wipe the shell already reacted to, so a later restore
@@ -47,18 +50,50 @@ class _AppShellState extends State<AppShell> {
   DateTime? _lastClearedAt;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkOverduePeriodsOnResume();
+    }
+  }
+
+  Future<void> _checkOverduePeriodsOnResume() async {
+    if (!getIt.isRegistered<ProcessOverduePeriods>()) return;
+    try {
+      final created = await getIt<ProcessOverduePeriods>()();
+      if (created.isEmpty) return;
+      if (getIt.isRegistered<RecurringRepository>()) {
+        try {
+          await getIt<RecurringRepository>().generateDueOccurrences();
+        } catch (_) {
+          // Ignore recurring generation errors during resume sync.
+        }
+      }
+      if (!mounted) return;
+      context.read<PeriodsCubit>().load();
+      context.read<TransactionsCubit>().load();
+      context.read<BudgetsCubit>().load();
+      context.read<StatisticsCubit>().load();
+      context.read<RecurringCubit>().load();
+    } catch (_) {
+      // Never disrupt resume if storage check fails.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    // Adding a transaction needs a financial period to belong to, so
-    // the quick-add button is hidden until the first period exists.
-    // It also used to float over the empty state's primary button.
-    final hasActivePeriod =
-        context
-            .watch<PeriodsCubit>()
-            .state
-            .overview
-            .activePeriod !=
-        null;
     return BlocListener<DataManagementCubit, DataManagementState>(
       listenWhen:
           (DataManagementState previous, DataManagementState current) =>
@@ -110,60 +145,68 @@ class _AppShellState extends State<AppShell> {
             const SettingsPage(),
           ],
         ),
-        floatingActionButton: hasActivePeriod
-            ? FloatingActionButton.extended(
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                onPressed: () async {
-                  final saved = await Navigator.of(context).push<bool>(
-                    MaterialPageRoute<bool>(
-                      builder: (_) => const AddEditTransactionPage(),
-                    ),
-                  );
-                  if (saved == true && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.transactionsSaved)),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.add),
-                label: Text(l10n.transactionAddTitle),
-              )
-            : null,
+        floatingActionButton: FloatingActionButton.extended(
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
+          elevation: Theme.of(context).brightness == Brightness.dark ? 0 : 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          onPressed: () async {
+            final saved = await showAddEditTransactionSheet(context);
+            if (saved == true && context.mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(l10n.transactionsSaved)));
+            }
+          },
+          icon: const Icon(Icons.add_rounded),
+          label: Text(
+            l10n.transactionAddTitle,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
         floatingActionButtonLocation:
             FloatingActionButtonLocation.centerFloat,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: (int index) {
-            setState(() => _currentIndex = index);
-          },
-          destinations: <NavigationDestination>[
-            NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home),
-              label: l10n.navHome,
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: Theme.of(context).dividerColor, width: 1),
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.receipt_long_outlined),
-              selectedIcon: const Icon(Icons.receipt_long),
-              label: l10n.navTransactions,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.bar_chart_outlined),
-              selectedIcon: const Icon(Icons.bar_chart),
-              label: l10n.navStatistics,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.account_balance_wallet_outlined),
-              selectedIcon: const Icon(Icons.account_balance_wallet),
-              label: l10n.navBudgets,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: l10n.navSettings,
-            ),
-          ],
+          ),
+          child: NavigationBar(
+            selectedIndex: _currentIndex,
+            onDestinationSelected: (int index) {
+              setState(() => _currentIndex = index);
+            },
+            destinations: <NavigationDestination>[
+              NavigationDestination(
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home_rounded),
+                label: l10n.navHome,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.receipt_long_outlined),
+                selectedIcon: const Icon(Icons.receipt_long_rounded),
+                label: l10n.navTransactions,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.bar_chart_outlined),
+                selectedIcon: const Icon(Icons.bar_chart_rounded),
+                label: l10n.navStatistics,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.account_balance_wallet_outlined),
+                selectedIcon: const Icon(Icons.account_balance_wallet_rounded),
+                label: l10n.navBudgets,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings_rounded),
+                label: l10n.navSettings,
+              ),
+            ],
+          ),
         ),
       ),
     ),

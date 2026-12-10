@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'app.dart';
 import 'core/di/injection.dart';
 import 'domain/repositories/recurring_repository.dart';
+import 'domain/usecases/periods/ensure_initial_period.dart';
+import 'domain/usecases/periods/process_overdue_periods.dart';
 import 'features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'features/categories/presentation/cubit/categories_cubit.dart';
 import 'features/data_management/presentation/cubit/data_management_cubit.dart';
@@ -18,6 +20,22 @@ import 'features/transactions/presentation/cubit/transactions_cubit.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupLocator();
+  // On first launch (when no periods exist yet), start an initial monthly
+  // period with opening balance 0 so the user lands directly on the dashboard.
+  try {
+    await getIt<EnsureInitialPeriod>()();
+  } catch (_) {
+    // Deliberately ignored: never block app startup.
+  }
+  // Automatically close any overdue scheduled periods before generating
+  // due recurring transactions so new occurrences land in the new period.
+  // Processing is idempotent and transactional, so restarts never create
+  // duplicate periods.
+  try {
+    await getIt<ProcessOverduePeriods>()();
+  } catch (_) {
+    // Deliberately ignored: never block app startup; AppShell retries on resume.
+  }
   // Generate due recurring transactions on startup. Generation is
   // idempotent (the same due date is never created twice), so a
   // restart can never duplicate a transaction. A failure here must

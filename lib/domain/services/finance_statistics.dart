@@ -107,7 +107,7 @@ abstract final class FinanceStatistics {
             }
             if (t.type == TransactionType.income) {
               income += t.amountMinor;
-            } else {
+            } else if (t.type == TransactionType.expense) {
               expense += t.amountMinor;
             }
           }
@@ -185,28 +185,30 @@ abstract final class FinanceStatistics {
         return <({DateTime start, DateTime end})>[
           for (var i = 0; i < days; i++)
             (
-              start: first.add(Duration(days: i)),
-              end: first.add(Duration(days: i)),
+              start: AppDates.addDays(first, i),
+              end: AppDates.addDays(first, i),
             ),
         ];
       case TimeGranularity.weekly:
         final bounds = <({DateTime start, DateTime end})>[];
         var cursor = first;
         while (!cursor.isAfter(last)) {
-          final end = cursor.add(const Duration(days: 6));
+          final end = AppDates.addDays(cursor, 6);
           bounds.add((
             start: cursor,
             end: end.isAfter(last) ? last : end,
           ));
-          cursor = end.add(const Duration(days: 1));
+          cursor = AppDates.addDays(end, 1);
         }
         return bounds;
       case TimeGranularity.monthly:
         final bounds = <({DateTime start, DateTime end})>[];
         var cursor = DateTime(first.year, first.month, 1);
         while (!cursor.isAfter(last)) {
-          final monthEnd = DateTime(cursor.year, cursor.month + 1, 1)
-              .subtract(const Duration(days: 1));
+          final monthEnd = AppDates.addDays(
+            DateTime(cursor.year, cursor.month + 1, 1),
+            -1,
+          );
           bounds.add((
             start: cursor.isBefore(first) ? first : cursor,
             end: monthEnd.isAfter(last) ? last : monthEnd,

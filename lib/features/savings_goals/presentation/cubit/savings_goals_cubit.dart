@@ -200,6 +200,25 @@ class SavingsGoalsCubit extends Cubit<SavingsGoalsState> {
     }
   }
 
+  /// Read-only reload without flashing the loading spinner.
+  Future<void> refresh() async {
+    try {
+      final goals = await _goals.getAllGoals();
+      final selected = _refreshSelected(goals);
+      emit(
+        state.copyWith(
+          goals: goals,
+          selectedGoal: selected,
+          clearSelectedGoal: selected == null,
+        ),
+      );
+    } on Failure catch (failure) {
+      emit(state.copyWith(errorCode: failure.message));
+    } catch (_) {
+      emit(state.copyWith(errorCode: 'error_generic'));
+    }
+  }
+
   Future<void> _reload() async {
     final goals = await _goals.getAllGoals();
     emit(

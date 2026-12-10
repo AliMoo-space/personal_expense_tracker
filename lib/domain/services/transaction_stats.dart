@@ -13,9 +13,12 @@ class DayGroup {
 
   int get netMinor => transactions.fold<int>(
     0,
-    (sum, t) => sum + (t.type == TransactionType.income
-        ? t.amountMinor
-        : -t.amountMinor),
+    (sum, t) => switch (t.type) {
+      TransactionType.income => sum + t.amountMinor,
+      TransactionType.expense => sum - t.amountMinor,
+      // Savings is a transfer to savings, not an expense or income.
+      TransactionType.savings => sum,
+    },
   );
 }
 
@@ -186,9 +189,8 @@ abstract final class TransactionStats {
       return <ExpenseBarPoint>[
         for (var i = 0; i < days; i++)
           ExpenseBarPoint(
-            label: '${firstDay.add(Duration(days: i)).day}',
-            totalMinor:
-                totals[firstDay.add(Duration(days: i))] ?? 0,
+            label: '${AppDates.addDays(firstDay, i).day}',
+            totalMinor: totals[AppDates.addDays(firstDay, i)] ?? 0,
           ),
       ];
     }
@@ -198,11 +200,11 @@ abstract final class TransactionStats {
       for (var w = 0; w < weeks; w++)
         ExpenseBarPoint(
           label:
-              '${firstDay.add(Duration(days: w * 7)).day}'
-              '/${firstDay.add(Duration(days: w * 7)).month}',
+              '${AppDates.addDays(firstDay, w * 7).day}'
+              '/${AppDates.addDays(firstDay, w * 7).month}',
           totalMinor: _weekTotal(
             totals,
-            firstDay.add(Duration(days: w * 7)),
+            AppDates.addDays(firstDay, w * 7),
             7,
           ),
         ),
@@ -216,7 +218,7 @@ abstract final class TransactionStats {
   ) {
     var sum = 0;
     for (var i = 0; i < length; i++) {
-      sum += totals[weekStart.add(Duration(days: i))] ?? 0;
+      sum += totals[AppDates.addDays(weekStart, i)] ?? 0;
     }
     return sum;
   }

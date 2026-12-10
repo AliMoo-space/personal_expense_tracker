@@ -9,63 +9,108 @@ import '../../../../domain/usecases/periods/get_periods_overview.dart';
 import '../../../../domain/usecases/periods/rename_financial_period.dart';
 import '../../../../domain/usecases/periods/reset_financial_period.dart';
 import '../../../../domain/usecases/periods/start_first_period.dart';
+import '../../../../domain/usecases/periods/update_active_period_budget.dart';
+import '../../../../domain/usecases/periods/update_active_period_opening_balance.dart';
 import 'periods_state.dart';
 
-/// What a reset will do, shown on the confirmation screen before the
-/// user commits: the period being closed and its closing balance, the
-/// new period's opening balance, and the fact that the real balance
-/// does not change. Pure computation from the loaded state.
+/// Live preview of what closing the active period and starting the next one
+/// will produce, computed purely from the loaded state and user-edited dates
+/// and opening balance before confirmation.
 class ResetPreview extends Equatable {
   const ResetPreview({
-    required this.previousClosingBalanceMinor,
-    required this.newOpeningBalanceMinor,
-    required this.newPeriodNetMinor,
-    required this.totalBalanceMinor,
-    required this.previousEndDate,
+    required this.closingEndDate,
+    required this.nextStartDate,
+    required this.nextEndDate,
+    required this.currentOpeningBalanceMinor,
+    this.currentBudgetMinor = 0,
+    required this.currentIncomeMinor,
+    required this.currentExpenseMinor,
+    required this.currentSavingsMinor,
+    required this.currentAvailableBalanceMinor,
+    required this.currentTransactionCount,
+    required this.newPeriodOpeningBalanceMinor,
+    this.newPeriodBudgetMinor = 0,
+    required this.accumulatedSavingsMinor,
+    required this.newAvailableBalanceMinor,
+    required this.newTotalFundsMinor,
   });
 
-  /// Closing balance of the period being closed.
-  final int previousClosingBalanceMinor;
+  /// Selected closing end date for the active period.
+  final DateTime closingEndDate;
 
-  /// Opening balance of the new period (closing + adjustment).
-  final int newOpeningBalanceMinor;
+  /// Start date of the next period.
+  final DateTime nextStartDate;
 
-  /// Always 0: a new period starts with no movement yet.
-  final int newPeriodNetMinor;
+  /// Scheduled end date of the next period (nullable when open-ended).
+  final DateTime? nextEndDate;
 
-  /// The real, accumulated balance — unchanged by the reset.
-  final int totalBalanceMinor;
+  /// Current period statistics that will be archived intact.
+  final int currentOpeningBalanceMinor;
+  final int currentBudgetMinor;
+  final int currentIncomeMinor;
+  final int currentExpenseMinor;
+  final int currentSavingsMinor;
+  final int currentAvailableBalanceMinor;
+  final int currentTransactionCount;
 
-  /// The end date the old period will get.
-  final DateTime previousEndDate;
+  /// Starting opening balance for the next period (zero automatic carryover).
+  final int newPeriodOpeningBalanceMinor;
+  final int newPeriodBudgetMinor;
+
+  /// Accumulated savings across all periods (preserved unchanged by reset).
+  final int accumulatedSavingsMinor;
+
+  /// Available Balance at the start of the new period (= newPeriodOpeningBalanceMinor).
+  final int newAvailableBalanceMinor;
+
+  /// Total Funds after reset (= newAvailableBalanceMinor + accumulatedSavingsMinor).
+  final int newTotalFundsMinor;
+
+  /// Alias kept for existing callers; equals [currentAvailableBalanceMinor].
+  int get currentRemainingBudgetMinor => currentAvailableBalanceMinor;
 
   @override
   List<Object?> get props => <Object?>[
-    previousClosingBalanceMinor,
-    newOpeningBalanceMinor,
-    newPeriodNetMinor,
-    totalBalanceMinor,
-    previousEndDate,
+    closingEndDate,
+    nextStartDate,
+    nextEndDate,
+    currentOpeningBalanceMinor,
+    currentBudgetMinor,
+    currentIncomeMinor,
+    currentExpenseMinor,
+    currentSavingsMinor,
+    currentAvailableBalanceMinor,
+    currentTransactionCount,
+    newPeriodOpeningBalanceMinor,
+    newPeriodBudgetMinor,
+    accumulatedSavingsMinor,
+    newAvailableBalanceMinor,
+    newTotalFundsMinor,
   ];
 }
 
 /// Owns financial-period state. All rules live in the domain layer;
-/// this cubit only orchestrates loading, creating and resetting, and
-/// turns failures into error codes for the UI.
+/// this cubit only orchestrates loading, creating, resetting, editing
+/// the active period's opening balance or budget, renaming, and deleting
+/// empty periods.
 class PeriodsCubit extends Cubit<PeriodsState> {
   PeriodsCubit(
     this._getPeriodsOverview,
     this._startFirstPeriod,
     this._resetFinancialPeriod,
     this._deleteFinancialPeriod,
-    this._renameFinancialPeriod,
-  ) : super(PeriodsState.initial());
+    this._renameFinancialPeriod, [
+    this._updateActivePeriodBudget,
+    this._updateActivePeriodOpeningBalance,
+  ]) : super(PeriodsState.initial());
 
   final GetPeriodsOverview _getPeriodsOverview;
   final StartFirstPeriod _startFirstPeriod;
   final ResetFinancialPeriod _resetFinancialPeriod;
   final DeleteFinancialPeriod _deleteFinancialPeriod;
   final RenameFinancialPeriod _renameFinancialPeriod;
+  final UpdateActivePeriodBudget? _updateActivePeriodBudget;
+  final UpdateActivePeriodOpeningBalance? _updateActivePeriodOpeningBalance;
 
   Future<void> load() async {
     emit(state.copyWith(isLoading: true, clearError: true));
@@ -79,6 +124,8 @@ class PeriodsCubit extends Cubit<PeriodsState> {
           errorCode: failure.message,
         ),
       );
+    } catch (_) {
+      emit(state.copyWith(isLoading: false, errorCode: 'error_generic'));
     }
   }
 
@@ -86,7 +133,9 @@ class PeriodsCubit extends Cubit<PeriodsState> {
   Future<bool> startFirstPeriod({
     String? name,
     required DateTime startDate,
-    required int openingBalanceMinor,
+    DateTime? endDate,
+    int budgetMinor = 0,
+    int openingBalanceMinor = 0,
     String? notes,
   }) async {
     emit(state.copyWith(isSaving: true, clearError: true));
@@ -94,6 +143,8 @@ class PeriodsCubit extends Cubit<PeriodsState> {
       await _startFirstPeriod(
         name: name,
         startDate: startDate,
+        endDate: endDate,
+        budgetMinor: budgetMinor,
         openingBalanceMinor: openingBalanceMinor,
         notes: notes,
       );
@@ -103,24 +154,33 @@ class PeriodsCubit extends Cubit<PeriodsState> {
     } on Failure catch (failure) {
       emit(state.copyWith(isSaving: false, errorCode: failure.message));
       return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
     }
   }
 
-  /// The manual reset: closes the active period and opens the new one.
+  /// Manual reset: closes the active period at [closingEndDate] and opens
+  /// a new one starting on [newStartDate] with [newOpeningBalanceMinor]
+  /// (or the latest saved default starting balance when omitted).
   Future<bool> resetPeriod({
     String? name,
+    DateTime? closingEndDate,
     required DateTime newStartDate,
     DateTime? newEndDate,
-    int openingAdjustmentMinor = 0,
+    int? newBudgetMinor,
+    int? newOpeningBalanceMinor,
     String? notes,
   }) async {
     emit(state.copyWith(isSaving: true, clearError: true));
     try {
       await _resetFinancialPeriod(
         name: name,
+        closingEndDate: closingEndDate,
         newStartDate: newStartDate,
         newEndDate: newEndDate,
-        openingAdjustmentMinor: openingAdjustmentMinor,
+        newBudgetMinor: newBudgetMinor,
+        newOpeningBalanceMinor: newOpeningBalanceMinor,
         notes: notes,
       );
       final overview = await _getPeriodsOverview();
@@ -131,45 +191,132 @@ class PeriodsCubit extends Cubit<PeriodsState> {
     } on Failure catch (failure) {
       emit(state.copyWith(isSaving: false, errorCode: failure.message));
       return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
     }
   }
 
-  /// Preview of what a reset with these inputs would do, or null when
-  /// there is no active period to reset. Throws [ValidationFailure]
-  /// when the dates violate the period rules.
+  /// Edits the active period's opening balance and updates the saved
+  /// default starting balance for future periods without modifying
+  /// transactions, accumulated savings, or archived periods.
+  Future<bool> updateActivePeriodOpeningBalance({
+    required int periodId,
+    required int openingBalanceMinor,
+    bool updateDefault = true,
+  }) async {
+    final useCase = _updateActivePeriodOpeningBalance;
+    if (useCase == null) return false;
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      await useCase(
+        periodId: periodId,
+        openingBalanceMinor: openingBalanceMinor,
+        updateDefault: updateDefault,
+      );
+      final overview = await _getPeriodsOverview();
+      emit(state.copyWith(overview: overview, isSaving: false));
+      return true;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
+    }
+  }
+
+  /// Edits the active period's reference monthly budget independently without
+  /// modifying archived periods or Available Balance.
+  Future<bool> updateActivePeriodBudget({
+    required int periodId,
+    required int budgetMinor,
+  }) async {
+    final useCase = _updateActivePeriodBudget;
+    if (useCase == null) return false;
+    emit(state.copyWith(isSaving: true, clearError: true));
+    try {
+      await useCase(periodId: periodId, budgetMinor: budgetMinor);
+      final overview = await _getPeriodsOverview();
+      emit(state.copyWith(overview: overview, isSaving: false));
+      return true;
+    } on Failure catch (failure) {
+      emit(state.copyWith(isSaving: false, errorCode: failure.message));
+      return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
+    }
+  }
+
+  /// Whether closing the active period on [today] is strictly before its
+  /// scheduled end date.
+  bool isEarlyClosing({DateTime? today}) {
+    final active = state.overview.activePeriod;
+    if (active == null) return false;
+    return PeriodRules.isEarlyClosing(
+      activePeriod: active,
+      today: today ?? DateTime.now(),
+    );
+  }
+
+  /// Live preview of what a reset with these inputs will do, or null when
+  /// there is no active period. Throws [ValidationFailure] when dates or
+  /// amounts violate [PeriodRules].
   ResetPreview? buildResetPreview({
+    required DateTime closingEndDate,
     required DateTime newStartDate,
-    int openingAdjustmentMinor = 0,
+    DateTime? newEndDate,
+    int newOpeningBalanceMinor = 0,
+    int newBudgetMinor = 0,
+    DateTime? latestActiveTransactionDate,
   }) {
     final active = state.overview.activePeriod;
     final summary = state.overview.activeSummary;
     if (active == null || summary == null) return null;
-    PeriodRules.validateResetStartDate(
-      newStartDate: newStartDate,
+
+    final closeDay = AppDates.startOfDay(closingEndDate);
+    final nextStartDay = AppDates.startOfDay(newStartDate);
+    final nextEndDay = newEndDate == null
+        ? null
+        : AppDates.startOfDay(newEndDate);
+
+    PeriodRules.validateOpeningBalanceMinor(newOpeningBalanceMinor);
+    PeriodRules.validateBudgetMinor(newBudgetMinor);
+    PeriodRules.validateResetDates(
       activePeriod: active,
+      closingEndDate: closeDay,
+      newStartDate: nextStartDay,
+      newEndDate: nextEndDay,
+      existingPeriods: state.overview.allSummaries
+          .map((s) => s.period)
+          .toList(),
+      latestActiveTransactionDate: latestActiveTransactionDate,
     );
-    final closing = summary.closingBalanceMinor;
+
+    final accumulatedSavings = state.overview.accumulatedSavingsMinor;
+    final newAvailable = newOpeningBalanceMinor;
     return ResetPreview(
-      previousClosingBalanceMinor: closing,
-      newOpeningBalanceMinor: PeriodRules.openingBalanceAfterReset(
-        previousClosingBalanceMinor: closing,
-        openingAdjustmentMinor: openingAdjustmentMinor,
-      ),
-      newPeriodNetMinor: 0,
-      totalBalanceMinor: state.overview.totalBalanceMinor,
-      previousEndDate: PeriodRules.closingEndDateFor(
-        activePeriod: active,
-        newStartDate: newStartDate,
-      ),
+      closingEndDate: closeDay,
+      nextStartDate: nextStartDay,
+      nextEndDate: nextEndDay,
+      currentOpeningBalanceMinor: summary.openingBalanceMinor,
+      currentBudgetMinor: summary.budgetMinor,
+      currentIncomeMinor: summary.totalIncomeMinor,
+      currentExpenseMinor: summary.totalExpenseMinor,
+      currentSavingsMinor: summary.totalSavingsMinor,
+      currentAvailableBalanceMinor: summary.availableBalanceMinor,
+      currentTransactionCount: summary.transactionCount,
+      newPeriodOpeningBalanceMinor: newOpeningBalanceMinor,
+      newPeriodBudgetMinor: newBudgetMinor,
+      accumulatedSavingsMinor: accumulatedSavings,
+      newAvailableBalanceMinor: newAvailable,
+      newTotalFundsMinor: newAvailable + accumulatedSavings,
     );
   }
 
   /// Deletes a period and reloads the overview. Only an empty period
-  /// can be deleted: the repository refuses when the period has any
-  /// transaction. Deleting the active period leaves the app with no
-  /// active period, so the home screen returns to its first-run
-  /// welcome. Returns false with [PeriodsState.errorCode] set when
-  /// the delete is refused.
+  /// can be deleted.
   Future<bool> deletePeriod(int periodId) async {
     emit(state.copyWith(isSaving: true, clearError: true));
     try {
@@ -180,12 +327,14 @@ class PeriodsCubit extends Cubit<PeriodsState> {
     } on Failure catch (failure) {
       emit(state.copyWith(isSaving: false, errorCode: failure.message));
       return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
     }
   }
 
   /// Renames a period (name only — dates are never edited) and
-  /// reloads the overview. Returns false with
-  /// [PeriodsState.errorCode] set when the name is invalid.
+  /// reloads the overview.
   Future<bool> renamePeriod({
     required int periodId,
     required String name,
@@ -199,18 +348,21 @@ class PeriodsCubit extends Cubit<PeriodsState> {
     } on Failure catch (failure) {
       emit(state.copyWith(isSaving: false, errorCode: failure.message));
       return false;
+    } catch (_) {
+      emit(state.copyWith(isSaving: false, errorCode: 'error_generic'));
+      return false;
     }
   }
 
-  /// Reloads the overview without showing the loading spinner, for
-  /// use after a transaction changed (totals move but the screen
-  /// should not flash).
+  /// Reloads the overview without showing the loading spinner.
   Future<void> refresh() async {
     try {
       final overview = await _getPeriodsOverview();
       emit(state.copyWith(overview: overview));
     } on Failure catch (failure) {
       emit(state.copyWith(errorCode: failure.message));
+    } catch (_) {
+      emit(state.copyWith(errorCode: 'error_generic'));
     }
   }
 
@@ -218,13 +370,12 @@ class PeriodsCubit extends Cubit<PeriodsState> {
 
   void clearJustReset() => emit(state.copyWith(justReset: false));
 
-  /// The earliest date a new period may start: the day after the
-  /// active period's end (or after its start when it has no end date).
-  /// Null when there is no active period.
-  DateTime? get earliestNewStartDate {
+  /// The earliest date a new period may start after closing the active
+  /// period on [closingEndDate] (or after active start date when omitted).
+  DateTime? earliestNewStartDate({DateTime? closingEndDate}) {
     final active = state.overview.activePeriod;
     if (active == null) return null;
-    final base = active.endDate ?? active.startDate;
-    return AppDates.startOfDay(base).add(const Duration(days: 1));
+    final base = closingEndDate ?? active.startDate;
+    return PeriodRules.nextStartDateAfter(base);
   }
 }

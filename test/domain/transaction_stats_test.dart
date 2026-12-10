@@ -217,5 +217,32 @@ void main() {
       );
       expect(bars.map((b) => b.totalMinor), <int>[0, 0]);
     });
+
+    test('excludes savings transactions from expenses, bars, and day net', () {
+      final categories = <Category>[_cat(1, 'Food')];
+      final all = <Transaction>[
+        _tx(id: 1, type: TransactionType.expense, amountMinor: 30000, date: DateTime(2026, 1, 5)),
+        _tx(id: 2, type: TransactionType.savings, amountMinor: 200000, date: DateTime(2026, 1, 5)),
+      ];
+      final byCat = TransactionStats.expenseByCategory(all, categories);
+      expect(byCat, hasLength(1));
+      expect(byCat.first.totalMinor, 30000);
+
+      final bars = TransactionStats.dailyExpenseBars(
+        transactions: all,
+        start: DateTime(2026, 1, 5),
+        end: DateTime(2026, 1, 5),
+      );
+      expect(bars.single.totalMinor, 30000);
+
+      final groups = TransactionStats.groupByDay(all);
+      expect(groups.single.netMinor, -30000);
+
+      final savingsOnly = TransactionStats.applyFilter(
+        all,
+        const TransactionFilter(type: TransactionType.savings),
+      );
+      expect(savingsOnly.map((t) => t.id), <int>[2]);
+    });
   });
 }

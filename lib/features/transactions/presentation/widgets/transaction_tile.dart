@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
@@ -10,11 +10,9 @@ import '../../../../domain/entities/category.dart';
 import '../../../../domain/entities/payment_method.dart';
 import '../../../../domain/entities/transaction.dart';
 
-/// One transaction row (Phase 3 restyle): category icon in a
-/// Primary-Soft-tinted circle (not the raw category color at full
-/// strength), title, date/time and payment method, and the signed
-/// amount (income token for income, error for expense, from the
-/// theme), with a hairline separator and no per-row card.
+/// One transaction row: category icon inside a softly tinted rounded badge
+/// derived from the category's color, crisp title + metadata subtitle, and
+/// signed tabular amount in the Income/Expense semantic token.
 class TransactionTile extends StatelessWidget {
   const TransactionTile({
     super.key,
@@ -23,6 +21,7 @@ class TransactionTile extends StatelessWidget {
     required this.paymentMethod,
     required this.currencyCode,
     this.onTap,
+    this.showDivider = true,
   });
 
   final Transaction transaction;
@@ -30,57 +29,145 @@ class TransactionTile extends StatelessWidget {
   final PaymentMethod? paymentMethod;
   final String currencyCode;
   final VoidCallback? onTap;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isIncome = transaction.type == TransactionType.income;
-    final amountStyle = theme.textTheme.bodyLarge?.copyWith(
-      fontWeight: FontWeight.bold,
-      color: isIncome
-          ? AppTheme.incomeOf(context)
-          : theme.colorScheme.error,
-      fontFeatures: AppTheme.tabularFigures,
-    );
-    final subtitle = <String>[
+    final isDark = theme.brightness == Brightness.dark;
+    final isSavings = transaction.type == TransactionType.savings;
+    final amountColor = switch (transaction.type) {
+      TransactionType.income => AppTheme.incomeOf(context),
+      TransactionType.expense => theme.colorScheme.error,
+      TransactionType.savings => theme.colorScheme.primary,
+    };
+    final amountPrefix = switch (transaction.type) {
+      TransactionType.income => '+',
+      TransactionType.expense => '−',
+      TransactionType.savings => '↗',
+    };
+    final badgeColor = category != null
+        ? Color(category!.color)
+        : theme.colorScheme.primary;
+
+    final categoryName = category?.name ?? l10n.transactionUnknownCategory;
+    final showSavingsTag =
+        isSavings &&
+        categoryName.trim().toLowerCase() !=
+            l10n.transactionsFilterSavings.trim().toLowerCase();
+    final metaParts = <String>[
+      if (showSavingsTag) l10n.transactionsFilterSavings,
+      categoryName,
       if (transaction.time != null) transaction.time!,
       if (paymentMethod != null) paymentMethod!.name,
-    ].join(', ');
+    ];
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        ListTile(
-          leading: CircleAvatar(
-            backgroundColor: theme.colorScheme.primaryContainer,
-            child: Icon(
-              CategoryIcons.fromName(category?.icon ?? 'circle'),
-              color: theme.colorScheme.primary,
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: isDark ? 0.20 : 0.12),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    CategoryIcons.fromName(category?.icon ?? 'circle'),
+                    color: badgeColor,
+                    size: 21,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        transaction.title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        metaParts.join(' • '),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: isSavings
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 136),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (isSavings) ...<Widget>[
+                          Icon(
+                            Icons.savings_outlined,
+                            size: 15,
+                            color: amountColor,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(
+                          '$amountPrefix '
+                          '${Money.format(transaction.amountMinor, currencyCode: currencyCode)}',
+                          textDirection: TextDirection.ltr,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: amountColor,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          title: Text(transaction.title),
-          subtitle: Text(
-            [
-              category?.name ?? l10n.transactionUnknownCategory,
-              if (subtitle.isNotEmpty) subtitle,
-            ].join(', '),
-          ),
-          trailing: Text(
-            '${isIncome ? '+' : '−'} '
-            '${Money.format(transaction.amountMinor, currencyCode: currencyCode)}',
-            style: amountStyle,
-          ),
-          onTap: onTap,
         ),
-        const Divider(height: 1),
+        if (showDivider)
+          Divider(
+            height: 1,
+            indent: 68,
+            endIndent: 14,
+            color: theme.dividerColor.withValues(alpha: 0.7),
+          ),
       ],
     );
   }
 }
 
-/// Small date header used above a day's transactions.
+/// Date group header shown above a day's transaction card.
 class DayHeader extends StatelessWidget {
-  const DayHeader({super.key, required this.day, required this.netMinor, required this.currencyCode});
+  const DayHeader({
+    super.key,
+    required this.day,
+    required this.netMinor,
+    required this.currencyCode,
+  });
 
   final DateTime day;
   final int netMinor;
@@ -91,26 +178,51 @@ class DayHeader extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMMEEEEd(locale);
     final theme = Theme.of(context);
+    final isPositive = netMinor > 0;
+    final isNegative = netMinor < 0;
+    final pillBg = isPositive
+        ? AppTheme.incomeSoftOf(context)
+        : isNegative
+        ? AppTheme.expenseSoftOf(context)
+        : theme.colorScheme.surfaceContainerHighest;
+    final pillFg = isPositive
+        ? AppTheme.incomeOf(context)
+        : isNegative
+        ? theme.colorScheme.error
+        : theme.colorScheme.onSurfaceVariant;
+    final formattedNet = isPositive
+        ? '+${Money.format(netMinor, currencyCode: currencyCode)}'
+        : Money.format(netMinor, currencyCode: currencyCode);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           Expanded(
             child: Text(
               AppDates.format(dateFormat, day),
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.bold,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
               ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            Money.format(netMinor, currencyCode: currencyCode),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: pillBg,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              formattedNet,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: pillFg,
+                fontWeight: FontWeight.w700,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
             ),
           ),
         ],

@@ -160,7 +160,11 @@ class CategoryRepositoryImpl implements CategoryRepository {
   domain.Category _toEntity(Category row) => domain.Category(
     id: row.id,
     name: row.name,
-    type: row.type == 'income' ? domain.CategoryType.income : domain.CategoryType.expense,
+    type: switch (row.type) {
+      'income' => domain.CategoryType.income,
+      'savings' => domain.CategoryType.savings,
+      _ => domain.CategoryType.expense,
+    },
     icon: row.icon,
     color: row.color,
     isDefault: row.isDefault,

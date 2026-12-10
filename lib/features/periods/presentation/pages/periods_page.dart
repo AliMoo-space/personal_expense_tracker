@@ -14,8 +14,11 @@ import '../../../statistics/presentation/cubit/statistics_cubit.dart';
 import '../../../transactions/presentation/cubit/transactions_cubit.dart';
 import '../../presentation/cubit/periods_cubit.dart';
 import '../cubit/periods_state.dart';
+import '../widgets/edit_opening_balance_dialog.dart';
 import '../widgets/period_error_text.dart';
 import '../widgets/rename_period_dialog.dart';
+import 'reset_period_page.dart';
+import 'start_first_period_page.dart';
 
 /// Financial history: every period with its income, expenses, net
 /// movement and transaction count. Past periods stay reviewable
@@ -29,8 +32,23 @@ class PeriodsPage extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMd(locale);
     final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
+    final activePeriod = context
+        .watch<PeriodsCubit>()
+        .state
+        .overview
+        .activePeriod;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.periodHistoryTitle)),
+      appBar: AppBar(
+        title: Text(l10n.periodHistoryTitle),
+        actions: <Widget>[
+          if (activePeriod != null)
+            IconButton(
+              icon: const Icon(Icons.restart_alt_rounded),
+              tooltip: l10n.periodEndAndStartNew,
+              onPressed: () => openResetPeriodFlow(context, activePeriod),
+            ),
+        ],
+      ),
       body: BlocBuilder<PeriodsCubit, PeriodsState>(
         builder: (BuildContext context, PeriodsState state) {
           if (state.isLoading) {
@@ -42,6 +60,15 @@ class PeriodsPage extends StatelessWidget {
               icon: Icons.history_outlined,
               title: l10n.periodsEmptyTitle,
               body: l10n.periodsEmptyBody,
+              action: FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const StartFirstPeriodPage(),
+                  ),
+                ),
+                icon: const Icon(Icons.play_arrow_outlined),
+                label: Text(l10n.homeStartPeriodButton),
+              ),
             );
           }
           return ListView.builder(
@@ -78,116 +105,248 @@ class _PeriodTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final period = summary.period;
     final range = period.endDate == null
         ? '${AppDates.format(dateFormat, period.startDate)} — ${l10n.periodOpenEnded}'
         : '${AppDates.format(dateFormat, period.startDate)} — '
-            '${AppDates.format(dateFormat, period.endDate!)}';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              '${AppDates.format(dateFormat, period.endDate!)}';
+    final badgeBg = period.isActive
+        ? AppTheme.incomeSoftOf(context)
+        : theme.colorScheme.surfaceContainerHighest;
+    final badgeFg = period.isActive
+        ? AppTheme.incomeOf(context)
+        : theme.colorScheme.onSurfaceVariant;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: AppTheme.cardDecoration(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Expanded(
-              child: Text(
-                period.name,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            Chip(
-              label: Text(
-                period.isActive ? l10n.periodActive : l10n.periodClosed,
-                style: TextStyle(
-                  color: period.isActive
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight:
-                      period.isActive ? FontWeight.bold : FontWeight.normal,
-                ),
-              ),
-              backgroundColor: period.isActive
-                  ? Theme.of(context).colorScheme.primaryContainer
-                  : Theme.of(context).colorScheme.surfaceContainerHighest,
-              side: BorderSide.none,
-            ),
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert),
-              onSelected: (String value) {
-                if (value == 'rename') {
-                  _renamePeriod(context);
-                } else if (value == 'delete') {
-                  _deletePeriod(context);
-                }
-              },
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'rename',
-                  child: Row(
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      const Icon(Icons.edit_outlined),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(l10n.periodRenameTitle)),
+                      Text(
+                        period.name,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        range,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                PopupMenuItem<String>(
-                  value: 'delete',
-                  child: Row(
-                    children: <Widget>[
-                      const Icon(Icons.delete_outline),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(l10n.commonDelete)),
-                    ],
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
                   ),
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    period.isActive ? l10n.periodActive : l10n.periodClosed,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: badgeFg,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (String value) {
+                    if (value == 'end_period') {
+                      openResetPeriodFlow(context, period);
+                    } else if (value == 'edit_opening_balance') {
+                      _editOpeningBalance(context);
+                    } else if (value == 'rename') {
+                      _renamePeriod(context);
+                    } else if (value == 'delete') {
+                      _deletePeriod(context);
+                    }
+                  },
+                  itemBuilder: (BuildContext context) =>
+                      <PopupMenuEntry<String>>[
+                        if (period.isActive) ...<PopupMenuEntry<String>>[
+                          PopupMenuItem<String>(
+                            value: 'end_period',
+                            child: Row(
+                              children: <Widget>[
+                                const Icon(Icons.restart_alt_rounded),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(l10n.periodEndAndStartNew),
+                                ),
+                              ],
+                            ),
+                          ),
+                          PopupMenuItem<String>(
+                            value: 'edit_opening_balance',
+                            child: Row(
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    l10n.periodEditOpeningBalanceTitle,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        PopupMenuItem<String>(
+                          value: 'rename',
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.edit_outlined),
+                              const SizedBox(width: 12),
+                              Expanded(child: Text(l10n.periodRenameTitle)),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(Icons.delete_outline),
+                              const SizedBox(width: 12),
+                              Expanded(child: Text(l10n.commonDelete)),
+                            ],
+                          ),
+                        ),
+                      ],
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                children: <Widget>[
+                  _Row(
+                    label: l10n.periodOpeningBalance,
+                    value: Money.format(
+                      summary.openingBalanceMinor,
+                      currencyCode: currencyCode,
+                    ),
+                  ),
+                  _Row(
+                    label: l10n.periodIncome,
+                    value: Money.format(
+                      summary.totalIncomeMinor,
+                      currencyCode: currencyCode,
+                    ),
+                    color: AppTheme.incomeOf(context),
+                  ),
+                  _Row(
+                    label: l10n.periodExpense,
+                    value: Money.format(
+                      summary.totalExpenseMinor,
+                      currencyCode: currencyCode,
+                    ),
+                    color: theme.colorScheme.error,
+                  ),
+                  _Row(
+                    label: l10n.periodSavings,
+                    value: Money.format(
+                      summary.totalSavingsMinor,
+                      currencyCode: currencyCode,
+                    ),
+                    color: theme.colorScheme.primary,
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: Divider(height: 1),
+                  ),
+                  _Row(
+                    label: l10n.availableBalance,
+                    value: Money.format(
+                      summary.availableBalanceMinor,
+                      currencyCode: currencyCode,
+                    ),
+                    bold: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '${l10n.periodTransactionCount}: ${summary.transactionCount}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (period.isActive) ...<Widget>[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => openResetPeriodFlow(context, period),
+                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                  label: Text(l10n.periodEndAndStartNew),
+                ),
+              ),
+            ],
           ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          range,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+      ),
+    );
+  }
+
+  /// Edits the active period's opening balance and updates the saved
+  /// default starting balance without touching archived periods,
+  /// transactions, or savings.
+  Future<void> _editOpeningBalance(BuildContext context) async {
+    final newOpening = await showEditOpeningBalanceDialog(
+      context,
+      currentOpeningBalanceMinor: summary.openingBalanceMinor,
+      currencyCode: currencyCode,
+    );
+    if (newOpening == null || !context.mounted) return;
+    final cubit = context.read<PeriodsCubit>();
+    final settingsCubit = context.read<SettingsCubit>();
+    final statisticsCubit = context.read<StatisticsCubit>();
+    final ok = await cubit.updateActivePeriodOpeningBalance(
+      periodId: summary.period.id,
+      openingBalanceMinor: newOpening,
+    );
+    if (ok) {
+      await settingsCubit.refresh();
+      await statisticsCubit.refresh();
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? l10n.periodOpeningBalanceUpdated
+              : periodErrorMessage(
+                  l10n,
+                  cubit.state.errorCode ?? 'error_generic',
+                ),
         ),
-        const SizedBox(height: 12),
-        _Row(
-          label: l10n.periodIncome,
-          value: Money.format(
-            summary.totalIncomeMinor,
-            currencyCode: currencyCode,
-          ),
-          color: AppTheme.incomeOf(context),
-        ),
-        _Row(
-          label: l10n.periodExpense,
-          value: Money.format(
-            summary.totalExpenseMinor,
-            currencyCode: currencyCode,
-          ),
-          color: Theme.of(context).colorScheme.error,
-        ),
-        const Divider(),
-        _Row(
-          label: l10n.periodNet,
-          value: Money.format(
-            summary.netMinor,
-            currencyCode: currencyCode,
-          ),
-          bold: true,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '${l10n.periodTransactionCount}: ${summary.transactionCount}',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: 12),
-        const Divider(height: 1),
-      ],
+      ),
     );
   }
 

@@ -315,4 +315,103 @@ void main() {
       ),
     );
   });
+
+  test('accepts savings transactions/categories, period budgetMinor, defaultMonthlyBudgetMinor, and negative closingBalanceMinor', () {
+    final json = sampleBackupJson();
+    (json['settings'] as Map<String, dynamic>)['defaultMonthlyBudgetMinor'] =
+        1000000;
+    final periods = json['periods'] as List<Map<String, dynamic>>;
+    periods[0]['budgetMinor'] = 1000000;
+    periods[0]['closingBalanceMinor'] = -50000;
+    (json['categories'] as List<Map<String, dynamic>>).add(<String, dynamic>{
+      'id': 20,
+      'name': 'Savings',
+      'type': 'savings',
+      'icon': 'savings',
+      'color': 789,
+      'isDefault': false,
+      'createdAt': '2026-01-05T00:00:00.000',
+    });
+    (json['transactions'] as List<Map<String, dynamic>>).add(<String, dynamic>{
+      'id': 3,
+      'type': 'savings',
+      'amountMinor': 200000,
+      'categoryId': 20,
+      'periodId': 1,
+      'title': 'Monthly savings',
+      'description': null,
+      'date': '2026-01-25T00:00:00.000',
+      'time': null,
+      'paymentMethodId': null,
+      'notes': null,
+      'createdAt': '2026-01-25T00:00:00.000',
+      'updatedAt': '2026-01-25T00:00:00.000',
+    });
+
+    final decoded = BackupCodec.decode(jsonEncode(json));
+    expect(decoded.settings['defaultMonthlyBudgetMinor'], 1000000);
+    expect(decoded.periods.first['budgetMinor'], 1000000);
+    expect(decoded.periods.first['closingBalanceMinor'], -50000);
+    expect(decoded.transactions.last['type'], 'savings');
+    expect(decoded.categories.last['type'], 'savings');
+  });
+
+  test('rejects negative budgetMinor or defaultMonthlyBudgetMinor', () {
+    final badPeriodBudget = sampleBackupJson();
+    (badPeriodBudget['periods'] as List)[0]['budgetMinor'] = -1;
+    expect(
+      () => BackupCodec.decode(jsonEncode(badPeriodBudget)),
+      throwsA(isA<ValidationFailure>()),
+    );
+
+    final badDefaultBudget = sampleBackupJson();
+    (badDefaultBudget['settings']
+            as Map<String, dynamic>)['defaultMonthlyBudgetMinor'] =
+        -100;
+    expect(
+      () => BackupCodec.decode(jsonEncode(badDefaultBudget)),
+      throwsA(isA<ValidationFailure>()),
+    );
+  });
+
+  test('supports defaultOpeningBalanceMinor, hideBalance, and backward-compatible older backups', () {
+    final modern = sampleBackupJson();
+    (modern['settings'] as Map<String, dynamic>)['defaultOpeningBalanceMinor'] =
+        750000;
+    (modern['settings'] as Map<String, dynamic>)['hideBalance'] = true;
+    final decodedModern = BackupCodec.decode(jsonEncode(modern));
+    expect(decodedModern.settings['defaultOpeningBalanceMinor'], 750000);
+    expect(decodedModern.settings['hideBalance'], isTrue);
+
+    // Older backup without defaultOpeningBalanceMinor, hideBalance, or openingBalanceMinor
+    final legacy = sampleBackupJson();
+    (legacy['settings'] as Map<String, dynamic>)
+      ..remove('defaultOpeningBalanceMinor')
+      ..remove('defaultMonthlyBudgetMinor')
+      ..remove('hideBalance');
+    (legacy['periods'] as List<Map<String, dynamic>>)[0].remove(
+      'openingBalanceMinor',
+    );
+    final decodedLegacy = BackupCodec.decode(jsonEncode(legacy));
+    expect(decodedLegacy.settings['defaultOpeningBalanceMinor'], 0);
+    expect(decodedLegacy.settings['defaultMonthlyBudgetMinor'], 0);
+    expect(decodedLegacy.settings['hideBalance'], isFalse);
+
+    // Reject negative defaultOpeningBalanceMinor and openingBalanceMinor
+    final badDefaultOpening = sampleBackupJson();
+    (badDefaultOpening['settings']
+            as Map<String, dynamic>)['defaultOpeningBalanceMinor'] =
+        -5;
+    expect(
+      () => BackupCodec.decode(jsonEncode(badDefaultOpening)),
+      throwsA(isA<ValidationFailure>()),
+    );
+
+    final badPeriodOpening = sampleBackupJson();
+    (badPeriodOpening['periods'] as List)[0]['openingBalanceMinor'] = -1;
+    expect(
+      () => BackupCodec.decode(jsonEncode(badPeriodOpening)),
+      throwsA(isA<ValidationFailure>()),
+    );
+  });
 }

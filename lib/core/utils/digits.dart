@@ -73,3 +73,74 @@ class DigitNormalizingFormatter extends TextInputFormatter {
     return newValue.copyWith(text: normalized);
   }
 }
+
+/// Formatter for monetary amount inputs:
+/// - Converts Eastern Arabic (`٠-٩`) and Persian (`۰-۹`) digits to
+///   Western digits (`0-9`) immediately on typing or pasting.
+/// - Accepts `,` or Arabic decimal separator `٫` and normalizes it to `.`.
+/// - Rejects invalid characters, more than one decimal separator, and
+///   more than [maxDecimalDigits] fractional digits (defaults to 2).
+/// - Preserves the cursor position accurately across normalization and
+///   filtering.
+class AmountInputFormatter extends TextInputFormatter {
+  const AmountInputFormatter({
+    this.maxDecimalDigits = 2,
+    this.maxIntegerDigits = 12,
+  });
+
+  final int maxDecimalDigits;
+  final int maxIntegerDigits;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.text.isEmpty) return newValue;
+    final normalized = Digits.normalize(newValue.text);
+    final buffer = StringBuffer();
+    var seenDot = false;
+    var integers = 0;
+    var decimals = 0;
+    final rawSelectionEnd = newValue.selection.extentOffset.clamp(
+      0,
+      normalized.length,
+    );
+    var mappedCursor = 0;
+
+    for (var i = 0; i < normalized.length; i++) {
+      final ch = normalized[i];
+      String? emitted;
+      if (ch.codeUnitAt(0) >= 0x30 && ch.codeUnitAt(0) <= 0x39) {
+        if (seenDot) {
+          if (decimals < maxDecimalDigits) {
+            emitted = ch;
+            decimals++;
+          }
+        } else if (integers < maxIntegerDigits) {
+          emitted = ch;
+          integers++;
+        }
+      } else if ((ch == '.' || ch == ',' || ch == '\u066B') && !seenDot) {
+        seenDot = true;
+        emitted = '.';
+      }
+
+      if (emitted != null) {
+        buffer.write(emitted);
+        if (i < rawSelectionEnd) {
+          mappedCursor++;
+        }
+      }
+    }
+
+    final result = buffer.toString();
+    if (result == newValue.text) return newValue;
+    return TextEditingValue(
+      text: result,
+      selection: TextSelection.collapsed(
+        offset: mappedCursor.clamp(0, result.length),
+      ),
+    );
+  }
+}

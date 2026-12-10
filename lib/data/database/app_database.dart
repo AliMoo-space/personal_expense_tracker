@@ -6,7 +6,7 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-/// The app's local database (Drift + SQLite, schema v1).
+/// The app's local database (Drift + SQLite, schema v2).
 ///
 /// All money is stored in minor units and all dates as [DateTime].
 /// Migrations must preserve user data; never drop tables on upgrade.
@@ -66,6 +66,11 @@ class AppDatabase extends _$AppDatabase {
         'CREATE UNIQUE INDEX payment_methods_name_unique '
         'ON payment_methods (name)',
       );
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        await m.addColumn(financialPeriods, financialPeriods.budgetMinor);
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       // Foreign keys are off by default in SQLite; enforce them.

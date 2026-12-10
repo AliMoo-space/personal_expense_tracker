@@ -46,6 +46,9 @@ class BackupRepositoryImpl implements BackupRepository {
         'languageCode': settings.locale.languageCode,
         'themeMode': settings.themeMode.name,
         'biometricLockEnabled': settings.biometricLockEnabled,
+        'hideBalance': settings.hideBalance,
+        'defaultMonthlyBudgetMinor': settings.defaultMonthlyBudgetMinor,
+        'defaultOpeningBalanceMinor': settings.defaultOpeningBalanceMinor,
       },
       periods: periods.map(_periodJson).toList(),
       transactions: transactions.map(_transactionJson).toList(),
@@ -86,7 +89,10 @@ class BackupRepositoryImpl implements BackupRepository {
             name: row['name'] as String,
             startDate: _date(row['startDate']),
             endDate: Value<DateTime?>(_nullableDate(row['endDate'])),
-            openingBalance: Value<int>(row['openingBalanceMinor'] as int),
+            budgetMinor: Value<int>((row['budgetMinor'] as int?) ?? 0),
+            openingBalance: Value<int>(
+              (row['openingBalanceMinor'] as int?) ?? 0,
+            ),
             closingBalance: Value<int?>(
               _nullableInt(row['closingBalanceMinor']),
             ),
@@ -232,6 +238,11 @@ class BackupRepositoryImpl implements BackupRepository {
         currencyCode: settings['currencyCode'] as String,
         biometricLockEnabled:
             settings['biometricLockEnabled'] as bool? ?? false,
+        hideBalance: settings['hideBalance'] as bool? ?? false,
+        defaultMonthlyBudgetMinor:
+            (settings['defaultMonthlyBudgetMinor'] as int?) ?? 0,
+        defaultOpeningBalanceMinor:
+            (settings['defaultOpeningBalanceMinor'] as int?) ?? 0,
       ),
     );
   }
@@ -332,10 +343,13 @@ class BackupRepositoryImpl implements BackupRepository {
         'start_date',
         'end_date',
         'status',
+        'budget_minor',
         'opening_balance_minor',
         'income_minor',
         'expense_minor',
+        'savings_minor',
         'net_minor',
+        'available_balance_minor',
         'transaction_count',
       ],
       periods.map((p) {
@@ -347,16 +361,23 @@ class BackupRepositoryImpl implements BackupRepository {
         final expense = txs
             .where((t) => t.type == 'expense')
             .fold<int>(0, (sum, t) => sum + t.amountMinor);
+        final savings = txs
+            .where((t) => t.type == 'savings')
+            .fold<int>(0, (sum, t) => sum + t.amountMinor);
+        final available = p.openingBalance + income - expense - savings;
         return <String>[
           '${p.id}',
           p.name,
           AppDates.format(dateFormat, p.startDate),
           p.endDate == null ? '' : AppDates.format(dateFormat, p.endDate!),
           p.status,
+          '${p.budgetMinor}',
           '${p.openingBalance}',
           '$income',
           '$expense',
+          '$savings',
           '${income - expense}',
+          '$available',
           '${txs.length}',
         ];
       }).toList(),
@@ -382,6 +403,7 @@ class BackupRepositoryImpl implements BackupRepository {
         'name': r.name,
         'startDate': r.startDate.toIso8601String(),
         'endDate': r.endDate?.toIso8601String(),
+        'budgetMinor': r.budgetMinor,
         'openingBalanceMinor': r.openingBalance,
         'closingBalanceMinor': r.closingBalance,
         'status': r.status,

@@ -25,6 +25,9 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('currency', 'USD');
+    await prefs.setInt('default_opening_balance_minor', 1250000);
+    await prefs.setInt('default_monthly_budget_minor', 999000);
+    await prefs.setBool('hide_balance', true);
     db = AppDatabase.forTesting(NativeDatabase.memory());
     backup = BackupRepositoryImpl(db, SettingsRepositoryImpl(prefs));
   });
@@ -58,16 +61,19 @@ void main() {
     final first = await periods.createFirstPeriod(
       name: 'Jan',
       startDate: DateTime(2026, 1, 5),
-      openingBalanceMinor: 1000000,
+      endDate: DateTime(2026, 2, 4),
+      budgetMinor: 700000,
+      openingBalanceMinor: 900000,
     );
     final foodId = await addCategory('Food', 'expense');
     final salaryId = await addCategory('Salary', 'income');
+    final savingsCatId = await addCategory('Savings', 'savings');
     final cashId = await addPaymentMethod('Cash', 'cash');
     await transactions.addTransaction(
       type: TransactionType.income,
-      amountMinor: 1000000,
+      amountMinor: 200000,
       categoryId: salaryId,
-      title: 'Salary',
+      title: 'Bonus',
       date: DateTime(2026, 1, 6),
       paymentMethodId: cashId,
     );
@@ -78,9 +84,19 @@ void main() {
       title: 'Groceries',
       date: DateTime(2026, 1, 7),
     );
+    await transactions.addTransaction(
+      type: TransactionType.savings,
+      amountMinor: 200000,
+      categoryId: savingsCatId,
+      title: 'Monthly savings',
+      date: DateTime(2026, 1, 20),
+    );
     final second = await periods.resetPeriod(
       name: 'Feb',
-      newStartDate: DateTime(2026, 2, 12),
+      newStartDate: DateTime(2026, 2, 5),
+      newEndDate: DateTime(2026, 3, 4),
+      newBudgetMinor: 800000,
+      newOpeningBalanceMinor: 1150000,
     );
     await transactions.addTransaction(
       type: TransactionType.expense,
@@ -142,8 +158,11 @@ void main() {
     final ids = await seed();
     final document = await backup.exportBackup();
     expect(document.periods.length, 2);
-    expect(document.transactions.length, 3);
+    expect(document.transactions.length, 4);
     expect(document.settings['currencyCode'], 'USD');
+    expect(document.settings['defaultOpeningBalanceMinor'], 1250000);
+    expect(document.settings['defaultMonthlyBudgetMinor'], 999000);
+    expect(document.settings['hideBalance'], isTrue);
 
     // Import into a fresh, empty database with different settings.
     SharedPreferences.setMockInitialValues(<String, Object>{
@@ -158,8 +177,8 @@ void main() {
     );
 
     expect(await count(db2.financialPeriods), 2);
-    expect(await count(db2.transactions), 3);
-    expect(await count(db2.categories), 2);
+    expect(await count(db2.transactions), 4);
+    expect(await count(db2.categories), 3);
     expect(await count(db2.budgets), 1);
     expect(await count(db2.savingsGoals), 1);
     expect(await count(db2.goalMovements), 1);
@@ -168,13 +187,16 @@ void main() {
     expect(await count(db2.paymentMethods), 1);
     // Relationships survived with the original ids.
     final txs = await db2.select(db2.transactions).get();
-    final salary = txs.firstWhere((t) => t.title == 'Salary');
-    expect(salary.amountMinor, 1000000);
-    expect(salary.categoryId, ids['salary']);
-    expect(salary.periodId, ids['firstPeriod']);
+    final bonus = txs.firstWhere((t) => t.title == 'Bonus');
+    expect(bonus.amountMinor, 200000);
+    expect(bonus.categoryId, ids['salary']);
+    expect(bonus.periodId, ids['firstPeriod']);
+    final savedTx = txs.firstWhere((t) => t.title == 'Monthly savings');
+    expect(savedTx.type, 'savings');
+    expect(savedTx.periodId, ids['firstPeriod']);
     final bus = txs.firstWhere((t) => t.title == 'Bus');
     expect(bus.periodId, ids['secondPeriod']);
-    // The second period is still the single active one.
+    // The second period is still the single active one with preserved budget.
     final periods = await db2.select(db2.financialPeriods).get();
     expect(
       periods.where((p) => p.status == 'active').length,
@@ -184,12 +206,87 @@ void main() {
       periods.firstWhere((p) => p.status == 'active').id,
       ids['secondPeriod'],
     );
-    // Totals survived: 1,000,000 opening + 1,000,000 income
-    // - 450,000 expenses.
+    // Archived P1 (900k opening), active P2 (1,150k opening), and default
+    // starting balance (1,250k) remain distinct and preserved across restore.
+    expect(
+      periods.firstWhere((p) => p.id == ids['firstPeriod']).openingBalance,
+      900000,
+    );
+    expect(
+      periods.firstWhere((p) => p.id == ids['secondPeriod']).openingBalance,
+      1150000,
+    );
+    expect(
+      periods.firstWhere((p) => p.id == ids['firstPeriod']).budgetMinor,
+      700000,
+    );
+    expect(
+      periods.firstWhere((p) => p.id == ids['secondPeriod']).budgetMinor,
+      800000,
+    );
+    // Available = 1,150,000 - 50,000 = 1,100,000 (budgetMinor is NOT added);
+    // Accumulated Savings = 200,000; Total Funds = 1,300,000.
     final periodsRepo = PeriodRepositoryImpl(db2);
-    expect(await periodsRepo.getTotalBalanceMinor(), 1550000);
+    expect(await periodsRepo.getAvailableBalanceMinor(), 1100000);
+    expect(await periodsRepo.getAccumulatedSavingsMinor(), 200000);
+    expect(await periodsRepo.getTotalFundsMinor(), 1300000);
     // Settings were restored from the backup, not the fresh prefs.
     expect(prefs2.getString('currency'), 'USD');
+    expect(prefs2.getInt('default_opening_balance_minor'), 1250000);
+    expect(prefs2.getInt('default_monthly_budget_minor'), 999000);
+    expect(prefs2.getBool('hide_balance'), isTrue);
+  });
+
+  test('importing an older backup without defaultOpeningBalanceMinor defaults it to 0 and preserves historical periods', () async {
+    final ids = await seed();
+    final exported = await backup.exportBackup();
+    final legacySettings = Map<String, dynamic>.from(exported.settings)
+      ..remove('defaultOpeningBalanceMinor')
+      ..remove('hideBalance');
+    final legacyDoc = BackupDocument(
+      schemaVersion: exported.schemaVersion,
+      appId: exported.appId,
+      exportedAt: exported.exportedAt,
+      settings: legacySettings,
+      periods: exported.periods,
+      transactions: exported.transactions,
+      categories: exported.categories,
+      budgets: exported.budgets,
+      savingsGoals: exported.savingsGoals,
+      goalMovements: exported.goalMovements,
+      recurringTransactions: exported.recurringTransactions,
+      recurringOccurrences: exported.recurringOccurrences,
+      paymentMethods: exported.paymentMethods,
+      appSettings: exported.appSettings,
+    );
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefsLegacy = await SharedPreferences.getInstance();
+    final dbLegacy = AppDatabase.forTesting(NativeDatabase.memory());
+    final backupLegacy = BackupRepositoryImpl(
+      dbLegacy,
+      SettingsRepositoryImpl(prefsLegacy),
+    );
+    addTearDown(() async => dbLegacy.close());
+
+    await backupLegacy.importBackup(
+      BackupCodec.decode(BackupCodec.encode(legacyDoc)),
+    );
+    expect(prefsLegacy.getInt('default_opening_balance_minor'), 0);
+    expect(prefsLegacy.getBool('hide_balance'), isFalse);
+    final restoredPeriods = await dbLegacy.select(dbLegacy.financialPeriods).get();
+    expect(
+      restoredPeriods
+          .firstWhere((p) => p.id == ids['firstPeriod'])
+          .openingBalance,
+      900000,
+    );
+    expect(
+      restoredPeriods
+          .firstWhere((p) => p.id == ids['secondPeriod'])
+          .openingBalance,
+      1150000,
+    );
   });
 
   test('a failed import leaves the current data untouched', () async {
@@ -229,11 +326,13 @@ void main() {
       () => backup.importBackup(tampered),
       throwsA(anything),
     );
-    expect(await count(db.transactions), 3);
-    expect(await count(db.categories), 2);
+    expect(await count(db.transactions), 4);
+    expect(await count(db.categories), 3);
     expect(await count(db.financialPeriods), 2);
     final periodsRepo = PeriodRepositoryImpl(db);
-    expect(await periodsRepo.getTotalBalanceMinor(), 1550000);
+    expect(await periodsRepo.getAvailableBalanceMinor(), 1100000);
+    expect(await periodsRepo.getAccumulatedSavingsMinor(), 200000);
+    expect(await periodsRepo.getTotalFundsMinor(), 1300000);
   });
 
   test('CSV exports contain headers and resolved names', () async {
@@ -243,15 +342,16 @@ void main() {
       txCsv.split('\n').first,
       'id,date,time,type,title,description,category,payment_method,period,amount_minor,amount,currency,notes',
     );
-    expect(txCsv, contains('Salary'));
+    expect(txCsv, contains('Bonus'));
+    expect(txCsv, contains('Monthly savings'));
     expect(txCsv, contains('Food'));
     expect(txCsv, contains('Cash'));
     expect(txCsv, contains('Jan'));
-    expect(txCsv, contains('10000.00'));
+    expect(txCsv, contains('2000.00'));
     final periodsCsv = await backup.exportPeriodsCsv();
     expect(
       periodsCsv.split('\n').first,
-      'id,name,start_date,end_date,status,opening_balance_minor,income_minor,expense_minor,net_minor,transaction_count',
+      'id,name,start_date,end_date,status,budget_minor,opening_balance_minor,income_minor,expense_minor,savings_minor,net_minor,available_balance_minor,transaction_count',
     );
     expect(periodsCsv, contains('Jan'));
     expect(periodsCsv, contains('Feb'));
@@ -261,8 +361,8 @@ void main() {
       () async {
     await seed();
     expect(await count(db.financialPeriods), 2);
-    expect(await count(db.transactions), 3);
-    expect(await count(db.categories), 2);
+    expect(await count(db.transactions), 4);
+    expect(await count(db.categories), 3);
     expect(await count(db.budgets), 1);
     expect(await count(db.savingsGoals), 1);
     expect(await count(db.goalMovements), 1);
@@ -284,6 +384,8 @@ void main() {
     // Settings survive the wipe: currency is still USD.
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('currency'), 'USD');
-    expect(await PeriodRepositoryImpl(db).getTotalBalanceMinor(), 0);
+    expect(await PeriodRepositoryImpl(db).getAvailableBalanceMinor(), 0);
+    expect(await PeriodRepositoryImpl(db).getAccumulatedSavingsMinor(), 0);
+    expect(await PeriodRepositoryImpl(db).getTotalFundsMinor(), 0);
   });
 }

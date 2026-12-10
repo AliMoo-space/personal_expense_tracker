@@ -90,6 +90,9 @@ abstract final class BackupCodec {
     final language = value['languageCode'];
     final theme = value['themeMode'];
     final lock = value['biometricLockEnabled'];
+    final hideBalance = value['hideBalance'];
+    final defaultMonthlyBudget = value['defaultMonthlyBudgetMinor'];
+    final defaultOpeningBalance = value['defaultOpeningBalanceMinor'];
     if (currency is! String ||
         !AppConstants.supportedCurrencyCodes.contains(currency)) {
       throw const ValidationFailure('backup_invalid');
@@ -105,11 +108,25 @@ abstract final class BackupCodec {
     if (lock != null && lock is! bool) {
       throw const ValidationFailure('backup_invalid');
     }
+    if (hideBalance != null && hideBalance is! bool) {
+      throw const ValidationFailure('backup_invalid');
+    }
+    if (defaultMonthlyBudget != null &&
+        (defaultMonthlyBudget is! int || defaultMonthlyBudget < 0)) {
+      throw const ValidationFailure('backup_invalid');
+    }
+    if (defaultOpeningBalance != null &&
+        (defaultOpeningBalance is! int || defaultOpeningBalance < 0)) {
+      throw const ValidationFailure('backup_invalid');
+    }
     return <String, dynamic>{
       'currencyCode': currency,
       'languageCode': language,
       'themeMode': theme,
       'biometricLockEnabled': lock ?? false,
+      'hideBalance': hideBalance ?? false,
+      'defaultMonthlyBudgetMinor': defaultMonthlyBudget ?? 0,
+      'defaultOpeningBalanceMinor': defaultOpeningBalance ?? 0,
     };
   }
 
@@ -217,8 +234,9 @@ abstract final class BackupCodec {
     _reqString(r, 'name');
     _date(r['startDate']);
     _optionalDate(r['endDate']);
-    _intMin(r, 'openingBalanceMinor', 0);
-    _optionalIntMin(r, 'closingBalanceMinor', 0);
+    _optionalIntMin(r, 'budgetMinor', 0);
+    _optionalIntMin(r, 'openingBalanceMinor', 0);
+    _optionalInt(r, 'closingBalanceMinor');
     if (r['status'] is! String ||
         !<String>['active', 'closed'].contains(r['status'])) {
       throw const ValidationFailure('backup_invalid');
@@ -231,7 +249,7 @@ abstract final class BackupCodec {
 
   static int _transaction(Map<String, dynamic> r) {
     if (r['type'] is! String ||
-        !<String>['income', 'expense'].contains(r['type'])) {
+        !<String>['income', 'expense', 'savings'].contains(r['type'])) {
       throw const ValidationFailure('backup_invalid');
     }
     _intMin(r, 'amountMinor', 1);
@@ -248,7 +266,7 @@ abstract final class BackupCodec {
   static int _category(Map<String, dynamic> r) {
     _reqString(r, 'name');
     if (r['type'] is! String ||
-        !<String>['income', 'expense'].contains(r['type'])) {
+        !<String>['income', 'expense', 'savings'].contains(r['type'])) {
       throw const ValidationFailure('backup_invalid');
     }
     _reqString(r, 'icon');
@@ -360,6 +378,14 @@ abstract final class BackupCodec {
   static void _intMin(Map<String, dynamic> r, String field, int min) {
     final value = r[field];
     if (value is! int || value < min) {
+      throw const ValidationFailure('backup_invalid');
+    }
+  }
+
+  static void _optionalInt(Map<String, dynamic> r, String field) {
+    final value = r[field];
+    if (value == null) return;
+    if (value is! int) {
       throw const ValidationFailure('backup_invalid');
     }
   }

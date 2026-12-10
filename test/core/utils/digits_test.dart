@@ -83,6 +83,52 @@ void main() {
     });
   });
 
+  group('AmountInputFormatter', () {
+    const formatter = AmountInputFormatter();
+
+    TextEditingValue value(String text, int offset) => TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: offset),
+    );
+
+    test('converts Eastern Arabic and Persian digits with cursor preserved', () {
+      final ar = formatter.formatEditUpdate(value('', 0), value('١٢٣.٤٥', 6));
+      expect(ar.text, '123.45');
+      expect(ar.selection.baseOffset, 6);
+
+      final fa = formatter.formatEditUpdate(value('', 0), value('۱۲٫۵', 4));
+      expect(fa.text, '12.5');
+      expect(fa.selection.baseOffset, 4);
+    });
+
+    test('strips invalid characters and keeps cursor at valid offset', () {
+      final res = formatter.formatEditUpdate(value('12', 2), value('12ab3', 5));
+      expect(res.text, '123');
+      expect(res.selection.baseOffset, 3);
+    });
+
+    test('rejects multiple decimal separators and limits to 2 decimals', () {
+      final multiDot = formatter.formatEditUpdate(
+        value('12.3', 4),
+        value('12.3.4', 6),
+      );
+      expect(multiDot.text, '12.34');
+
+      final extraDecimal = formatter.formatEditUpdate(
+        value('12.34', 5),
+        value('12.345', 6),
+      );
+      expect(extraDecimal.text, '12.34');
+      expect(extraDecimal.selection.baseOffset, 5);
+    });
+
+    test('normalizes comma decimal separator to dot', () {
+      final res = formatter.formatEditUpdate(value('10', 2), value('10,5', 4));
+      expect(res.text, '10.5');
+      expect(res.selection.baseOffset, 4);
+    });
+  });
+
   group('Money with Western digits', () {
     test('format shows Western digits with an Arabic locale', () {
       final formatted = Money.format(

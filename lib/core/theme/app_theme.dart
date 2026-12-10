@@ -1,122 +1,173 @@
 import 'package:material_ui/material_ui.dart';
 
-/// App theme — Soft Minimal blue palette (redesign Phase 2).
+/// App theme — Modern Fintech Obsidian & Sapphire palette.
 ///
-/// Blue is the brand color; green is used **only** for income /
-/// positive values; coral/red **only** for expenses / negative /
-/// over-budget; amber **only** for near-limit states.
+/// Deep Royal Sapphire is the brand color in light mode, paired with a
+/// crisp alabaster canvas (`#F5F7FA`) and pure white elevated surfaces.
+/// Dark mode uses a sleek obsidian canvas (`#0B0F17`), elevated charcoal
+/// slate surfaces (`#131A26`), and luminous sapphire (`#60A5FA`).
 ///
-/// Tokens (light / dark):
+/// Semantic colors stay strict across both themes:
+/// - Emerald green: **only** for income / positive / on-track values.
+/// - Ruby-coral red: **only** for expenses / negative / over-budget values.
+/// - Warm amber: **only** for near-limit warning states.
 ///
-/// | Token | Light | Dark |
-/// |---|---|---|
-/// | Primary (blue) | `#315F7D` | `#78B5D8` |
-/// | Primary Soft | `#E7EFF4` | `#263D4D` |
-/// | Background | `#F7F5F0` | `#101A24` |
-/// | Surface | `#FFFFFF` | `#1B2935` |
-/// | Secondary Surface | `#F0F1EE` | `#243441` |
-/// | Primary Text | `#202B35` | `#EDF2F5` |
-/// | Secondary Text | `#78838B` | `#A4B1BB` |
-/// | Border | `#E5E7E5` | `#30404D` |
-/// | Income (green) | `#34866B` | `#65BD98` |
-/// | Expense (coral/red) | `#D66C67` | `#E7837D` |
-/// | Warning (amber) | `#C18B43` | `#E0B36B` |
-///
-/// Mapping into `ColorScheme`: `primary` = Primary,
-/// `primaryContainer` = Primary Soft, `surface` = Surface,
-/// `surfaceContainerHighest` = Secondary Surface, `onSurface` =
-/// Primary Text, `onSurfaceVariant` = Secondary Text,
-/// `outline`/`outlineVariant` = Border, `error` = Expense,
-/// `secondary` = Warning (near-limit status only).
-///
-/// Income has no `ColorScheme` slot (primary is now blue, not
-/// green), so it lives as a dedicated token — [income] / [incomeDark]
-/// — read through [incomeOf], which picks by brightness. Every place
-/// that used to read "income = primary" must use [incomeOf] instead;
-/// "expense = error" stays valid.
-///
-/// Typography: one family — IBM Plex Sans Arabic (Arabic-first,
-/// covers Latin). Money figures use tabular figures so amounts
-/// align. Sentence case everywhere; no all-caps labels.
-///
-/// Component themes: inputs and buttons use a 16 px radius, dialogs
-/// 20 px. A soft shadow is used in light mode only (dialogs);
-/// dark mode is flat.
+/// Typography: IBM Plex Sans Arabic (Arabic-first, full Latin coverage).
+/// Money figures always use [tabularFigures] so amounts align cleanly.
 abstract final class AppTheme {
-  // Light tokens.
-  /// Brand blue on light.
-  static const Color primary = Color(0xFF315F7D);
+  // ── Light tokens ──────────────────────────────────────────────────────────
+  /// Brand sapphire on light.
+  static const Color primary = Color(0xFF1A56A8);
 
-  /// Soft blue tint on light (containers, selected states).
-  static const Color primarySoft = Color(0xFFE7EFF4);
+  /// Deep sapphire anchor (used for hero gradient on light).
+  static const Color primaryDeep = Color(0xFF0E3A78);
 
-  /// App background on light.
-  static const Color background = Color(0xFFF7F5F0);
+  /// Crisp soft sapphire tint on light (containers, selected states).
+  static const Color primarySoft = Color(0xFFE8F0FC);
 
-  /// Surfaces on light.
+  /// Cool alabaster canvas on light so pure white cards stand out cleanly.
+  static const Color background = Color(0xFFF5F7FA);
+
+  /// Pure white card & sheet surfaces on light.
   static const Color surface = Color(0xFFFFFFFF);
 
-  /// Quiet filled surfaces on light.
-  static const Color secondarySurface = Color(0xFFF0F1EE);
+  /// Subtle cool slate fill for inputs, tracks, and quiet badges on light.
+  static const Color secondarySurface = Color(0xFFEEF2F6);
 
-  /// Primary text on light.
-  static const Color primaryText = Color(0xFF202B35);
+  /// Ink slate primary text on light.
+  static const Color primaryText = Color(0xFF0F172A);
 
-  /// Secondary text on light.
-  static const Color secondaryText = Color(0xFF78838B);
+  /// Cool muted slate secondary text on light.
+  static const Color secondaryText = Color(0xFF5A677A);
 
-  /// Hairlines and input borders on light.
-  static const Color border = Color(0xFFE5E7E5);
+  /// Crisp hairline borders on light.
+  static const Color border = Color(0xFFE2E8F0);
 
   /// Income / positive / on-track on light.
-  static const Color income = Color(0xFF34866B);
+  static const Color income = Color(0xFF0D9468);
+
+  /// Soft income pill tint on light.
+  static const Color incomeSoft = Color(0xFFE6F7F1);
 
   /// Expense / negative / over-budget on light.
-  static const Color expense = Color(0xFFD66C67);
+  static const Color expense = Color(0xFFDC3848);
+
+  /// Soft expense pill tint on light.
+  static const Color expenseSoft = Color(0xFFFDECEF);
 
   /// Near-limit warning on light.
-  static const Color warning = Color(0xFFC18B43);
+  static const Color warning = Color(0xFFD97706);
 
-  // Dark tokens (same roles, cool blue-charcoal ground).
-  /// Brand blue on dark.
-  static const Color primaryDark = Color(0xFF78B5D8);
+  /// Soft warning pill tint on light.
+  static const Color warningSoft = Color(0xFFFEF3DC);
 
-  /// Soft blue tint on dark.
-  static const Color primarySoftDark = Color(0xFF263D4D);
+  // ── Dark tokens ───────────────────────────────────────────────────────────
+  /// Luminous sapphire on dark.
+  static const Color primaryDark = Color(0xFF60A5FA);
 
-  /// App background on dark.
-  static const Color backgroundDark = Color(0xFF101A24);
+  /// Rich deep navy anchor (used for hero gradient on dark).
+  static const Color primaryDeepDark = Color(0xFF0F223D);
 
-  /// Surfaces on dark.
-  static const Color surfaceDark = Color(0xFF1B2935);
+  /// Subtle sapphire tint on dark.
+  static const Color primarySoftDark = Color(0xFF172B4A);
 
-  /// Quiet filled surfaces on dark.
-  static const Color secondarySurfaceDark = Color(0xFF243441);
+  /// Sleek deep obsidian canvas on dark.
+  static const Color backgroundDark = Color(0xFF0B0F17);
 
-  /// Primary text on dark.
-  static const Color primaryTextDark = Color(0xFFEDF2F5);
+  /// Elevated charcoal-slate card & sheet surface on dark.
+  static const Color surfaceDark = Color(0xFF131A26);
 
-  /// Secondary text on dark.
-  static const Color secondaryTextDark = Color(0xFFA4B1BB);
+  /// Nested slate fill for inputs, tracks, and quiet pills on dark.
+  static const Color secondarySurfaceDark = Color(0xFF1C2536);
 
-  /// Hairlines and input borders on dark.
-  static const Color borderDark = Color(0xFF30404D);
+  /// Soft crisp off-white primary text on dark.
+  static const Color primaryTextDark = Color(0xFFF1F5F9);
+
+  /// Silver-slate secondary text on dark.
+  static const Color secondaryTextDark = Color(0xFF94A3B8);
+
+  /// Subtle crisp surface border on dark.
+  static const Color borderDark = Color(0xFF243044);
 
   /// Income / positive / on-track on dark.
-  static const Color incomeDark = Color(0xFF65BD98);
+  static const Color incomeDark = Color(0xFF34D399);
+
+  /// Soft income pill tint on dark.
+  static const Color incomeSoftDark = Color(0xFF0F2D24);
 
   /// Expense / negative / over-budget on dark.
-  static const Color expenseDark = Color(0xFFE7837D);
+  static const Color expenseDark = Color(0xFFFB7185);
+
+  /// Soft expense pill tint on dark.
+  static const Color expenseSoftDark = Color(0xFF361922);
 
   /// Near-limit warning on dark.
-  static const Color warningDark = Color(0xFFE0B36B);
+  static const Color warningDark = Color(0xFFFBBF24);
 
-  /// The income token for the current brightness: [income] in light
-  /// mode, [incomeDark] in dark mode.
+  /// Soft warning pill tint on dark.
+  static const Color warningSoftDark = Color(0xFF352812);
+
+  // ── Brightness-aware semantic helpers ─────────────────────────────────────
+  static bool _isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  /// The income token for the current brightness.
   static Color incomeOf(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark
-      ? incomeDark
-      : income;
+      _isDark(context) ? incomeDark : income;
+
+  /// Soft background tint paired with [incomeOf].
+  static Color incomeSoftOf(BuildContext context) =>
+      _isDark(context) ? incomeSoftDark : incomeSoft;
+
+  /// Soft background tint paired with `colorScheme.error` (expenses).
+  static Color expenseSoftOf(BuildContext context) =>
+      _isDark(context) ? expenseSoftDark : expenseSoft;
+
+  /// Soft background tint paired with `colorScheme.secondary` (warning).
+  static Color warningSoftOf(BuildContext context) =>
+      _isDark(context) ? warningSoftDark : warningSoft;
+
+  /// Rich hero gradient for the primary balance card.
+  static LinearGradient heroGradientOf(BuildContext context) => _isDark(context)
+      ? const LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: <Color>[Color(0xFF1A355E), primaryDeepDark],
+        )
+      : const LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: <Color>[primary, primaryDeep],
+        );
+
+  /// Unified elevated card decoration: crisp pure surface + subtle hairline
+  /// border in both themes, plus a whisper-soft ambient shadow in light mode.
+  static BoxDecoration cardDecoration(
+    BuildContext context, {
+    double radius = 20,
+    Color? color,
+    Color? borderColor,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: color ?? theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: borderColor ?? theme.colorScheme.outlineVariant,
+        width: 1,
+      ),
+      boxShadow: isDark
+          ? null
+          : <BoxShadow>[
+              BoxShadow(
+                color: primaryText.withValues(alpha: 0.04),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+    );
+  }
 
   static const String fontFamily = 'IBMPlexSansArabic';
 
@@ -125,13 +176,15 @@ abstract final class AppTheme {
     FontFeature.tabularFigures(),
   ];
 
-  static const double _inputRadius = 16;
-  static const double _dialogRadius = 20;
+  static const double _inputRadius = 14;
+  static const double _dialogRadius = 22;
 
   static InputDecorationTheme _inputDecorationTheme({
+    required Color fillColor,
     required Color borderColor,
     required Color focusedColor,
     required Color errorColor,
+    required Color hintColor,
   }) {
     OutlineInputBorder borderFor(Color color, {double width = 1}) =>
         OutlineInputBorder(
@@ -139,12 +192,15 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: color, width: width),
         );
     return InputDecorationTheme(
+      filled: true,
+      fillColor: fillColor,
+      hintStyle: TextStyle(color: hintColor),
       border: borderFor(borderColor),
       enabledBorder: borderFor(borderColor),
       focusedBorder: borderFor(focusedColor, width: 1.5),
       errorBorder: borderFor(errorColor),
       focusedErrorBorder: borderFor(errorColor, width: 1.5),
-      disabledBorder: borderFor(borderColor),
+      disabledBorder: borderFor(borderColor.withValues(alpha: 0.6)),
     );
   }
 
@@ -155,9 +211,9 @@ abstract final class AppTheme {
       primary: primary,
       onPrimary: surface,
       primaryContainer: primarySoft,
-      onPrimaryContainer: primaryText,
+      onPrimaryContainer: primaryDeep,
       secondary: warning,
-      onSecondary: primaryText,
+      onSecondary: surface,
       error: expense,
       onError: surface,
       surface: surface,
@@ -166,30 +222,79 @@ abstract final class AppTheme {
       surfaceContainerHighest: secondarySurface,
       outline: border,
       outlineVariant: border,
+      inverseSurface: primaryText,
+      onInverseSurface: surface,
     ),
     scaffoldBackgroundColor: background,
     dividerColor: border,
+    dividerTheme: const DividerThemeData(
+      color: border,
+      thickness: 1,
+      space: 1,
+    ),
     appBarTheme: const AppBarTheme(
       centerTitle: true,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
       backgroundColor: background,
       foregroundColor: primaryText,
+      titleTextStyle: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: primaryText,
+      ),
+    ),
+    cardTheme: const CardThemeData(
+      color: surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(20)),
+        side: BorderSide(color: border),
+      ),
     ),
     inputDecorationTheme: _inputDecorationTheme(
+      fillColor: surface,
       borderColor: border,
       focusedColor: primary,
       errorColor: expense,
+      hintColor: secondaryText,
     ),
     dialogTheme: const DialogThemeData(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
       ),
       backgroundColor: surface,
-      elevation: 6,
+      surfaceTintColor: Colors.transparent,
+      elevation: 8,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
+    popupMenuTheme: const PopupMenuThemeData(
+      color: surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+        side: BorderSide(color: border),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
+      height: 68,
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
       indicatorColor: primarySoft,
+      indicatorShape: const StadiumBorder(),
       iconTheme: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => IconThemeData(
+          size: 22,
           color: states.contains(WidgetState.selected)
               ? primary
               : secondaryText,
@@ -197,6 +302,11 @@ abstract final class AppTheme {
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
           color: states.contains(WidgetState.selected)
               ? primary
               : secondaryText,
@@ -206,19 +316,16 @@ abstract final class AppTheme {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
-          (Set<WidgetState> states) => states.contains(
-            WidgetState.selected,
-          )
-              ? primarySoft
-              : null,
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? primary
+              : surface,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (Set<WidgetState> states) => states.contains(
-            WidgetState.selected,
-          )
-              ? primaryText
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? surface
               : secondaryText,
         ),
+        side: const WidgetStatePropertyAll(BorderSide(color: border)),
         shape: WidgetStateProperty.all(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_inputRadius),
@@ -227,39 +334,63 @@ abstract final class AppTheme {
       ),
     ),
     chipTheme: const ChipThemeData(
+      backgroundColor: surface,
       selectedColor: primarySoft,
       checkmarkColor: primary,
       side: BorderSide(color: border),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(_inputRadius)),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
     ),
-    filledButtonTheme: const FilledButtonThemeData(
+    filledButtonTheme: FilledButtonThemeData(
       style: ButtonStyle(
+        elevation: const WidgetStatePropertyAll(0),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: fontFamily,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(
-              Radius.circular(_inputRadius),
-            ),
+            borderRadius: BorderRadius.circular(_inputRadius),
           ),
         ),
       ),
     ),
-    outlinedButtonTheme: const OutlinedButtonThemeData(
+    outlinedButtonTheme: OutlinedButtonThemeData(
       style: ButtonStyle(
+        side: const WidgetStatePropertyAll(BorderSide(color: border)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: fontFamily,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(
-              Radius.circular(_inputRadius),
-            ),
+            borderRadius: BorderRadius.circular(_inputRadius),
           ),
         ),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: surface,
-      contentTextStyle: TextStyle(color: primaryText),
-      actionTextColor: primary,
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: primaryText,
+      contentTextStyle: const TextStyle(
+        fontFamily: fontFamily,
+        color: surface,
+      ),
+      actionTextColor: primaryDark,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
     ),
   );
 
@@ -281,31 +412,80 @@ abstract final class AppTheme {
       surfaceContainerHighest: secondarySurfaceDark,
       outline: borderDark,
       outlineVariant: borderDark,
+      inverseSurface: primaryTextDark,
+      onInverseSurface: backgroundDark,
     ),
     scaffoldBackgroundColor: backgroundDark,
     dividerColor: borderDark,
+    dividerTheme: const DividerThemeData(
+      color: borderDark,
+      thickness: 1,
+      space: 1,
+    ),
     appBarTheme: const AppBarTheme(
       centerTitle: true,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
       backgroundColor: backgroundDark,
       foregroundColor: primaryTextDark,
+      titleTextStyle: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        color: primaryTextDark,
+      ),
+    ),
+    cardTheme: const CardThemeData(
+      color: surfaceDark,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(20)),
+        side: BorderSide(color: borderDark),
+      ),
     ),
     inputDecorationTheme: _inputDecorationTheme(
+      fillColor: secondarySurfaceDark,
       borderColor: borderDark,
       focusedColor: primaryDark,
       errorColor: expenseDark,
+      hintColor: secondaryTextDark,
     ),
     dialogTheme: const DialogThemeData(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+        side: BorderSide(color: borderDark),
       ),
       backgroundColor: surfaceDark,
-      // Dark mode is flat: no shadow.
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
     ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: surfaceDark,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
+    popupMenuTheme: const PopupMenuThemeData(
+      color: surfaceDark,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+        side: BorderSide(color: borderDark),
+      ),
+    ),
     navigationBarTheme: NavigationBarThemeData(
+      height: 68,
+      backgroundColor: surfaceDark,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
       indicatorColor: primarySoftDark,
+      indicatorShape: const StadiumBorder(),
       iconTheme: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => IconThemeData(
+          size: 22,
           color: states.contains(WidgetState.selected)
               ? primaryDark
               : secondaryTextDark,
@@ -313,6 +493,11 @@ abstract final class AppTheme {
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
           color: states.contains(WidgetState.selected)
               ? primaryDark
               : secondaryTextDark,
@@ -322,19 +507,16 @@ abstract final class AppTheme {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
-          (Set<WidgetState> states) => states.contains(
-            WidgetState.selected,
-          )
-              ? primarySoftDark
-              : null,
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? primaryDark
+              : surfaceDark,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (Set<WidgetState> states) => states.contains(
-            WidgetState.selected,
-          )
-              ? primaryTextDark
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? backgroundDark
               : secondaryTextDark,
         ),
+        side: const WidgetStatePropertyAll(BorderSide(color: borderDark)),
         shape: WidgetStateProperty.all(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(_inputRadius),
@@ -343,39 +525,64 @@ abstract final class AppTheme {
       ),
     ),
     chipTheme: const ChipThemeData(
+      backgroundColor: surfaceDark,
       selectedColor: primarySoftDark,
       checkmarkColor: primaryDark,
       side: BorderSide(color: borderDark),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(_inputRadius)),
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
     ),
-    filledButtonTheme: const FilledButtonThemeData(
+    filledButtonTheme: FilledButtonThemeData(
       style: ButtonStyle(
+        elevation: const WidgetStatePropertyAll(0),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: fontFamily,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(
-              Radius.circular(_inputRadius),
-            ),
+            borderRadius: BorderRadius.circular(_inputRadius),
           ),
         ),
       ),
     ),
-    outlinedButtonTheme: const OutlinedButtonThemeData(
+    outlinedButtonTheme: OutlinedButtonThemeData(
       style: ButtonStyle(
+        side: const WidgetStatePropertyAll(BorderSide(color: borderDark)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: fontFamily,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(
-              Radius.circular(_inputRadius),
-            ),
+            borderRadius: BorderRadius.circular(_inputRadius),
           ),
         ),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(
-      backgroundColor: surfaceDark,
-      contentTextStyle: TextStyle(color: primaryTextDark),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: secondarySurfaceDark,
+      contentTextStyle: const TextStyle(
+        fontFamily: fontFamily,
+        color: primaryTextDark,
+      ),
       actionTextColor: primaryDark,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: borderDark),
+      ),
     ),
   );
 }
