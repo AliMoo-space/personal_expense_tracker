@@ -72,19 +72,23 @@ abstract final class CategoryIcons {
   ];
 
   /// Colors offered in the category color picker (ARGB values).
+  /// Muted, harmonized with the Soft Minimal blue palette (decision
+  /// D1): blue / green / coral / amber / neutral families at reduced
+  /// saturation. Categories already stored keep their old colors;
+  /// only future picks use this set.
   static const List<int> pickerColors = <int>[
-    0xFFEF6C00,
-    0xFF1976D2,
-    0xFF7B1FA2,
-    0xFFC62828,
-    0xFF2E7D32,
-    0xFF00838F,
-    0xFFAD1457,
-    0xFF6D4C41,
-    0xFF455A64,
-    0xFF1B5E20,
-    0xFF00695C,
-    0xFF757575,
+    0xFF315F7D,
+    0xFF4E7FA0,
+    0xFF34866B,
+    0xFF6FA287,
+    0xFFD66C67,
+    0xFFD08A7E,
+    0xFFC18B43,
+    0xFFC9A86A,
+    0xFF8A7FA8,
+    0xFF7D8A94,
+    0xFF6B7F76,
+    0xFF9C8B7A,
   ];
 
   /// Icon for a payment method type.

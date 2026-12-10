@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/utils/app_dates.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
 import '../cubit/data_management_cubit.dart';
 import '../cubit/data_management_state.dart';
@@ -23,12 +25,11 @@ class DataManagementPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.dataManagementTitle)),
       body: BlocConsumer<DataManagementCubit, DataManagementState>(
-        listenWhen:
-            (DataManagementState previous, DataManagementState current) =>
-                previous.message != current.message ||
-                previous.error != current.error ||
-                (previous.pendingImport == null &&
-                    current.pendingImport != null),
+        listenWhen: (DataManagementState previous,
+                DataManagementState current) =>
+            previous.message != current.message ||
+            previous.error != current.error ||
+            (previous.pendingImport == null && current.pendingImport != null),
         listener: (BuildContext context, DataManagementState state) {
           if (state.message != null) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -36,8 +37,9 @@ class DataManagementPage extends StatelessWidget {
             );
             cubit.clearMessage();
           } else if (state.error != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(periodErrorMessage(l10n, state.error!))),
+            showErrorSnackBar(
+              context,
+              periodErrorMessage(l10n, state.error!),
             );
             cubit.clearMessage();
           } else if (state.pendingImport != null) {
@@ -129,13 +131,13 @@ class DataManagementPage extends StatelessWidget {
   }
 
   String _messageText(AppLocalizations l10n, String key) => switch (key) {
-    'dataManagementBackupSaved' => l10n.dataManagementBackupSaved,
-    'dataManagementBackupShared' => l10n.dataManagementBackupShared,
-    'dataManagementExported' => l10n.dataManagementExported,
-    'dataManagementImportDone' => l10n.dataManagementImportDone,
-    'dataManagementCleared' => l10n.dataManagementCleared,
-    _ => l10n.commonDone,
-  };
+        'dataManagementBackupSaved' => l10n.dataManagementBackupSaved,
+        'dataManagementBackupShared' => l10n.dataManagementBackupShared,
+        'dataManagementExported' => l10n.dataManagementExported,
+        'dataManagementImportDone' => l10n.dataManagementImportDone,
+        'dataManagementCleared' => l10n.dataManagementCleared,
+        _ => l10n.commonDone,
+      };
 
   /// Two-step wipe confirmation: the tile tap opens this dialog,
   /// which spells out exactly what is deleted and what survives;
@@ -188,9 +190,10 @@ class DataManagementPage extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
-        final exportedAt = DateFormat(
-          'yyyy-MM-dd HH:mm',
-        ).format(document.exportedAt);
+        final exportedAt = AppDates.format(
+          DateFormat('yyyy-MM-dd HH:mm'),
+          document.exportedAt,
+        );
         return AlertDialog(
           title: Text(l10n.dataManagementImportTitle),
           content: Column(

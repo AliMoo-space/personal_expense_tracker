@@ -1,9 +1,13 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
+import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../presentation/cubit/periods_cubit.dart';
 import '../cubit/periods_state.dart';
@@ -46,11 +50,8 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
       body: BlocListener<PeriodsCubit, PeriodsState>(
         listener: (BuildContext context, PeriodsState state) {
           if (state.errorCode != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(periodErrorMessage(l10n, state.errorCode!)),
-              ),
-            );
+            showErrorSnackBar(
+                context, periodErrorMessage(l10n, state.errorCode!));
             context.read<PeriodsCubit>().clearError();
           }
         },
@@ -65,15 +66,23 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
                 controller: _nameController,
                 decoration: InputDecoration(
                   labelText: l10n.periodName,
-                  border: const OutlineInputBorder(),
                 ),
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 16),
               ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                ),
                 title: Text(l10n.periodStartDate),
-                subtitle: Text(dateFormat.format(_startDate)),
-                trailing: const Icon(Icons.calendar_today_outlined),
+                subtitle: Text(AppDates.format(dateFormat, _startDate)),
+                trailing: Icon(
+                  Icons.calendar_today_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onTap: () async {
                   final picked = await showDatePicker(
                     context: context,
@@ -91,13 +100,19 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _openingController,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
                 decoration: InputDecoration(
                   labelText: l10n.periodOpeningBalance,
-                  border: const OutlineInputBorder(),
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+                inputFormatters: const <TextInputFormatter>[
+                  DigitNormalizingFormatter(),
+                ],
                 validator: (String? value) {
                   final minor = Money.tryParseMajorToMinor(value ?? '');
                   if (minor == null) return l10n.errorTransactionAmountInvalid;
@@ -109,7 +124,6 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
                 controller: _notesController,
                 decoration: InputDecoration(
                   labelText: l10n.periodNotes,
-                  border: const OutlineInputBorder(),
                 ),
                 maxLines: 3,
               ),
@@ -121,10 +135,9 @@ class _StartFirstPeriodPageState extends State<StartFirstPeriodPage> {
                         ? null
                         : () async {
                             if (!_formKey.currentState!.validate()) return;
-                            final openingMinor =
-                                Money.tryParseMajorToMinor(
-                                  _openingController.text,
-                                )!;
+                            final openingMinor = Money.tryParseMajorToMinor(
+                              _openingController.text,
+                            )!;
                             final ok = await context
                                 .read<PeriodsCubit>()
                                 .startFirstPeriod(

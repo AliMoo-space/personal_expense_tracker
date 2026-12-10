@@ -1,75 +1,122 @@
 import 'package:material_ui/material_ui.dart';
 
-/// App theme — ledger palette from the frontend-design skill,
-/// revised after first real use (Dec 2026): the first palette was
-/// too washed-out in light mode and too close to pure black with
-/// neon-bright accents in dark mode.
+/// App theme — Soft Minimal blue palette (redesign Phase 2).
 ///
-/// Light: cleaner paper, white surfaces, and a deeper pine and
-/// brass so text and the balance figure have real contrast
-/// (pine on paper ≈ 7:1, brass on paper ≈ 3.8:1 — brass is only
-/// ever used for the one large balance figure).
+/// Blue is the brand color; green is used **only** for income /
+/// positive values; coral/red **only** for expenses / negative /
+/// over-budget; amber **only** for near-limit states.
 ///
-/// Dark: warm green-charcoal surfaces instead of pure black, with
-/// softened pine and brass (muted, never neon) and a warm off-white
-/// for text.
+/// Tokens (light / dark):
 ///
-/// Named tokens (light): `ink` #14211A (text), `paper` #F7F6F0
-/// (background), `pine` #0E5A40 (primary, money green), `brass`
-/// #966E1F (accent, used sparingly — the balance figure only),
-/// `coral` #A94A26 (expenses / over budget), `mist` #DCE0D6
-/// (hairlines and quiet surfaces). Dark variants keep the same
-/// roles on a warm green-charcoal ground.
+/// | Token | Light | Dark |
+/// |---|---|---|
+/// | Primary (blue) | `#315F7D` | `#78B5D8` |
+/// | Primary Soft | `#E7EFF4` | `#263D4D` |
+/// | Background | `#F7F5F0` | `#101A24` |
+/// | Surface | `#FFFFFF` | `#1B2935` |
+/// | Secondary Surface | `#F0F1EE` | `#243441` |
+/// | Primary Text | `#202B35` | `#EDF2F5` |
+/// | Secondary Text | `#78838B` | `#A4B1BB` |
+/// | Border | `#E5E7E5` | `#30404D` |
+/// | Income (green) | `#34866B` | `#65BD98` |
+/// | Expense (coral/red) | `#D66C67` | `#E7837D` |
+/// | Warning (amber) | `#C18B43` | `#E0B36B` |
+///
+/// Mapping into `ColorScheme`: `primary` = Primary,
+/// `primaryContainer` = Primary Soft, `surface` = Surface,
+/// `surfaceContainerHighest` = Secondary Surface, `onSurface` =
+/// Primary Text, `onSurfaceVariant` = Secondary Text,
+/// `outline`/`outlineVariant` = Border, `error` = Expense,
+/// `secondary` = Warning (near-limit status only).
+///
+/// Income has no `ColorScheme` slot (primary is now blue, not
+/// green), so it lives as a dedicated token — [income] / [incomeDark]
+/// — read through [incomeOf], which picks by brightness. Every place
+/// that used to read "income = primary" must use [incomeOf] instead;
+/// "expense = error" stays valid.
 ///
 /// Typography: one family — IBM Plex Sans Arabic (Arabic-first,
 /// covers Latin). Money figures use tabular figures so amounts
 /// align. Sentence case everywhere; no all-caps labels.
 ///
-/// The palette and font are applied app-wide through this theme;
-/// screens use hairlines and spacing, not identical cards.
+/// Component themes: inputs and buttons use a 16 px radius, dialogs
+/// 20 px. A soft shadow is used in light mode only (dialogs);
+/// dark mode is flat.
 abstract final class AppTheme {
-  /// Deep green-black: text on light.
-  static const Color ink = Color(0xFF14211A);
+  // Light tokens.
+  /// Brand blue on light.
+  static const Color primary = Color(0xFF315F7D);
 
-  /// Clean warm paper: background on light.
-  static const Color paper = Color(0xFFF7F6F0);
+  /// Soft blue tint on light (containers, selected states).
+  static const Color primarySoft = Color(0xFFE7EFF4);
 
-  /// Clean white: surfaces on light.
-  static const Color surfaceLight = Color(0xFFFFFFFF);
+  /// App background on light.
+  static const Color background = Color(0xFFF7F5F0);
 
-  /// Money green: primary on light.
-  static const Color pine = Color(0xFF0E5A40);
+  /// Surfaces on light.
+  static const Color surface = Color(0xFFFFFFFF);
 
-  /// Brass: accent, sparing — the balance figure only.
-  static const Color brass = Color(0xFF966E1F);
+  /// Quiet filled surfaces on light.
+  static const Color secondarySurface = Color(0xFFF0F1EE);
 
-  /// Expenses / over budget on light.
-  static const Color coral = Color(0xFFA94A26);
+  /// Primary text on light.
+  static const Color primaryText = Color(0xFF202B35);
 
-  /// Hairlines and quiet surfaces (light).
-  static const Color mist = Color(0xFFDCE0D6);
+  /// Secondary text on light.
+  static const Color secondaryText = Color(0xFF78838B);
 
-  /// Quiet filled surface on light (e.g. selected icon chips).
-  static const Color surfaceContainerLight = Color(0xFFEDEBE2);
+  /// Hairlines and input borders on light.
+  static const Color border = Color(0xFFE5E7E5);
 
-  /// Muted secondary text on light.
-  static const Color mutedLight = Color(0xFF5A6A60);
+  /// Income / positive / on-track on light.
+  static const Color income = Color(0xFF34866B);
 
-  /// Pine tint for primary containers on light.
-  static const Color pineContainerLight = Color(0xFFDCEDE3);
+  /// Expense / negative / over-budget on light.
+  static const Color expense = Color(0xFFD66C67);
 
-  // Dark variants (same roles, warm green-charcoal ground).
-  static const Color inkDark = Color(0xFF101B15);
-  static const Color surfaceDark = Color(0xFF17251D);
-  static const Color onSurfaceDark = Color(0xFFE8EEE9);
-  static const Color surfaceContainerDark = Color(0xFF223128);
-  static const Color mutedDark = Color(0xFF9DADA2);
-  static const Color pineDark = Color(0xFF63B184);
-  static const Color pineContainerDark = Color(0xFF1E3A2C);
-  static const Color onPineContainerDark = Color(0xFF9AD6B2);
-  static const Color brassDark = Color(0xFFD2AC59);
-  static const Color coralDark = Color(0xFFDE7A52);
-  static const Color mistDark = Color(0xFF2B3D32);
+  /// Near-limit warning on light.
+  static const Color warning = Color(0xFFC18B43);
+
+  // Dark tokens (same roles, cool blue-charcoal ground).
+  /// Brand blue on dark.
+  static const Color primaryDark = Color(0xFF78B5D8);
+
+  /// Soft blue tint on dark.
+  static const Color primarySoftDark = Color(0xFF263D4D);
+
+  /// App background on dark.
+  static const Color backgroundDark = Color(0xFF101A24);
+
+  /// Surfaces on dark.
+  static const Color surfaceDark = Color(0xFF1B2935);
+
+  /// Quiet filled surfaces on dark.
+  static const Color secondarySurfaceDark = Color(0xFF243441);
+
+  /// Primary text on dark.
+  static const Color primaryTextDark = Color(0xFFEDF2F5);
+
+  /// Secondary text on dark.
+  static const Color secondaryTextDark = Color(0xFFA4B1BB);
+
+  /// Hairlines and input borders on dark.
+  static const Color borderDark = Color(0xFF30404D);
+
+  /// Income / positive / on-track on dark.
+  static const Color incomeDark = Color(0xFF65BD98);
+
+  /// Expense / negative / over-budget on dark.
+  static const Color expenseDark = Color(0xFFE7837D);
+
+  /// Near-limit warning on dark.
+  static const Color warningDark = Color(0xFFE0B36B);
+
+  /// The income token for the current brightness: [income] in light
+  /// mode, [incomeDark] in dark mode.
+  static Color incomeOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? incomeDark
+      : income;
 
   static const String fontFamily = 'IBMPlexSansArabic';
 
@@ -78,31 +125,141 @@ abstract final class AppTheme {
     FontFeature.tabularFigures(),
   ];
 
+  static const double _inputRadius = 16;
+  static const double _dialogRadius = 20;
+
+  static InputDecorationTheme _inputDecorationTheme({
+    required Color borderColor,
+    required Color focusedColor,
+    required Color errorColor,
+  }) {
+    OutlineInputBorder borderFor(Color color, {double width = 1}) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_inputRadius),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return InputDecorationTheme(
+      border: borderFor(borderColor),
+      enabledBorder: borderFor(borderColor),
+      focusedBorder: borderFor(focusedColor, width: 1.5),
+      errorBorder: borderFor(errorColor),
+      focusedErrorBorder: borderFor(errorColor, width: 1.5),
+      disabledBorder: borderFor(borderColor),
+    );
+  }
+
   static final ThemeData light = ThemeData(
     useMaterial3: true,
     fontFamily: fontFamily,
     colorScheme: const ColorScheme.light(
-      primary: pine,
-      onPrimary: paper,
-      primaryContainer: pineContainerLight,
-      onPrimaryContainer: pine,
-      secondary: brass,
-      onSecondary: paper,
-      error: coral,
-      onError: paper,
-      surface: surfaceLight,
-      onSurface: ink,
-      onSurfaceVariant: mutedLight,
-      surfaceContainerHighest: surfaceContainerLight,
-      outline: mist,
-      outlineVariant: mist,
+      primary: primary,
+      onPrimary: surface,
+      primaryContainer: primarySoft,
+      onPrimaryContainer: primaryText,
+      secondary: warning,
+      onSecondary: primaryText,
+      error: expense,
+      onError: surface,
+      surface: surface,
+      onSurface: primaryText,
+      onSurfaceVariant: secondaryText,
+      surfaceContainerHighest: secondarySurface,
+      outline: border,
+      outlineVariant: border,
     ),
-    scaffoldBackgroundColor: paper,
-    dividerColor: mist,
+    scaffoldBackgroundColor: background,
+    dividerColor: border,
     appBarTheme: const AppBarTheme(
       centerTitle: true,
-      backgroundColor: paper,
-      foregroundColor: ink,
+      backgroundColor: background,
+      foregroundColor: primaryText,
+    ),
+    inputDecorationTheme: _inputDecorationTheme(
+      borderColor: border,
+      focusedColor: primary,
+      errorColor: expense,
+    ),
+    dialogTheme: const DialogThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+      ),
+      backgroundColor: surface,
+      elevation: 6,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      indicatorColor: primarySoft,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? primary
+              : secondaryText,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => TextStyle(
+          color: states.contains(WidgetState.selected)
+              ? primary
+              : secondaryText,
+        ),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => states.contains(
+            WidgetState.selected,
+          )
+              ? primarySoft
+              : null,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => states.contains(
+            WidgetState.selected,
+          )
+              ? primaryText
+              : secondaryText,
+        ),
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_inputRadius),
+          ),
+        ),
+      ),
+    ),
+    chipTheme: const ChipThemeData(
+      selectedColor: primarySoft,
+      checkmarkColor: primary,
+      side: BorderSide(color: border),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_inputRadius)),
+      ),
+    ),
+    filledButtonTheme: const FilledButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(
+              Radius.circular(_inputRadius),
+            ),
+          ),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: const OutlinedButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(
+              Radius.circular(_inputRadius),
+            ),
+          ),
+        ),
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: surface,
+      contentTextStyle: TextStyle(color: primaryText),
+      actionTextColor: primary,
     ),
   );
 
@@ -110,27 +267,115 @@ abstract final class AppTheme {
     useMaterial3: true,
     fontFamily: fontFamily,
     colorScheme: const ColorScheme.dark(
-      primary: pineDark,
-      onPrimary: inkDark,
-      primaryContainer: pineContainerDark,
-      onPrimaryContainer: onPineContainerDark,
-      secondary: brassDark,
-      onSecondary: inkDark,
-      error: coralDark,
-      onError: inkDark,
+      primary: primaryDark,
+      onPrimary: backgroundDark,
+      primaryContainer: primarySoftDark,
+      onPrimaryContainer: primaryTextDark,
+      secondary: warningDark,
+      onSecondary: backgroundDark,
+      error: expenseDark,
+      onError: backgroundDark,
       surface: surfaceDark,
-      onSurface: onSurfaceDark,
-      onSurfaceVariant: mutedDark,
-      surfaceContainerHighest: surfaceContainerDark,
-      outline: mistDark,
-      outlineVariant: mistDark,
+      onSurface: primaryTextDark,
+      onSurfaceVariant: secondaryTextDark,
+      surfaceContainerHighest: secondarySurfaceDark,
+      outline: borderDark,
+      outlineVariant: borderDark,
     ),
-    scaffoldBackgroundColor: inkDark,
-    dividerColor: mistDark,
+    scaffoldBackgroundColor: backgroundDark,
+    dividerColor: borderDark,
     appBarTheme: const AppBarTheme(
       centerTitle: true,
-      backgroundColor: inkDark,
-      foregroundColor: onSurfaceDark,
+      backgroundColor: backgroundDark,
+      foregroundColor: primaryTextDark,
+    ),
+    inputDecorationTheme: _inputDecorationTheme(
+      borderColor: borderDark,
+      focusedColor: primaryDark,
+      errorColor: expenseDark,
+    ),
+    dialogTheme: const DialogThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_dialogRadius)),
+      ),
+      backgroundColor: surfaceDark,
+      // Dark mode is flat: no shadow.
+      elevation: 0,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      indicatorColor: primarySoftDark,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? primaryDark
+              : secondaryTextDark,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => TextStyle(
+          color: states.contains(WidgetState.selected)
+              ? primaryDark
+              : secondaryTextDark,
+        ),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => states.contains(
+            WidgetState.selected,
+          )
+              ? primarySoftDark
+              : null,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => states.contains(
+            WidgetState.selected,
+          )
+              ? primaryTextDark
+              : secondaryTextDark,
+        ),
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_inputRadius),
+          ),
+        ),
+      ),
+    ),
+    chipTheme: const ChipThemeData(
+      selectedColor: primarySoftDark,
+      checkmarkColor: primaryDark,
+      side: BorderSide(color: borderDark),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(_inputRadius)),
+      ),
+    ),
+    filledButtonTheme: const FilledButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(
+              Radius.circular(_inputRadius),
+            ),
+          ),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: const OutlinedButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(
+              Radius.circular(_inputRadius),
+            ),
+          ),
+        ),
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: surfaceDark,
+      contentTextStyle: TextStyle(color: primaryTextDark),
+      actionTextColor: primaryDark,
     ),
   );
 }

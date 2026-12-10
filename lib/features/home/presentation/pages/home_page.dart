@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/services/budget_math.dart';
@@ -28,8 +29,7 @@ import '../../../transactions/presentation/pages/add_edit_transaction_page.dart'
 import '../../../transactions/presentation/widgets/transaction_tile.dart';
 import '../../../transactions/presentation/pages/transaction_details_page.dart';
 
-/// Home dashboard (Phase 3, restyled in Phase 7, redesigned after
-/// first real use in Dec 2026).
+/// Home dashboard (Phase 3 redesign, Soft Minimal blue identity).
 ///
 /// Every number depends on the currently active financial period:
 /// total real balance (never zeroed by a reset), the period's income,
@@ -45,9 +45,14 @@ import '../../../transactions/presentation/pages/transaction_details_page.dart';
 /// (opening balance visible, invitation to add the first
 /// transaction) instead of an empty chart and list.
 ///
-/// Layout follows the frontend-design direction: the balance is the
-/// one big figure (brass, tabular figures); sections are separated by
-/// hairlines and spacing, not identical cards.
+/// Hierarchy, top to bottom (REDESIGN_PLAN §3): in-body header (app
+/// name + time-based greeting + "ملخص أموالك", no AppBar, no
+/// notification icon — none exists), the Actual Balance hero on a
+/// Primary Soft surface (blue treatment, never green/brass), a quiet
+/// income/expense row, the current-period card (the only card-like
+/// surface), budget strip, savings row, spending chart, top expense
+/// categories, and recent transactions. Same Cubits, same data flow,
+/// same navigation callbacks as before — layout and styling only.
 class HomePage extends StatelessWidget {
   const HomePage({super.key, this.onViewAllTransactions, this.onViewBudgets});
 
@@ -67,7 +72,6 @@ class HomePage extends StatelessWidget {
         .state
         .currencyCode;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.homeTitle)),
       body: BlocBuilder<PeriodsCubit, PeriodsState>(
         builder: (BuildContext context, PeriodsState state) {
           final txCubit = context.watch<TransactionsCubit>();
@@ -78,20 +82,33 @@ class HomePage extends StatelessWidget {
           final active = overview.activePeriod;
           final summary = overview.activeSummary;
           if (active == null || summary == null) {
-            return EmptyState(
-              icon: Icons.account_balance_wallet_outlined,
-              title: l10n.homeWelcomeTitle,
-              body: l10n.homeWelcomeBody,
-              action: FilledButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const StartFirstPeriodPage(),
-                  ),
-                ),
-                icon: const Icon(Icons.play_arrow_outlined),
-                label: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(l10n.homeStartPeriodButton),
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _HomeHeader(l10n: l10n),
+                    Expanded(
+                      child: EmptyState(
+                        icon: Icons.account_balance_wallet_outlined,
+                        title: l10n.homeWelcomeTitle,
+                        body: l10n.homeWelcomeBody,
+                        action: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const StartFirstPeriodPage(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.play_arrow_outlined),
+                          label: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Text(l10n.homeStartPeriodButton),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -113,70 +130,213 @@ class HomePage extends StatelessWidget {
           final recent = txCubit.recentForPeriod(active.id);
           final hasExpenses = bars.any((b) => b.totalMinor > 0);
           final range = active.endDate == null
-              ? '${dateFormat.format(active.startDate)} — '
+              ? '${AppDates.format(dateFormat, active.startDate)} — '
                     '${l10n.periodOpenEnded}'
-              : '${dateFormat.format(active.startDate)} — '
-                    '${dateFormat.format(active.endDate!)}';
-          final brass = Theme.of(context).colorScheme.secondary;
+              : '${AppDates.format(dateFormat, active.startDate)} — '
+                    '${AppDates.format(dateFormat, active.endDate!)}';
+          final theme = Theme.of(context);
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: <Widget>[
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    l10n.totalBalance,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    Money.format(
-                      overview.totalBalanceMinor,
+              _HomeHeader(l10n: l10n),
+              const SizedBox(height: 20),
+              // B. Actual Balance hero — the single most prominent
+              // element: Primary Soft surface, large tabular figure
+              // in Primary (blue). Deliberately separated from the
+              // period net below; no show/hide control exists.
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: theme.brightness == Brightness.light
+                      ? <BoxShadow>[
+                          BoxShadow(
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.08,
+                            ),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.actualBalance,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      Money.format(
+                        overview.totalBalanceMinor,
+                        currencyCode: currencyCode,
+                      ),
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // C. Income & expenses — one compact row of two quiet
+              // sections, visually subordinate to the hero.
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _IncomeExpenseCell(
+                        label: l10n.periodIncome,
+                        minor: summary.totalIncomeMinor,
+                        currencyCode: currencyCode,
+                        color: AppTheme.incomeOf(context),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      width: 1,
+                      height: 44,
+                      color: theme.dividerColor,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _IncomeExpenseCell(
+                        label: l10n.periodExpense,
+                        minor: summary.totalExpenseMinor,
+                        currencyCode: currencyCode,
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // D. Current financial period card — the only
+              // card-like surface on the screen (Secondary Surface,
+              // 20 px radius). No progress indicator: none exists
+              // for open-ended periods and none is added.
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                active.name,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                range,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Chip(
+                          label: Text(
+                            active.isActive
+                                ? l10n.periodActive
+                                : l10n.periodClosed,
+                          ),
+                          backgroundColor: active.isActive
+                              ? theme.colorScheme.primaryContainer
+                              : theme.colorScheme.surface,
+                          labelStyle: theme.textTheme.labelMedium?.copyWith(
+                            color: active.isActive
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _AmountRow(
+                      label: l10n.periodOpeningBalance,
+                      minor: summary.period.openingBalanceMinor,
                       currencyCode: currencyCode,
                     ),
-                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      color: brass,
-                      fontFeatures: AppTheme.tabularFigures,
+                    _AmountRow(
+                      label: l10n.periodIncome,
+                      minor: summary.totalIncomeMinor,
+                      currencyCode: currencyCode,
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    active.name,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(range),
-                  const SizedBox(height: 12),
-                  _AmountRow(
-                    label: l10n.periodOpeningBalance,
-                    minor: summary.period.openingBalanceMinor,
-                    currencyCode: currencyCode,
-                  ),
-                  _AmountRow(
-                    label: l10n.periodIncome,
-                    minor: summary.totalIncomeMinor,
-                    currencyCode: currencyCode,
-                  ),
-                  _AmountRow(
-                    label: l10n.periodExpense,
-                    minor: summary.totalExpenseMinor,
-                    currencyCode: currencyCode,
-                  ),
-                  const Divider(),
-                  _AmountRow(
-                    label: l10n.periodNet,
-                    minor: summary.netMinor,
-                    currencyCode: currencyCode,
-                    bold: true,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${l10n.periodTransactionCount}: '
-                    '${summary.transactionCount}',
-                  ),
-                ],
+                    _AmountRow(
+                      label: l10n.periodExpense,
+                      minor: summary.totalExpenseMinor,
+                      currencyCode: currencyCode,
+                    ),
+                    const Divider(),
+                    _AmountRow(
+                      label: l10n.periodNet,
+                      minor: summary.netMinor,
+                      currencyCode: currencyCode,
+                      bold: true,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${l10n.periodTransactionCount}: '
+                      '${summary.transactionCount}',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Primary action + quiet text action on one row
+                    // where they fit. At 360 px the two full Arabic
+                    // labels (reset ≈ 318 px, history ≈ 274 px) do
+                    // not fit side by side in 296 px, so they wrap
+                    // to two lines instead of clipping or truncating.
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ResetPeriodPage(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.restart_alt_outlined),
+                          label: Text(l10n.homeResetButton),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PeriodsPage(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.history_outlined),
+                          label: Text(l10n.homeHistoryButton),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-              const Divider(height: 1),
               const SizedBox(height: 16),
               BlocBuilder<BudgetsCubit, BudgetsState>(
                 builder: (BuildContext context, BudgetsState budgetsState) {
@@ -186,12 +346,14 @@ class HomePage extends StatelessWidget {
                     return const SizedBox.shrink();
                   }
                   final percent = (overall.usageRatio * 100).round();
+                  // Near-limit maps to Warning, which is
+                  // colorScheme.secondary in the new system.
                   final color = switch (overall.status) {
                     BudgetStatus.overLimit =>
                       Theme.of(context).colorScheme.error,
-                    BudgetStatus.nearLimit => brass,
-                    BudgetStatus.onTrack =>
-                      Theme.of(context).colorScheme.primary,
+                    BudgetStatus.nearLimit =>
+                      Theme.of(context).colorScheme.secondary,
+                    BudgetStatus.onTrack => AppTheme.incomeOf(context),
                   };
                   return Column(
                     children: <Widget>[
@@ -245,9 +407,7 @@ class HomePage extends StatelessWidget {
                       if (savingsState.goals.isEmpty) {
                         return const SizedBox.shrink();
                       }
-                      final pine = Theme.of(
-                        context,
-                      ).colorScheme.primary;
+                      final income = AppTheme.incomeOf(context);
                       return Column(
                         children: <Widget>[
                           InkWell(
@@ -260,7 +420,7 @@ class HomePage extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(vertical: 4),
                               child: Row(
                                 children: <Widget>[
-                                  Icon(Icons.savings_outlined, color: pine),
+                                  Icon(Icons.savings_outlined, color: income),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
@@ -279,7 +439,7 @@ class HomePage extends StatelessWidget {
                                         .textTheme
                                         .titleMedium
                                         ?.copyWith(
-                                          color: pine,
+                                          color: income,
                                           fontFeatures:
                                               AppTheme.tabularFigures,
                                         ),
@@ -366,29 +526,95 @@ class HomePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
               ],
-              FilledButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ResetPeriodPage(),
-                  ),
-                ),
-                icon: const Icon(Icons.restart_alt_outlined),
-                label: Text(l10n.homeResetButton),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PeriodsPage(),
-                  ),
-                ),
-                icon: const Icon(Icons.history_outlined),
-                label: Text(l10n.homeHistoryButton),
-              ),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// A. In-body header replacing the plain Home AppBar (decision D4):
+/// app name, a time-based greeting from the device clock (decision
+/// D2 — morning before noon, evening from noon), and the page title
+/// "ملخص أموالك". No notification icon: none is supported.
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader({required this.l10n});
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final greeting = DateTime.now().hour < 12
+        ? l10n.homeGreetingMorning
+        : l10n.homeGreetingEvening;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          l10n.appTitle,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          greeting,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          l10n.homeSummaryTitle,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One quiet half of the income/expense row (C): label + tabular
+/// amount in the Income/Expense token, subordinate to the hero.
+class _IncomeExpenseCell extends StatelessWidget {
+  const _IncomeExpenseCell({
+    required this.label,
+    required this.minor,
+    required this.currencyCode,
+    required this.color,
+  });
+
+  final String label;
+  final int minor;
+  final String currencyCode;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          label,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          Money.format(minor, currencyCode: currencyCode),
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: color,
+            fontWeight: FontWeight.bold,
+            fontFeatures: AppTheme.tabularFigures,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -578,6 +804,9 @@ class _CategoryExpenseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    // The stored category color drives the row, at reduced emphasis
+    // (muted bar, quiet percentage) — no colorful cards.
     final color = Color(entry.category.color);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -595,19 +824,25 @@ class _CategoryExpenseRow extends StatelessWidget {
               Expanded(child: Text(entry.category.name)),
               Text(
                 Money.format(entry.totalMinor, currencyCode: currencyCode),
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  fontFeatures: AppTheme.tabularFigures,
+                ),
               ),
               const SizedBox(width: 8),
-              Text('${(entry.share * 100).round()}%'),
+              Text(
+                '${(entry.share * 100).round()}%',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
           LinearProgressIndicator(
             value: entry.share,
-            backgroundColor: color.withValues(alpha: 0.15),
-            color: color,
+            backgroundColor: color.withValues(alpha: 0.12),
+            color: color.withValues(alpha: 0.7),
           ),
         ],
       ),

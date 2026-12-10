@@ -63,8 +63,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 'الرئيسية' appears twice: Home AppBar title + nav destination.
-    expect(find.text('الرئيسية'), findsNWidgets(2));
+    // 'الرئيسية' appears once now: the nav destination only — the
+    // Home AppBar was removed in the Phase 3 redesign (decision D4)
+    // in favor of the in-body header.
+    expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('المعاملات'), findsOneWidget);
     expect(find.text('الإحصائيات'), findsOneWidget);
     expect(find.text('الميزانيات'), findsOneWidget);

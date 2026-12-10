@@ -1,7 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/budget.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
@@ -16,11 +20,12 @@ import '../cubit/budgets_cubit.dart';
 Future<bool?> showBudgetFormDialog(
   BuildContext context, {
   Budget? existing,
-}) => showDialog<bool>(
-  context: context,
-  builder: (BuildContext dialogContext) =>
-      _BudgetFormDialog(existing: existing),
-);
+}) =>
+    showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) =>
+          _BudgetFormDialog(existing: existing),
+    );
 
 class _BudgetFormDialog extends StatefulWidget {
   const _BudgetFormDialog({this.existing});
@@ -63,9 +68,7 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
         final expenseCategories = state.expenseCategories;
         final selectedCategory = _categoryId == null
             ? null
-            : expenseCategories
-                  .where((c) => c.id == _categoryId)
-                  .firstOrNull;
+            : expenseCategories.where((c) => c.id == _categoryId).firstOrNull;
         return AlertDialog(
           title: Text(
             isEdit ? l10n.budgetsEditTitle : l10n.budgetsAddTitle,
@@ -85,7 +88,6 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
                     initialValue: _categoryId,
                     decoration: InputDecoration(
                       labelText: l10n.transactionCategory,
-                      border: const OutlineInputBorder(),
                     ),
                     items: <DropdownMenuItem<int?>>[
                       DropdownMenuItem<int?>(
@@ -104,13 +106,19 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _amountController,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                   decoration: InputDecoration(
                     labelText: l10n.budgetsLimit,
-                    border: const OutlineInputBorder(),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
+                  inputFormatters: const <TextInputFormatter>[
+                    DigitNormalizingFormatter(),
+                  ],
                   textInputAction: TextInputAction.done,
                   autofocus: true,
                 ),
@@ -128,12 +136,9 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
                   _amountController.text,
                 );
                 if (limitMinor == null || limitMinor <= 0) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        periodErrorMessage(l10n, 'budget_limit_invalid'),
-                      ),
-                    ),
+                  showErrorSnackBar(
+                    context,
+                    periodErrorMessage(l10n, 'budget_limit_invalid'),
                   );
                   return;
                 }
@@ -146,14 +151,11 @@ class _BudgetFormDialogState extends State<_BudgetFormDialog> {
                 if (ok) {
                   Navigator.of(context).pop(true);
                 } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        periodErrorMessage(
-                          l10n,
-                          cubit.state.errorCode ?? 'error_generic',
-                        ),
-                      ),
+                  showErrorSnackBar(
+                    context,
+                    periodErrorMessage(
+                      l10n,
+                      cubit.state.errorCode ?? 'error_generic',
                     ),
                   );
                 }

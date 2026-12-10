@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import 'digits.dart';
+
 /// Money helpers.
 ///
 /// All amounts are stored as integers in the currency's minor units
@@ -19,9 +21,10 @@ abstract final class Money {
 
   /// Parses a user-typed major-unit amount (e.g. `10000` or `10000.50`)
   /// into minor units. Returns null when the text is not a valid
-  /// non-negative number. Never throws on user input.
+  /// non-negative number. Never throws on user input. Eastern Arabic
+  /// and Persian digits are accepted (`١٢٣٤` parses as 1234).
   static int? tryParseMajorToMinor(String input) {
-    final normalized = input.trim().replaceAll(',', '.');
+    final normalized = Digits.normalize(input).trim().replaceAll(',', '.');
     if (normalized.isEmpty) return null;
     final value = double.tryParse(normalized);
     if (value == null || value < 0 || value.isNaN) return null;
@@ -29,7 +32,9 @@ abstract final class Money {
   }
 
   /// Formats minor units for display. Changing the display currency never
-  /// converts old values; it only changes how they are shown.
+  /// converts old values; it only changes how they are shown. Digits
+  /// are always Western (0-9), even with an Arabic locale — see
+  /// [Digits.normalize].
   static String format(
     int minor, {
     required String currencyCode,
@@ -40,6 +45,6 @@ abstract final class Money {
       decimalDigits: 2,
       locale: locale,
     );
-    return format.format(toMajor(minor));
+    return Digits.normalize(format.format(toMajor(minor)));
   }
 }

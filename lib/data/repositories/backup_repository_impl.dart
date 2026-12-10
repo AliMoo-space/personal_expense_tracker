@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/app_settings.dart' as domain_settings;
+import '../../core/utils/app_dates.dart';
 import '../../domain/entities/backup.dart';
 import '../../domain/repositories/backup_repository.dart';
 import '../../domain/repositories/settings_repository.dart';
@@ -295,7 +296,7 @@ class BackupRepositoryImpl implements BackupRepository {
           .map(
             (t) => <String>[
               '${t.id}',
-              dateFormat.format(t.date),
+              AppDates.format(dateFormat, t.date),
               t.time ?? '',
               t.type,
               t.title,
@@ -349,8 +350,8 @@ class BackupRepositoryImpl implements BackupRepository {
         return <String>[
           '${p.id}',
           p.name,
-          dateFormat.format(p.startDate),
-          p.endDate == null ? '' : dateFormat.format(p.endDate!),
+          AppDates.format(dateFormat, p.startDate),
+          p.endDate == null ? '' : AppDates.format(dateFormat, p.endDate!),
           p.status,
           '${p.openingBalance}',
           '$income',

@@ -2,7 +2,10 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/transaction.dart';
@@ -27,10 +30,7 @@ class TransactionDetailsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMMEEEEd(locale);
-    final currencyCode = context
-        .watch<SettingsCubit>()
-        .state
-        .currencyCode;
+    final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
     final category = context
         .watch<CategoriesCubit>()
         .state
@@ -40,15 +40,12 @@ class TransactionDetailsPage extends StatelessWidget {
     final paymentMethod = transaction.paymentMethodId == null
         ? null
         : context
-              .watch<PaymentMethodsCubit>()
-              .state
-              .methods
-              .where((m) => m.id == transaction.paymentMethodId)
-              .firstOrNull;
+            .watch<PaymentMethodsCubit>()
+            .state
+            .methods
+            .where((m) => m.id == transaction.paymentMethodId)
+            .firstOrNull;
     final isIncome = transaction.type == TransactionType.income;
-    final color = category == null
-        ? Theme.of(context).colorScheme.onSurfaceVariant
-        : Color(category.color);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.transactionDetailsTitle),
@@ -59,8 +56,7 @@ class TransactionDetailsPage extends StatelessWidget {
             onPressed: () async {
               final edited = await Navigator.of(context).push<bool>(
                 MaterialPageRoute<bool>(
-                  builder: (_) =>
-                      AddEditTransactionPage(existing: transaction),
+                  builder: (_) => AddEditTransactionPage(existing: transaction),
                 ),
               );
               if (edited == true && context.mounted) {
@@ -83,10 +79,12 @@ class TransactionDetailsPage extends StatelessWidget {
               children: <Widget>[
                 CircleAvatar(
                   radius: 32,
-                  backgroundColor: color.withValues(alpha: 0.15),
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer,
                   child: Icon(
                     CategoryIcons.fromName(category?.icon ?? 'circle'),
-                    color: color,
+                    color: Theme.of(context).colorScheme.primary,
                     size: 32,
                   ),
                 ),
@@ -101,11 +99,12 @@ class TransactionDetailsPage extends StatelessWidget {
                   '${isIncome ? '+' : '−'} '
                   '${Money.format(transaction.amountMinor, currencyCode: currencyCode)}',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isIncome
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.error,
-                  ),
+                        fontWeight: FontWeight.bold,
+                        color: isIncome
+                            ? AppTheme.incomeOf(context)
+                            : Theme.of(context).colorScheme.error,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                 ),
               ],
             ),
@@ -116,30 +115,43 @@ class TransactionDetailsPage extends StatelessWidget {
             value: isIncome
                 ? l10n.transactionsFilterIncome
                 : l10n.transactionsFilterExpense,
+            color: isIncome
+                ? AppTheme.incomeOf(context)
+                : Theme.of(context).colorScheme.error,
           ),
+          const Divider(height: 1),
           _Row(
             label: l10n.transactionCategory,
             value: category?.name ?? l10n.transactionUnknownCategory,
           ),
+          const Divider(height: 1),
           _Row(
             label: l10n.transactionDate,
-            value: dateFormat.format(transaction.date),
+            value: AppDates.format(dateFormat, transaction.date),
           ),
-          if (transaction.time != null)
+          const Divider(height: 1),
+          if (transaction.time != null) ...<Widget>[
             _Row(label: l10n.transactionTime, value: transaction.time!),
+            const Divider(height: 1),
+          ],
           _Row(
             label: l10n.transactionPaymentMethod,
-            value:
-                paymentMethod?.name ?? l10n.transactionPaymentMethodNone,
+            value: paymentMethod?.name ?? l10n.transactionPaymentMethodNone,
           ),
+          const Divider(height: 1),
           if (transaction.description != null &&
-              transaction.description!.isNotEmpty)
+              transaction.description!.isNotEmpty) ...<Widget>[
             _Row(
               label: l10n.transactionDescription,
               value: transaction.description!,
             ),
-          if (transaction.notes != null && transaction.notes!.isNotEmpty)
+            const Divider(height: 1),
+          ],
+          if (transaction.notes != null &&
+              transaction.notes!.isNotEmpty) ...<Widget>[
             _Row(label: l10n.transactionNotes, value: transaction.notes!),
+            const Divider(height: 1),
+          ],
         ],
       ),
     );
@@ -158,6 +170,10 @@ class TransactionDetailsPage extends StatelessWidget {
             child: Text(l10n.commonCancel),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.commonDelete),
           ),
@@ -172,15 +188,11 @@ class TransactionDetailsPage extends StatelessWidget {
     if (deleted) {
       Navigator.of(context).pop(true);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            periodErrorMessage(
-              l10n,
-              context.read<TransactionsCubit>().state.errorCode ??
-                  'error_generic',
-            ),
-          ),
+      showErrorSnackBar(
+        context,
+        periodErrorMessage(
+          l10n,
+          context.read<TransactionsCubit>().state.errorCode ?? 'error_generic',
         ),
       );
     }
@@ -188,10 +200,11 @@ class TransactionDetailsPage extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value});
+  const _Row({required this.label, required this.value, this.color});
 
   final String label;
   final String value;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -204,14 +217,17 @@ class _Row extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(width: 16),
           Flexible(
             child: Text(
               value,
-              style: Theme.of(context).textTheme.bodyLarge,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: color,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
               textAlign: TextAlign.end,
             ),
           ),

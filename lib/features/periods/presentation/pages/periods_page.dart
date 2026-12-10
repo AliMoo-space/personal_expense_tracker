@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/period_summary.dart';
 import '../../../budgets/presentation/cubit/budgets_cubit.dart';
@@ -26,10 +28,7 @@ class PeriodsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMd(locale);
-    final currencyCode = context
-        .watch<SettingsCubit>()
-        .state
-        .currencyCode;
+    final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.periodHistoryTitle)),
       body: BlocBuilder<PeriodsCubit, PeriodsState>(
@@ -81,9 +80,9 @@ class _PeriodTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final period = summary.period;
     final range = period.endDate == null
-        ? '${dateFormat.format(period.startDate)} — ${l10n.periodOpenEnded}'
-        : '${dateFormat.format(period.startDate)} — '
-              '${dateFormat.format(period.endDate!)}';
+        ? '${AppDates.format(dateFormat, period.startDate)} — ${l10n.periodOpenEnded}'
+        : '${AppDates.format(dateFormat, period.startDate)} — '
+            '${AppDates.format(dateFormat, period.endDate!)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -99,7 +98,18 @@ class _PeriodTile extends StatelessWidget {
             Chip(
               label: Text(
                 period.isActive ? l10n.periodActive : l10n.periodClosed,
+                style: TextStyle(
+                  color: period.isActive
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontWeight:
+                      period.isActive ? FontWeight.bold : FontWeight.normal,
+                ),
               ),
+              backgroundColor: period.isActive
+                  ? Theme.of(context).colorScheme.primaryContainer
+                  : Theme.of(context).colorScheme.surfaceContainerHighest,
+              side: BorderSide.none,
             ),
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert),
@@ -136,7 +146,12 @@ class _PeriodTile extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        Text(range),
+        Text(
+          range,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
         const SizedBox(height: 12),
         _Row(
           label: l10n.periodIncome,
@@ -144,6 +159,7 @@ class _PeriodTile extends StatelessWidget {
             summary.totalIncomeMinor,
             currencyCode: currencyCode,
           ),
+          color: AppTheme.incomeOf(context),
         ),
         _Row(
           label: l10n.periodExpense,
@@ -151,6 +167,7 @@ class _PeriodTile extends StatelessWidget {
             summary.totalExpenseMinor,
             currencyCode: currencyCode,
           ),
+          color: Theme.of(context).colorScheme.error,
         ),
         const Divider(),
         _Row(
@@ -164,12 +181,16 @@ class _PeriodTile extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           '${l10n.periodTransactionCount}: ${summary.transactionCount}',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
         ),
         const SizedBox(height: 12),
         const Divider(height: 1),
       ],
     );
   }
+
   /// Renames the period (name only — dates are never edited).
   Future<void> _renamePeriod(BuildContext context) async {
     final newName = await showRenamePeriodDialog(
@@ -245,6 +266,10 @@ class _PeriodTile extends StatelessWidget {
             child: Text(l10n.commonCancel),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.commonDelete),
           ),
@@ -284,26 +309,35 @@ class _PeriodTile extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value, this.bold = false});
+  const _Row({
+    required this.label,
+    required this.value,
+    this.bold = false,
+    this.color,
+  });
 
   final String label;
   final String value;
   final bool bold;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final style = bold
-        ? Theme.of(
-            context,
-          ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold)
-        : Theme.of(context).textTheme.bodyLarge;
+        ? Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              fontFeatures: AppTheme.tabularFigures,
+            )
+        : Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontFeatures: AppTheme.tabularFigures,
+            );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
+          Text(value, style: style?.copyWith(color: color)),
         ],
       ),
     );

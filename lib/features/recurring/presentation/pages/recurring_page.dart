@@ -2,8 +2,10 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/category.dart';
@@ -71,10 +73,7 @@ class RecurringPage extends StatelessWidget {
               ],
             );
           }
-          final categories = context
-              .watch<CategoriesCubit>()
-              .state
-              .categories;
+          final categories = context.watch<CategoriesCubit>().state.categories;
           final locale = Localizations.localeOf(context).languageCode;
           final dateFormat = DateFormat.yMMMd(locale);
           return ListView(
@@ -149,12 +148,11 @@ class _RuleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final category = categories
-        .where((c) => c.id == rule.categoryId)
-        .firstOrNull;
+    final category =
+        categories.where((c) => c.id == rule.categoryId).firstOrNull;
     final isIncome = rule.type == TransactionType.income;
     final amountColor = isIncome
-        ? Theme.of(context).colorScheme.primary
+        ? AppTheme.incomeOf(context)
         : Theme.of(context).colorScheme.error;
     final nextDue = RecurrenceRules.nextDueAfter(
       startDate: rule.startDate,
@@ -165,12 +163,11 @@ class _RuleRow extends StatelessWidget {
     );
     return InkWell(
       onTap: () async {
-        final result = await Navigator.of(context)
-            .push<GenerationResult?>(
-              MaterialPageRoute<GenerationResult?>(
-                builder: (_) => AddEditRecurringPage(existing: rule),
-              ),
-            );
+        final result = await Navigator.of(context).push<GenerationResult?>(
+          MaterialPageRoute<GenerationResult?>(
+            builder: (_) => AddEditRecurringPage(existing: rule),
+          ),
+        );
         if (result == null || !context.mounted) return;
         await RecurringPage._afterGeneration(context, result, l10n);
       },
@@ -201,13 +198,13 @@ class _RuleRow extends StatelessWidget {
                   Text(
                     '${_frequencyLabel(l10n, rule.frequency)} · '
                     '${l10n.recurringNextDue}: '
-                    '${nextDue == null ? l10n.recurringNoDue : dateFormat.format(nextDue)}',
+                    '${nextDue == null ? l10n.recurringNoDue : AppDates.format(dateFormat, nextDue)}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   if (rule.endDate != null)
                     Text(
                       '${l10n.recurringEndDate}: '
-                      '${dateFormat.format(rule.endDate!)}',
+                      '${AppDates.format(dateFormat, rule.endDate!)}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                 ],
@@ -220,10 +217,10 @@ class _RuleRow extends StatelessWidget {
                   '${isIncome ? '+' : '−'}'
                   '${Money.format(rule.amountMinor, currencyCode: currencyCode)}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: amountColor,
-                    fontWeight: FontWeight.bold,
-                    fontFeatures: AppTheme.tabularFigures,
-                  ),
+                        color: amountColor,
+                        fontWeight: FontWeight.bold,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                 ),
                 Switch(
                   value: rule.isActive,
@@ -232,14 +229,11 @@ class _RuleRow extends StatelessWidget {
                     final result = await cubit.setActive(rule.id, value);
                     if (!context.mounted || result == null) {
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              periodErrorMessage(
-                                l10n,
-                                cubit.state.errorCode ?? 'error_generic',
-                              ),
-                            ),
+                        showErrorSnackBar(
+                          context,
+                          periodErrorMessage(
+                            l10n,
+                            cubit.state.errorCode ?? 'error_generic',
                           ),
                         );
                       }
@@ -263,10 +257,11 @@ class _RuleRow extends StatelessWidget {
   String _frequencyLabel(
     AppLocalizations l10n,
     RecurrenceFrequency frequency,
-  ) => switch (frequency) {
-    RecurrenceFrequency.daily => l10n.recurringFrequencyDaily,
-    RecurrenceFrequency.weekly => l10n.recurringFrequencyWeekly,
-    RecurrenceFrequency.monthly => l10n.recurringFrequencyMonthly,
-    RecurrenceFrequency.yearly => l10n.recurringFrequencyYearly,
-  };
+  ) =>
+      switch (frequency) {
+        RecurrenceFrequency.daily => l10n.recurringFrequencyDaily,
+        RecurrenceFrequency.weekly => l10n.recurringFrequencyWeekly,
+        RecurrenceFrequency.monthly => l10n.recurringFrequencyMonthly,
+        RecurrenceFrequency.yearly => l10n.recurringFrequencyYearly,
+      };
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
 import 'package:personal_expense_tracker/data/repositories/period_repository_impl.dart';
 import 'package:personal_expense_tracker/data/repositories/transaction_repository_impl.dart';
@@ -128,5 +129,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('لا توجد بيانات للتحليل بعد'), findsOneWidget);
+  });
+
+  testWidgets(
+      'statistics summary row does not overflow on a 360x640 '
+      'phone screen', (WidgetTester tester) async {
+    db = await pumpTestApp(tester, seed: seedTwoPeriods);
+    addTearDown(() => tearDownTestApp(db));
+
+    await tester.tap(find.text('الإحصائيات'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // Scroll through the whole page: any overflow anywhere surfaces
+    // as a FlutterError on pump.
+    final list = find.byType(ListView).first;
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(list, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
   });
 }

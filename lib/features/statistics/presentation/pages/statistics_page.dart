@@ -26,7 +26,8 @@ import '../cubit/statistics_state.dart';
 /// Layout follows the frontend-design direction: the three summary
 /// figures sit in one ledger row, and every chart or comparison is a
 /// titled section separated by hairlines — no identical cards.
-/// Income is pine, expenses coral, from the theme.
+/// Income uses the income token, expenses the error token, from the
+/// theme.
 class StatisticsPage extends StatelessWidget {
   const StatisticsPage({super.key});
 
@@ -71,7 +72,7 @@ class StatisticsPage extends StatelessWidget {
             state.categories,
           );
           final comparison = state.comparison;
-          final pine = Theme.of(context).colorScheme.primary;
+          final income = AppTheme.incomeOf(context);
           final coral = Theme.of(context).colorScheme.error;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -80,7 +81,6 @@ class StatisticsPage extends StatelessWidget {
                 initialValue: state.selectedPeriodId,
                 decoration: InputDecoration(
                   labelText: l10n.transactionsFilterPeriod,
-                  border: const OutlineInputBorder(),
                 ),
                 items: <DropdownMenuItem<int>>[
                   for (final p in state.periods)
@@ -115,8 +115,8 @@ class StatisticsPage extends StatelessWidget {
                 selected: <TimeGranularity>{state.granularity},
                 onSelectionChanged: (Set<TimeGranularity> selected) {
                   context.read<StatisticsCubit>().setGranularity(
-                    selected.first,
-                  );
+                        selected.first,
+                      );
                 },
               ),
               const SizedBox(height: 16),
@@ -135,6 +135,7 @@ class StatisticsPage extends StatelessWidget {
                         label: l10n.periodIncome,
                         minor: summary.totalIncomeMinor,
                         currencyCode: currencyCode,
+                        color: income,
                       ),
                     ),
                     Expanded(
@@ -142,6 +143,7 @@ class StatisticsPage extends StatelessWidget {
                         label: l10n.periodExpense,
                         minor: summary.totalExpenseMinor,
                         currencyCode: currencyCode,
+                        color: coral,
                       ),
                     ),
                     Expanded(
@@ -149,6 +151,7 @@ class StatisticsPage extends StatelessWidget {
                         label: l10n.periodNet,
                         minor: summary.netMinor,
                         currencyCode: currencyCode,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
@@ -180,7 +183,7 @@ class StatisticsPage extends StatelessWidget {
                       Row(
                         children: <Widget>[
                           _LegendDot(
-                            color: pine,
+                            color: income,
                             label: l10n.periodIncome,
                           ),
                           const SizedBox(width: 16),
@@ -211,13 +214,15 @@ class StatisticsPage extends StatelessWidget {
                                       entry.totalMinor,
                                     ),
                                     color: Color(entry.category.color),
-                                    title:
-                                        '${(entry.share * 100).round()}%',
+                                    title: '${(entry.share * 100).round()}%',
                                     titleStyle: Theme.of(context)
                                         .textTheme
                                         .bodySmall
                                         ?.copyWith(
-                                          color: Colors.white,
+                                          color: _pieLabelColor(
+                                            context,
+                                            Color(entry.category.color),
+                                          ),
                                           fontWeight: FontWeight.bold,
                                         ),
                                   ),
@@ -275,8 +280,7 @@ class StatisticsPage extends StatelessWidget {
                           children: <Widget>[
                             _ComparisonRow(
                               label: l10n.periodIncome,
-                              currentMinor:
-                                  comparison.current.totalIncomeMinor,
+                              currentMinor: comparison.current.totalIncomeMinor,
                               deltaMinor: comparison.incomeDeltaMinor,
                               changeRatio: comparison.incomeChangeRatio,
                               currencyCode: currencyCode,
@@ -309,7 +313,9 @@ class StatisticsPage extends StatelessWidget {
                       averageDaily.round(),
                       currencyCode: currencyCode,
                     ),
-                    style: Theme.of(context).textTheme.headlineSmall
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineSmall
                         ?.copyWith(fontFeatures: AppTheme.tabularFigures),
                   ),
                 ),
@@ -322,8 +328,11 @@ class StatisticsPage extends StatelessWidget {
                             state.totalSavedMinor,
                             currencyCode: currencyCode,
                           ),
-                          style: Theme.of(context).textTheme.headlineSmall
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
                               ?.copyWith(
+                                color: income,
                                 fontFeatures: AppTheme.tabularFigures,
                               ),
                         )
@@ -339,34 +348,65 @@ class StatisticsPage extends StatelessWidget {
 }
 
 /// One figure of the summary ledger row: label above the amount.
+///
+/// The amount is wrapped in a scale-down [FittedBox] so the three
+/// figures never overflow on a 360 px screen, however long the
+/// formatted amounts are.
 class _StatFigure extends StatelessWidget {
   const _StatFigure({
     required this.label,
     required this.minor,
     required this.currencyCode,
+    required this.color,
   });
 
   final String label;
   final int minor;
   final String currencyCode;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 4),
         Text(
-          Money.format(minor, currencyCode: currencyCode),
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            fontFeatures: AppTheme.tabularFigures,
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            Money.format(minor, currencyCode: currencyCode),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                  fontFeatures: AppTheme.tabularFigures,
+                ),
           ),
         ),
       ],
     );
   }
+}
+
+/// Label color for a pie slice: dark text on light slices, light
+/// text on dark slices, picked from theme tokens so the `%` stays
+/// readable in both light and dark mode (the old hardcoded white
+/// was unreadable on light slices).
+Color _pieLabelColor(BuildContext context, Color slice) {
+  final scheme = Theme.of(context).colorScheme;
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  if (slice.computeLuminance() > 0.5) {
+    return isDark ? scheme.surface : scheme.onSurface;
+  }
+  return isDark ? scheme.onSurface : scheme.surface;
 }
 
 class _LegendDot extends StatelessWidget {
@@ -403,7 +443,7 @@ class _IncomeExpenseChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pine = Theme.of(context).colorScheme.primary;
+    final income = AppTheme.incomeOf(context);
     final coral = Theme.of(context).colorScheme.error;
     return BarChart(
       BarChartData(
@@ -415,7 +455,7 @@ class _IncomeExpenseChart extends StatelessWidget {
               barRods: <BarChartRodData>[
                 BarChartRodData(
                   toY: Money.toMajor(buckets[i].incomeMinor),
-                  color: pine,
+                  color: income,
                   width: 10,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(3),
@@ -465,24 +505,22 @@ class _IncomeExpenseChart extends StatelessWidget {
         borderData: FlBorderData(show: false),
         barTouchData: BarTouchData(
           touchTooltipData: BarTouchTooltipData(
-            getTooltipItem:
-                (
-                  BarChartGroupData group,
-                  int groupIndex,
-                  BarChartRodData rod,
-                  int rodIndex,
-                ) {
-                  final bucket = buckets[groupIndex];
-                  final amount = rodIndex == 0
-                      ? bucket.incomeMinor
-                      : bucket.expenseMinor;
-                  return BarTooltipItem(
-                    Money.format(amount, currencyCode: currencyCode),
-                    TextStyle(
-                      color: Theme.of(context).colorScheme.onInverseSurface,
-                    ),
-                  );
-                },
+            getTooltipItem: (
+              BarChartGroupData group,
+              int groupIndex,
+              BarChartRodData rod,
+              int rodIndex,
+            ) {
+              final bucket = buckets[groupIndex];
+              final amount =
+                  rodIndex == 0 ? bucket.incomeMinor : bucket.expenseMinor;
+              return BarTooltipItem(
+                Money.format(amount, currencyCode: currencyCode),
+                TextStyle(
+                  color: Theme.of(context).colorScheme.onInverseSurface,
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -514,13 +552,11 @@ class _ComparisonRow extends StatelessWidget {
             context,
           ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold)
         : Theme.of(context).textTheme.bodyLarge;
-    final deltaSign = deltaMinor > 0
-        ? '+'
-        : '';
+    final deltaSign = deltaMinor > 0 ? '+' : '';
     final deltaText = changeRatio == null
         ? '$deltaSign${Money.format(deltaMinor, currencyCode: currencyCode)}'
         : '$deltaSign${Money.format(deltaMinor, currencyCode: currencyCode)} '
-              '($deltaSign${(changeRatio! * 100).round()}%)';
+            '($deltaSign${(changeRatio! * 100).round()}%)';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(

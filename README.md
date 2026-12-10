@@ -209,6 +209,75 @@ over as the new period's opening balance.
     welcome screen). `flutter analyze` clean, `flutter test`
     219/219 passed (was 203/203 before this change).
 
+- **UI/UX redesign — Soft Minimal (done 2026-12-10):** full
+  UI-only redesign per `REDESIGN_PLAN.md` (approved by Ali with
+  decisions D1–D7 as proposed, plus mandatory D8). No financial
+  logic, schema, repository, navigation, or calculation was
+  touched.
+  - **New design system (Phase 2).** Blue brand palette replaces
+    the green ledger palette, centralized in `AppTheme`: light
+    Primary `#315F7D`, Primary Soft `#E7EFF4`, Background `#F7F5F0`,
+    Surface `#FFFFFF`, Secondary Surface `#F0F1EE`, Primary Text
+    `#202B35`, Secondary Text `#78838B`, Border `#E5E7E5`, Income
+    `#34866B`, Expense `#D66C67`, Warning `#C18B43`; dark Primary
+    `#78B5D8`, Primary Soft `#263D4D`, Background `#101A24`, Surface
+    `#1B2935`, Secondary Surface `#243441`, Primary Text `#EDF2F5`,
+    Secondary Text `#A4B1BB`, Border `#30404D`, Income `#65BD98`,
+    Expense `#E7837D`, Warning `#E0B36B`. Green is used only for
+    income/positive values, coral/red only for expenses/negative,
+    amber only for near-limit. Dedicated income token
+    (`AppTheme.income`/`incomeDark`, `AppTheme.incomeOf(context)`)
+    because primary is now blue. Component themes added:
+    inputs radius 16, dialogs radius 20, NavigationBar indicator
+    Primary Soft, chips/segmented selected Primary Soft, buttons
+    radius 16, SnackBar theme. Soft shadow in light mode only;
+    dark flat. IBM Plex Sans Arabic kept, tabular figures for
+    money. Category picker retuned to a muted harmonized set (D1);
+    stored category colors are unchanged.
+  - **Home Dashboard (Phase 3).** In-body header (app name +
+    time-based greeting + "ملخص أموالك") replaces the plain AppBar
+    (D4); Actual Balance hero on a Primary Soft surface, labelled
+    "الرصيد الفعلي" (D5), blue treatment; compact income/expense
+    row; period card (name, dates or "open-ended", status chip,
+    income/expense/net, transaction count) with no progress
+    indicator for open-ended periods (D7); restyled charts, top
+    categories, recent transactions; extended FAB kept (D6).
+    New l10n keys: `actualBalance`, `homeSummaryTitle`,
+    `homeGreetingMorning`, `homeGreetingEvening` (generated with
+    Flutter 3.50.2; the `material_ui` Arabic delegates block
+    survives regeneration — see the delegates note below).
+    Period actions use a `Wrap` so the two buttons stack instead
+    of clipping at 360px.
+  - **Remaining screens (Phase 4).** Same language on
+    Transactions (unified filter row), Add/Edit (shared
+    `TypeToggle`: selected side tinted Income/Expense — a
+    SegmentedButton cannot tint its two sides differently),
+    Categories, Statistics (overflow-safe summary row), Budgets,
+    Savings Goals, Recurring, Periods, Payment Methods, Settings,
+    Data Management, Start/Reset Period, Transaction Details, all
+    dialogs (radius 20) and error SnackBars (shared
+    `showErrorSnackBar`, Expense token). 31 inline
+    `OutlineInputBorder`s removed so the themed radius applies.
+  - **D8 — English digits everywhere.** Centralized in
+    `lib/core/utils/digits.dart`: `Digits.normalize` converts
+    Arabic-Indic (٠-٩) and Persian (۰-۹) digits to 0-9;
+    `DigitNormalizingFormatter` normalizes numeric input while
+    typing and on paste, preserving the cursor; `Money.format`
+    normalizes its output and `Money.tryParseMajorToMinor`
+    normalizes its input; every displayed date goes through
+    `AppDates.format`, which normalizes digits while keeping
+    Arabic month names and RTL layout. All 7 numeric fields use
+    the formatter. No values, calculations, or stored data
+    changed. The only un-normalized time display is the
+    framework's own time-picker dialog (`MaterialLocalizations`).
+    Acceptance tests in `test/core/utils/digits_test.dart`
+    (typing `١٢٣٤` → `1234`, pasting `۱۲۳۴` → `1234`, Arabic UI
+    with English digits).
+  - Verified D1–D8 one by one (see plan §7 + this section);
+    `flutter analyze` clean, `flutter test` 235/235 passed (was
+    219/219 before the redesign; +13 D8 tests, +2 home tests, +1
+    statistics overflow test).
+
 ## Definition of Done
 
 The 15 items of §21, checked one by one against the real app

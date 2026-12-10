@@ -1,9 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/savings_goal.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
@@ -30,11 +35,12 @@ const List<String> _goalIcons = <String>[
 Future<bool?> showSavingsGoalFormDialog(
   BuildContext context, {
   SavingsGoal? existing,
-}) => showDialog<bool>(
-  context: context,
-  builder: (BuildContext dialogContext) =>
-      _SavingsGoalFormDialog(existing: existing),
-);
+}) =>
+    showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) =>
+          _SavingsGoalFormDialog(existing: existing),
+    );
 
 class _SavingsGoalFormDialog extends StatefulWidget {
   const _SavingsGoalFormDialog({this.existing});
@@ -42,8 +48,7 @@ class _SavingsGoalFormDialog extends StatefulWidget {
   final SavingsGoal? existing;
 
   @override
-  State<_SavingsGoalFormDialog> createState() =>
-      _SavingsGoalFormDialogState();
+  State<_SavingsGoalFormDialog> createState() => _SavingsGoalFormDialogState();
 }
 
 class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
@@ -79,7 +84,7 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMd(locale);
     final isEdit = widget.existing != null;
-    final pine = Theme.of(context).colorScheme.primary;
+    final primary = Theme.of(context).colorScheme.primary;
     return AlertDialog(
       title: Text(isEdit ? l10n.savingsEditTitle : l10n.savingsAddTitle),
       content: SingleChildScrollView(
@@ -91,7 +96,6 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
               controller: _nameController,
               decoration: InputDecoration(
                 labelText: l10n.savingsName,
-                border: const OutlineInputBorder(),
               ),
               textInputAction: TextInputAction.next,
               autofocus: true,
@@ -99,13 +103,19 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _targetController,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
               decoration: InputDecoration(
                 labelText: l10n.savingsTarget,
-                border: const OutlineInputBorder(),
               ),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
+              inputFormatters: const <TextInputFormatter>[
+                DigitNormalizingFormatter(),
+              ],
               textInputAction: TextInputAction.done,
             ),
             const SizedBox(height: 16),
@@ -115,7 +125,7 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
               subtitle: Text(
                 _targetDate == null
                     ? l10n.savingsTargetDateNone
-                    : dateFormat.format(_targetDate!),
+                    : AppDates.format(dateFormat, _targetDate!),
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -124,16 +134,14 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
                     IconButton(
                       icon: const Icon(Icons.clear),
                       tooltip: l10n.savingsTargetDateNone,
-                      onPressed: () =>
-                          setState(() => _targetDate = null),
+                      onPressed: () => setState(() => _targetDate = null),
                     ),
                   IconButton(
                     icon: const Icon(Icons.calendar_month_outlined),
                     onPressed: () async {
                       final picked = await showDatePicker(
                         context: context,
-                        initialDate:
-                            _targetDate ?? DateTime.now(),
+                        initialDate: _targetDate ?? DateTime.now(),
                         firstDate: DateTime.now().subtract(
                           const Duration(days: 365 * 5),
                         ),
@@ -157,11 +165,11 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
                   IconButton(
                     icon: Icon(CategoryIcons.fromName(iconName)),
                     color: _icon == iconName
-                        ? Theme.of(context).colorScheme.onPrimary
-                        : pine,
+                        ? Theme.of(context).colorScheme.primary
+                        : primary,
                     style: IconButton.styleFrom(
                       backgroundColor: _icon == iconName
-                          ? pine
+                          ? Theme.of(context).colorScheme.primaryContainer
                           : Theme.of(
                               context,
                             ).colorScheme.surfaceContainerHighest,
@@ -182,12 +190,9 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
           onPressed: () async {
             final name = _nameController.text.trim();
             if (name.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(l10n, 'savings_name_required'),
-                  ),
-                ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(l10n, 'savings_name_required'),
               );
               return;
             }
@@ -195,12 +200,9 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
               _targetController.text,
             );
             if (targetMinor == null || targetMinor <= 0) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(l10n, 'savings_target_invalid'),
-                  ),
-                ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(l10n, 'savings_target_invalid'),
               );
               return;
             }
@@ -223,14 +225,11 @@ class _SavingsGoalFormDialogState extends State<_SavingsGoalFormDialog> {
             if (ok) {
               Navigator.of(context).pop(true);
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(
-                      l10n,
-                      cubit.state.errorCode ?? 'error_generic',
-                    ),
-                  ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(
+                  l10n,
+                  cubit.state.errorCode ?? 'error_generic',
                 ),
               );
             }

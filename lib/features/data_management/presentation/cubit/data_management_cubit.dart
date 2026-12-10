@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../data/services/backup_file_service.dart';
 import '../../../../domain/repositories/backup_repository.dart';
 import '../../../../domain/services/backup_codec.dart';
@@ -25,7 +26,7 @@ class DataManagementCubit extends Cubit<DataManagementState> {
   final BackupFileService _fileService;
 
   String get backupFileName =>
-      'expense-tracker-backup-${DateFormat('yyyyMMdd-HHmmss').format(DateTime.now())}.json';
+      'expense-tracker-backup-${AppDates.format(DateFormat('yyyyMMdd-HHmmss'), DateTime.now())}.json';
 
   Future<void> exportBackup() async {
     emit(state.copyWith(isBusy: true, clearMessage: true, clearError: true));
@@ -66,7 +67,7 @@ class DataManagementCubit extends Cubit<DataManagementState> {
   Future<void> exportTransactionsCsv() async {
     await _exportCsv(
       fileName:
-          'expense-tracker-transactions-${DateFormat('yyyyMMdd-HHmmss').format(DateTime.now())}.csv',
+          'expense-tracker-transactions-${AppDates.format(DateFormat('yyyyMMdd-HHmmss'), DateTime.now())}.csv',
       content: () => _repository.exportTransactionsCsv(),
     );
   }
@@ -74,7 +75,7 @@ class DataManagementCubit extends Cubit<DataManagementState> {
   Future<void> exportPeriodsCsv() async {
     await _exportCsv(
       fileName:
-          'expense-tracker-periods-${DateFormat('yyyyMMdd-HHmmss').format(DateTime.now())}.csv',
+          'expense-tracker-periods-${AppDates.format(DateFormat('yyyyMMdd-HHmmss'), DateTime.now())}.csv',
       content: () => _repository.exportPeriodsCsv(),
     );
   }

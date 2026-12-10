@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../core/utils/category_icons.dart';
 import '../../../../domain/entities/category.dart';
@@ -28,11 +29,8 @@ class CategoriesPage extends StatelessWidget {
       body: BlocListener<CategoriesCubit, CategoriesState>(
         listener: (BuildContext context, CategoriesState state) {
           if (state.errorCode != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(periodErrorMessage(l10n, state.errorCode!)),
-              ),
-            );
+            showErrorSnackBar(
+                context, periodErrorMessage(l10n, state.errorCode!));
             context.read<CategoriesCubit>().clearError();
           }
         },
@@ -122,16 +120,17 @@ class _Section extends StatelessWidget {
                 ),
               ),
               TextButton.icon(
-                onPressed: () =>
-                    showCategoryFormDialog(context, type: type),
+                onPressed: () => showCategoryFormDialog(context, type: type),
                 icon: const Icon(Icons.add, size: 18),
                 label: Text(l10n.commonAdd),
               ),
             ],
           ),
         ),
-        for (final category in categories)
+        for (final category in categories) ...<Widget>[
           _CategoryRow(category: category),
+          const Divider(height: 1),
+        ],
       ],
     );
   }
@@ -154,13 +153,13 @@ class _CategoryRow extends StatelessWidget {
         .length;
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.15),
+        backgroundColor: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHighest,
         child: Icon(CategoryIcons.fromName(category.icon), color: color),
       ),
       title: Text(category.name),
-      subtitle: usedBy == 0
-          ? null
-          : Text(l10n.categoriesUsedBy(usedBy)),
+      subtitle: usedBy == 0 ? null : Text(l10n.categoriesUsedBy(usedBy)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -224,49 +223,52 @@ class _CategoryRow extends StatelessWidget {
       builder: (BuildContext dialogContext) => StatefulBuilder(
         builder: (BuildContext context, StateSetter setDialogState) =>
             AlertDialog(
-              title: Text(l10n.categoriesDeleteTitle),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    usedBy > 0
-                        ? l10n.categoriesDeleteWithTransactions(usedBy)
-                        : l10n.categoriesDeleteBody,
-                  ),
-                  if (usedBy > 0) ...<Widget>[
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<int>(
-                      key: ValueKey<int?>(moveToId),
-                      initialValue: moveToId,
-                      decoration: InputDecoration(
-                        labelText: l10n.categoriesMoveTo,
-                        border: const OutlineInputBorder(),
-                      ),
-                      items: <DropdownMenuItem<int>>[
-                        for (final target in targets)
-                          DropdownMenuItem<int>(
-                            value: target.id,
-                            child: Text(target.name),
-                          ),
-                      ],
-                      onChanged: (int? value) =>
-                          setDialogState(() => moveToId = value),
-                    ),
-                  ],
-                ],
+          title: Text(l10n.categoriesDeleteTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                usedBy > 0
+                    ? l10n.categoriesDeleteWithTransactions(usedBy)
+                    : l10n.categoriesDeleteBody,
               ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: Text(l10n.commonCancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(true),
-                  child: Text(l10n.commonDelete),
+              if (usedBy > 0) ...<Widget>[
+                const SizedBox(height: 16),
+                DropdownButtonFormField<int>(
+                  key: ValueKey<int?>(moveToId),
+                  initialValue: moveToId,
+                  decoration: InputDecoration(
+                    labelText: l10n.categoriesMoveTo,
+                  ),
+                  items: <DropdownMenuItem<int>>[
+                    for (final target in targets)
+                      DropdownMenuItem<int>(
+                        value: target.id,
+                        child: Text(target.name),
+                      ),
+                  ],
+                  onChanged: (int? value) =>
+                      setDialogState(() => moveToId = value),
                 ),
               ],
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
             ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.commonDelete),
+            ),
+          ],
+        ),
       ),
     );
     if (confirmed != true || !context.mounted) return;

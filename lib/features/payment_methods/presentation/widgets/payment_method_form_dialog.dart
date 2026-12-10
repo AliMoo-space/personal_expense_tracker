@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../domain/entities/payment_method.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
@@ -13,12 +14,13 @@ import '../cubit/payment_methods_cubit.dart';
 Future<bool?> showPaymentMethodFormDialog(
   BuildContext context, {
   PaymentMethod? existing,
-}) => showDialog<bool>(
-  context: context,
-  builder: (BuildContext dialogContext) => _PaymentMethodFormDialog(
-    existing: existing,
-  ),
-);
+}) =>
+    showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => _PaymentMethodFormDialog(
+        existing: existing,
+      ),
+    );
 
 class _PaymentMethodFormDialog extends StatefulWidget {
   const _PaymentMethodFormDialog({this.existing});
@@ -62,7 +64,6 @@ class _PaymentMethodFormDialogState extends State<_PaymentMethodFormDialog> {
             controller: _nameController,
             decoration: InputDecoration(
               labelText: l10n.paymentMethodsName,
-              border: const OutlineInputBorder(),
             ),
             autofocus: true,
           ),
@@ -72,7 +73,6 @@ class _PaymentMethodFormDialogState extends State<_PaymentMethodFormDialog> {
             initialValue: _type,
             decoration: InputDecoration(
               labelText: l10n.paymentMethodsType,
-              border: const OutlineInputBorder(),
             ),
             items: <DropdownMenuItem<PaymentMethodType>>[
               for (final t in PaymentMethodType.values)
@@ -98,14 +98,11 @@ class _PaymentMethodFormDialogState extends State<_PaymentMethodFormDialog> {
           onPressed: () async {
             final name = _nameController.text.trim();
             if (name.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(
-                      l10n,
-                      'payment_method_name_required',
-                    ),
-                  ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(
+                  l10n,
+                  'payment_method_name_required',
                 ),
               );
               return;
@@ -122,14 +119,11 @@ class _PaymentMethodFormDialogState extends State<_PaymentMethodFormDialog> {
             if (ok) {
               Navigator.of(context).pop(true);
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(
-                      l10n,
-                      cubit.state.errorCode ?? 'error_generic',
-                    ),
-                  ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(
+                  l10n,
+                  cubit.state.errorCode ?? 'error_generic',
                 ),
               );
             }
@@ -145,11 +139,12 @@ class _PaymentMethodFormDialogState extends State<_PaymentMethodFormDialog> {
 String paymentMethodTypeLabel(
   AppLocalizations l10n,
   PaymentMethodType type,
-) => switch (type) {
-  PaymentMethodType.cash => l10n.paymentMethodsTypeCash,
-  PaymentMethodType.bank => l10n.paymentMethodsTypeBank,
-  PaymentMethodType.credit => l10n.paymentMethodsTypeCredit,
-  PaymentMethodType.debit => l10n.paymentMethodsTypeDebit,
-  PaymentMethodType.wallet => l10n.paymentMethodsTypeWallet,
-  PaymentMethodType.other => l10n.paymentMethodsTypeOther,
-};
+) =>
+    switch (type) {
+      PaymentMethodType.cash => l10n.paymentMethodsTypeCash,
+      PaymentMethodType.bank => l10n.paymentMethodsTypeBank,
+      PaymentMethodType.credit => l10n.paymentMethodsTypeCredit,
+      PaymentMethodType.debit => l10n.paymentMethodsTypeDebit,
+      PaymentMethodType.wallet => l10n.paymentMethodsTypeWallet,
+      PaymentMethodType.other => l10n.paymentMethodsTypeOther,
+    };

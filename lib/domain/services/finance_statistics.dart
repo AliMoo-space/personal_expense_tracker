@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/utils/app_dates.dart';
+import '../../core/utils/digits.dart';
 import '../entities/period_summary.dart';
 import '../entities/transaction.dart';
 
@@ -240,9 +241,12 @@ abstract final class FinanceStatistics {
       case TimeGranularity.weekly:
         return '${bucketStart.day}/${bucketStart.month}';
       case TimeGranularity.monthly:
+        // Labels are normalized to Western digits via Digits: with an
+        // Arabic locale the `yy` year would otherwise render in
+        // Eastern Arabic digits.
         return spansYears
-            ? DateFormat('MMM yy', locale).format(bucketStart)
-            : DateFormat('MMM', locale).format(bucketStart);
+            ? Digits.formatDate(DateFormat('MMM yy', locale), bucketStart)
+            : Digits.formatDate(DateFormat('MMM', locale), bucketStart);
       case TimeGranularity.yearly:
         return '${bucketStart.year}';
     }

@@ -9,6 +9,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get actualBalance => 'Actual balance';
+
+  @override
   String get appLockBody => 'Authenticate to see your data.';
 
   @override
@@ -431,6 +434,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeExpensesChart => 'Expenses';
 
   @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
   String get homeHistoryButton => 'Financial history';
 
   @override
@@ -449,7 +458,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStartPeriodButton => 'Start your first financial period';
 
   @override
-  String get homeTitle => 'Home';
+  String get homeSummaryTitle => 'Money summary';
 
   @override
   String get homeViewAll => 'View all';
@@ -929,9 +938,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeSystem => 'System';
-
-  @override
-  String get totalBalance => 'Total balance';
 
   @override
   String get transactionAddCategory => 'New category';

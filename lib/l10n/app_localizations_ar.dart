@@ -9,6 +9,9 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get actualBalance => 'الرصيد الفعلي';
+
+  @override
   String get appLockBody => 'تحقق من هويتك لعرض بياناتك.';
 
   @override
@@ -425,6 +428,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeExpensesChart => 'المصروفات';
 
   @override
+  String get homeGreetingEvening => 'مساء الخير';
+
+  @override
+  String get homeGreetingMorning => 'صباح الخير';
+
+  @override
   String get homeHistoryButton => 'الدورات السابقة';
 
   @override
@@ -443,7 +452,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeStartPeriodButton => 'ابدأ دورتك المالية الأولى';
 
   @override
-  String get homeTitle => 'الرئيسية';
+  String get homeSummaryTitle => 'ملخص أموالك';
 
   @override
   String get homeViewAll => 'عرض الكل';
@@ -922,9 +931,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeSystem => 'حسب النظام';
-
-  @override
-  String get totalBalance => 'الرصيد الإجمالي';
 
   @override
   String get transactionAddCategory => 'تصنيف جديد';

@@ -1,16 +1,21 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/category.dart';
 import '../../../../domain/entities/transaction.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
 import '../../../categories/presentation/cubit/categories_state.dart';
 import '../../../categories/presentation/widgets/category_form_dialog.dart';
+import '../../../common/widgets/type_toggle.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_state.dart';
 import '../../../payment_methods/presentation/widgets/payment_method_form_dialog.dart';
@@ -33,8 +38,7 @@ class AddEditTransactionPage extends StatefulWidget {
   final Transaction? existing;
 
   @override
-  State<AddEditTransactionPage> createState() =>
-      _AddEditTransactionPageState();
+  State<AddEditTransactionPage> createState() => _AddEditTransactionPageState();
 }
 
 class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
@@ -102,16 +106,14 @@ class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
     final isEdit = widget.existing != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? l10n.transactionEditTitle : l10n.transactionAddTitle),
+        title:
+            Text(isEdit ? l10n.transactionEditTitle : l10n.transactionAddTitle),
       ),
       body: BlocListener<TransactionsCubit, TransactionsState>(
         listener: (BuildContext context, TransactionsState state) {
           if (state.errorCode != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(periodErrorMessage(l10n, state.errorCode!)),
-              ),
-            );
+            showErrorSnackBar(
+                context, periodErrorMessage(l10n, state.errorCode!));
             context.read<TransactionsCubit>().clearError();
           }
         },
@@ -125,298 +127,292 @@ class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
             final categoryIds = categories.map((c) => c.id).toSet();
             final dropdownCategoryId =
                 _categoryId != null && categoryIds.contains(_categoryId)
-                ? _categoryId
-                : null;
+                    ? _categoryId
+                    : null;
             return BlocBuilder<PaymentMethodsCubit, PaymentMethodsState>(
-              builder:
-                  (BuildContext context, PaymentMethodsState pmState) {
-                    final methods = pmState.activeMethods;
-                    return Form(
-                      key: _formKey,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                        children: <Widget>[
-                          SegmentedButton<TransactionType>(
-                            segments: <ButtonSegment<TransactionType>>[
-                              ButtonSegment<TransactionType>(
-                                value: TransactionType.expense,
-                                label: Text(l10n.transactionsFilterExpense),
-                                icon: const Icon(Icons.remove_circle_outline),
-                              ),
-                              ButtonSegment<TransactionType>(
-                                value: TransactionType.income,
-                                label: Text(l10n.transactionsFilterIncome),
-                                icon: const Icon(Icons.add_circle_outline),
-                              ),
-                            ],
-                            selected: <TransactionType>{_type},
-                            onSelectionChanged:
-                                (Set<TransactionType> selected) {
-                                  setState(() {
-                                    _type = selected.first;
-                                    _categoryId = null;
-                                  });
-                                },
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _amountController,
-                            decoration: InputDecoration(
-                              labelText: l10n.transactionAmount,
-                              border: const OutlineInputBorder(),
-                              prefixIcon: const Icon(
-                                Icons.attach_money_outlined,
-                              ),
+              builder: (BuildContext context, PaymentMethodsState pmState) {
+                final methods = pmState.activeMethods;
+                return Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    children: <Widget>[
+                      TypeToggle(
+                        selected: _type,
+                        onChanged: (TransactionType type) {
+                          setState(() {
+                            _type = type;
+                            _categoryId = null;
+                          });
+                        },
+                        expenseLabel: l10n.transactionsFilterExpense,
+                        incomeLabel: l10n.transactionsFilterIncome,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _amountController,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontFeatures: AppTheme.tabularFigures,
                             ),
-                            keyboardType:
-                                const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
-                            textInputAction: TextInputAction.next,
-                            validator: (String? value) {
-                              final minor =
-                                  Money.tryParseMajorToMinor(value ?? '');
-                              if (minor == null || minor <= 0) {
-                                return l10n.errorTransactionAmountInvalid;
-                              }
-                              return null;
-                            },
+                        decoration: InputDecoration(
+                          labelText: l10n.transactionAmount,
+                          prefixIcon: const Icon(
+                            Icons.attach_money_outlined,
                           ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _titleController,
-                            decoration: InputDecoration(
-                              labelText: l10n.transactionTitleField,
-                              border: const OutlineInputBorder(),
-                            ),
-                            textInputAction: TextInputAction.next,
-                            validator: (String? value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return l10n.errorTransactionTitleRequired;
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          DropdownButtonFormField<int>(
-                            key: ValueKey<int?>(dropdownCategoryId),
-                            initialValue: dropdownCategoryId,
-                            decoration: InputDecoration(
-                              labelText: l10n.transactionCategory,
-                              border: const OutlineInputBorder(),
-                            ),
-                            items: <DropdownMenuItem<int>>[
-                              for (final category in categories)
-                                DropdownMenuItem<int>(
-                                  value: category.id,
-                                  child: Row(
-                                    children: <Widget>[
-                                      Icon(
-                                        CategoryIcons.fromName(
-                                          category.icon,
-                                        ),
-                                        color: Color(category.color),
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(category.name),
-                                    ],
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: const <TextInputFormatter>[
+                          DigitNormalizingFormatter(),
+                        ],
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          final minor = Money.tryParseMajorToMinor(value ?? '');
+                          if (minor == null || minor <= 0) {
+                            return l10n.errorTransactionAmountInvalid;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _titleController,
+                        decoration: InputDecoration(
+                          labelText: l10n.transactionTitleField,
+                        ),
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return l10n.errorTransactionTitleRequired;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<int>(
+                        key: ValueKey<int?>(dropdownCategoryId),
+                        initialValue: dropdownCategoryId,
+                        decoration: InputDecoration(
+                          labelText: l10n.transactionCategory,
+                        ),
+                        items: <DropdownMenuItem<int>>[
+                          for (final category in categories)
+                            DropdownMenuItem<int>(
+                              value: category.id,
+                              child: Row(
+                                children: <Widget>[
+                                  Icon(
+                                    CategoryIcons.fromName(
+                                      category.icon,
+                                    ),
+                                    color: Color(category.color),
+                                    size: 20,
                                   ),
-                                ),
-                            ],
-                            onChanged: (int? value) =>
-                                setState(() => _categoryId = value),
-                            validator: (int? value) => value == null
-                                ? l10n.errorTransactionCategoryRequired
-                                : null,
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TextButton.icon(
-                              onPressed: () async {
-                                final created =
-                                    await showCategoryFormDialog(
-                                      context,
-                                      type: _categoryType,
-                                    );
-                                if (created == true && context.mounted) {
-                                  // CategoriesCubit already reloaded;
-                                  // pick the newly created category of
-                                  // this type (highest id).
-                                  final fresh = context
-                                      .read<CategoriesCubit>()
-                                      .state
-                                      .categories
-                                      .where((c) => c.type == _categoryType)
-                                      .toList();
-                                  if (fresh.isNotEmpty) {
-                                    final newest = fresh.reduce(
-                                      (a, b) => a.id > b.id ? a : b,
-                                    );
-                                    setState(
-                                      () => _categoryId = newest.id,
-                                    );
-                                  }
-                                }
-                              },
-                              icon: const Icon(Icons.add),
-                              label: Text(l10n.transactionAddCategory),
+                                  const SizedBox(width: 8),
+                                  Text(category.name),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          TextFormField(
-                            controller: _descriptionController,
-                            decoration: InputDecoration(
-                              labelText: l10n.transactionDescription,
-                              border: const OutlineInputBorder(),
-                            ),
-                            textInputAction: TextInputAction.next,
-                          ),
-                          const SizedBox(height: 16),
-                          ListTile(
-                            title: Text(l10n.transactionDate),
-                            subtitle: Text(dateFormat.format(_date)),
-                            trailing: const Icon(
-                              Icons.calendar_today_outlined,
-                            ),
-                            onTap: () async {
-                              final picked = await showDatePicker(
-                                context: context,
-                                initialDate: _date,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime(2100),
-                              );
-                              if (picked != null) {
+                        ],
+                        onChanged: (int? value) =>
+                            setState(() => _categoryId = value),
+                        validator: (int? value) => value == null
+                            ? l10n.errorTransactionCategoryRequired
+                            : null,
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: () async {
+                            final created = await showCategoryFormDialog(
+                              context,
+                              type: _categoryType,
+                            );
+                            if (created == true && context.mounted) {
+                              // CategoriesCubit already reloaded;
+                              // pick the newly created category of
+                              // this type (highest id).
+                              final fresh = context
+                                  .read<CategoriesCubit>()
+                                  .state
+                                  .categories
+                                  .where((c) => c.type == _categoryType)
+                                  .toList();
+                              if (fresh.isNotEmpty) {
+                                final newest = fresh.reduce(
+                                  (a, b) => a.id > b.id ? a : b,
+                                );
                                 setState(
-                                  () =>
-                                      _date = AppDates.startOfDay(picked),
+                                  () => _categoryId = newest.id,
                                 );
                               }
-                            },
-                          ),
-                          ListTile(
-                            title: Text(l10n.transactionTime),
-                            subtitle: Text(
-                              _time == null
-                                  ? l10n.transactionTimeNone
-                                  : _time!.format(context),
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                if (_time != null)
-                                  IconButton(
-                                    icon: const Icon(Icons.clear),
-                                    onPressed: () =>
-                                        setState(() => _time = null),
-                                  ),
-                                const Icon(Icons.access_time_outlined),
-                              ],
-                            ),
-                            onTap: () async {
-                              final picked = await showTimePicker(
-                                context: context,
-                                initialTime:
-                                    _time ?? TimeOfDay.now(),
-                              );
-                              if (picked != null) {
-                                setState(() => _time = picked);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          DropdownButtonFormField<int?>(
-                            key: ValueKey<int?>(_paymentMethodId),
-                            initialValue: _paymentMethodId,
-                            decoration: InputDecoration(
-                              labelText: l10n.transactionPaymentMethod,
-                              border: const OutlineInputBorder(),
-                            ),
-                            items: <DropdownMenuItem<int?>>[
-                              DropdownMenuItem<int?>(
-                                child: Text(
-                                  l10n.transactionPaymentMethodNone,
-                                ),
-                              ),
-                              for (final method in methods)
-                                DropdownMenuItem<int?>(
-                                  value: method.id,
-                                  child: Text(method.name),
-                                ),
-                            ],
-                            onChanged: (int? value) =>
-                                setState(() => _paymentMethodId = value),
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TextButton.icon(
-                              onPressed: () async {
-                                final created =
-                                    await showPaymentMethodFormDialog(
-                                      context,
-                                    );
-                                if (created == true && context.mounted) {
-                                  // PaymentMethodsCubit already
-                                  // reloaded; pick the newly created
-                                  // method (highest id).
-                                  final fresh = context
-                                      .read<PaymentMethodsCubit>()
-                                      .state
-                                      .methods;
-                                  if (fresh.isNotEmpty) {
-                                    final newest = fresh.reduce(
-                                      (a, b) => a.id > b.id ? a : b,
-                                    );
-                                    setState(
-                                      () =>
-                                          _paymentMethodId = newest.id,
-                                    );
-                                  }
-                                }
-                              },
-                              icon: const Icon(Icons.add),
-                              label: Text(l10n.paymentMethodsAddTitle),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _notesController,
-                            decoration: InputDecoration(
-                              labelText: l10n.transactionNotes,
-                              border: const OutlineInputBorder(),
-                            ),
-                            maxLines: 3,
-                          ),
-                          const SizedBox(height: 24),
-                          BlocBuilder<
-                            TransactionsCubit,
-                            TransactionsState
-                          >(
-                            builder:
-                                (
-                                  BuildContext context,
-                                  TransactionsState txState,
-                                ) {
-                                  return FilledButton(
-                                    onPressed: txState.isSaving
-                                        ? null
-                                        : () => _save(context),
-                                    child: txState.isSaving
-                                        ? const SizedBox(
-                                            width: 20,
-                                            height: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : Text(l10n.commonSave),
-                                  );
-                                },
-                          ),
-                        ],
+                            }
+                          },
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.transactionAddCategory),
+                        ),
                       ),
-                    );
-                  },
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _descriptionController,
+                        decoration: InputDecoration(
+                          labelText: l10n.transactionDescription,
+                        ),
+                        textInputAction: TextInputAction.next,
+                      ),
+                      const SizedBox(height: 16),
+                      ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
+                        ),
+                        title: Text(l10n.transactionDate),
+                        subtitle: Text(AppDates.format(dateFormat, _date)),
+                        trailing: Icon(
+                          Icons.calendar_today_outlined,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _date,
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setState(
+                              () => _date = AppDates.startOfDay(picked),
+                            );
+                          }
+                        },
+                      ),
+                      ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
+                        ),
+                        title: Text(l10n.transactionTime),
+                        subtitle: Text(
+                          _time == null
+                              ? l10n.transactionTimeNone
+                              : _time!.format(context),
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (_time != null)
+                              IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () => setState(() => _time = null),
+                              ),
+                            Icon(
+                              Icons.access_time_outlined,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                        onTap: () async {
+                          final picked = await showTimePicker(
+                            context: context,
+                            initialTime: _time ?? TimeOfDay.now(),
+                          );
+                          if (picked != null) {
+                            setState(() => _time = picked);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<int?>(
+                        key: ValueKey<int?>(_paymentMethodId),
+                        initialValue: _paymentMethodId,
+                        decoration: InputDecoration(
+                          labelText: l10n.transactionPaymentMethod,
+                        ),
+                        items: <DropdownMenuItem<int?>>[
+                          DropdownMenuItem<int?>(
+                            child: Text(
+                              l10n.transactionPaymentMethodNone,
+                            ),
+                          ),
+                          for (final method in methods)
+                            DropdownMenuItem<int?>(
+                              value: method.id,
+                              child: Text(method.name),
+                            ),
+                        ],
+                        onChanged: (int? value) =>
+                            setState(() => _paymentMethodId = value),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: () async {
+                            final created = await showPaymentMethodFormDialog(
+                              context,
+                            );
+                            if (created == true && context.mounted) {
+                              // PaymentMethodsCubit already
+                              // reloaded; pick the newly created
+                              // method (highest id).
+                              final fresh = context
+                                  .read<PaymentMethodsCubit>()
+                                  .state
+                                  .methods;
+                              if (fresh.isNotEmpty) {
+                                final newest = fresh.reduce(
+                                  (a, b) => a.id > b.id ? a : b,
+                                );
+                                setState(
+                                  () => _paymentMethodId = newest.id,
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.paymentMethodsAddTitle),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _notesController,
+                        decoration: InputDecoration(
+                          labelText: l10n.transactionNotes,
+                        ),
+                        maxLines: 3,
+                      ),
+                      const SizedBox(height: 24),
+                      BlocBuilder<TransactionsCubit, TransactionsState>(
+                        builder: (
+                          BuildContext context,
+                          TransactionsState txState,
+                        ) {
+                          return FilledButton(
+                            onPressed:
+                                txState.isSaving ? null : () => _save(context),
+                            child: txState.isSaving
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(l10n.commonSave),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
             );
           },
         ),
@@ -427,13 +423,12 @@ class _AddEditTransactionPageState extends State<AddEditTransactionPage> {
   Future<void> _save(BuildContext context) async {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context)!;
-    final amountMinor =
-        Money.tryParseMajorToMinor(_amountController.text) ?? 0;
+    final amountMinor = Money.tryParseMajorToMinor(_amountController.text) ?? 0;
     final cubit = context.read<TransactionsCubit>();
     final time = _time == null
         ? null
         : '${_time!.hour.toString().padLeft(2, '0')}:'
-              '${_time!.minute.toString().padLeft(2, '0')}';
+            '${_time!.minute.toString().padLeft(2, '0')}';
     final description = _descriptionController.text.trim();
     final notes = _notesController.text.trim();
     final result = widget.existing == null

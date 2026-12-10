@@ -2,15 +2,19 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/category.dart';
 import '../../../../domain/entities/payment_method.dart';
 import '../../../../domain/entities/transaction.dart';
 
-/// One transaction row: category icon in its color, title, date/time
-/// and payment method, and the signed amount (pine for income, coral
-/// for expense, from the theme).
+/// One transaction row (Phase 3 restyle): category icon in a
+/// Primary-Soft-tinted circle (not the raw category color at full
+/// strength), title, date/time and payment method, and the signed
+/// amount (income token for income, error for expense, from the
+/// theme), with a hairline separator and no per-row card.
 class TransactionTile extends StatelessWidget {
   const TransactionTile({
     super.key,
@@ -30,41 +34,46 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final isIncome = transaction.type == TransactionType.income;
-    final color = category == null
-        ? Theme.of(context).colorScheme.onSurfaceVariant
-        : Color(category!.color);
-    final amountStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(
+    final amountStyle = theme.textTheme.bodyLarge?.copyWith(
       fontWeight: FontWeight.bold,
       color: isIncome
-          ? Theme.of(context).colorScheme.primary
-          : Theme.of(context).colorScheme.error,
+          ? AppTheme.incomeOf(context)
+          : theme.colorScheme.error,
+      fontFeatures: AppTheme.tabularFigures,
     );
     final subtitle = <String>[
       if (transaction.time != null) transaction.time!,
       if (paymentMethod != null) paymentMethod!.name,
     ].join(', ');
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.15),
-        child: Icon(
-          CategoryIcons.fromName(category?.icon ?? 'circle'),
-          color: color,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ListTile(
+          leading: CircleAvatar(
+            backgroundColor: theme.colorScheme.primaryContainer,
+            child: Icon(
+              CategoryIcons.fromName(category?.icon ?? 'circle'),
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          title: Text(transaction.title),
+          subtitle: Text(
+            [
+              category?.name ?? l10n.transactionUnknownCategory,
+              if (subtitle.isNotEmpty) subtitle,
+            ].join(', '),
+          ),
+          trailing: Text(
+            '${isIncome ? '+' : '−'} '
+            '${Money.format(transaction.amountMinor, currencyCode: currencyCode)}',
+            style: amountStyle,
+          ),
+          onTap: onTap,
         ),
-      ),
-      title: Text(transaction.title),
-      subtitle: Text(
-        [
-          category?.name ?? l10n.transactionUnknownCategory,
-          if (subtitle.isNotEmpty) subtitle,
-        ].join(', '),
-      ),
-      trailing: Text(
-        '${isIncome ? '+' : '−'} '
-        '${Money.format(transaction.amountMinor, currencyCode: currencyCode)}',
-        style: amountStyle,
-      ),
-      onTap: onTap,
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -89,7 +98,7 @@ class DayHeader extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: Text(
-              dateFormat.format(day),
+              AppDates.format(dateFormat, day),
               style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.primary,
                 fontWeight: FontWeight.bold,

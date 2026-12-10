@@ -1,9 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
+import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/category.dart';
 import '../../../../domain/entities/recurring_transaction.dart';
@@ -11,6 +16,7 @@ import '../../../../domain/entities/transaction.dart';
 import '../../../../domain/repositories/recurring_repository.dart';
 import '../../../categories/presentation/cubit/categories_cubit.dart';
 import '../../../categories/presentation/cubit/categories_state.dart';
+import '../../../common/widgets/type_toggle.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_cubit.dart';
 import '../../../payment_methods/presentation/cubit/payment_methods_state.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
@@ -84,11 +90,8 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
       body: BlocListener<RecurringCubit, RecurringState>(
         listener: (BuildContext context, RecurringState state) {
           if (state.errorCode != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(periodErrorMessage(l10n, state.errorCode!)),
-              ),
-            );
+            showErrorSnackBar(
+                context, periodErrorMessage(l10n, state.errorCode!));
             context.read<RecurringCubit>().clearError();
           }
         },
@@ -103,229 +106,236 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
             final categoryIds = categories.map((c) => c.id).toSet();
             final dropdownCategoryId =
                 _categoryId != null && categoryIds.contains(_categoryId)
-                ? _categoryId
-                : null;
+                    ? _categoryId
+                    : null;
             return BlocBuilder<PaymentMethodsCubit, PaymentMethodsState>(
-              builder:
-                  (BuildContext context, PaymentMethodsState pmState) {
-                    final methods = pmState.activeMethods;
-                    return Form(
-                      key: _formKey,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-                        children: <Widget>[
-                          SegmentedButton<TransactionType>(
-                            segments: <ButtonSegment<TransactionType>>[
-                              ButtonSegment<TransactionType>(
-                                value: TransactionType.expense,
-                                label: Text(l10n.transactionsFilterExpense),
-                                icon: const Icon(Icons.remove_circle_outline),
-                              ),
-                              ButtonSegment<TransactionType>(
-                                value: TransactionType.income,
-                                label: Text(l10n.transactionsFilterIncome),
-                                icon: const Icon(Icons.add_circle_outline),
-                              ),
-                            ],
-                            selected: <TransactionType>{_type},
-                            onSelectionChanged:
-                                (Set<TransactionType> selected) {
-                                  setState(() {
-                                    _type = selected.first;
-                                    _categoryId = null;
-                                  });
-                                },
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _titleController,
-                            decoration: InputDecoration(
-                              labelText: l10n.recurringTitleField,
-                              border: const OutlineInputBorder(),
+              builder: (BuildContext context, PaymentMethodsState pmState) {
+                final methods = pmState.activeMethods;
+                return Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    children: <Widget>[
+                      TypeToggle(
+                        selected: _type,
+                        onChanged: (TransactionType type) {
+                          setState(() {
+                            _type = type;
+                            _categoryId = null;
+                          });
+                        },
+                        expenseLabel: l10n.transactionsFilterExpense,
+                        incomeLabel: l10n.transactionsFilterIncome,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _titleController,
+                        decoration: InputDecoration(
+                          labelText: l10n.recurringTitleField,
+                        ),
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return l10n.errorRecurringTitleRequired;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _amountController,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontFeatures: AppTheme.tabularFigures,
                             ),
-                            textInputAction: TextInputAction.next,
-                            validator: (String? value) {
-                              if (value == null || value.trim().isEmpty) {
-                                return l10n.errorRecurringTitleRequired;
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _amountController,
-                            decoration: InputDecoration(
-                              labelText: l10n.recurringAmount,
-                              border: const OutlineInputBorder(),
-                            ),
-                            keyboardType:
-                                const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
-                            textInputAction: TextInputAction.next,
-                            validator: (String? value) {
-                              final minor = Money.tryParseMajorToMinor(
-                                value ?? '',
-                              );
-                              if (minor == null || minor <= 0) {
-                                return l10n.errorRecurringAmountInvalid;
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                          DropdownButtonFormField<int>(
-                            key: ValueKey<int?>(dropdownCategoryId),
-                            initialValue: dropdownCategoryId,
-                            decoration: InputDecoration(
-                              labelText: l10n.recurringCategory,
-                              border: const OutlineInputBorder(),
-                            ),
-                            items: <DropdownMenuItem<int>>[
-                              for (final category in categories)
-                                DropdownMenuItem<int>(
-                                  value: category.id,
-                                  child: Row(
-                                    children: <Widget>[
-                                      Icon(
-                                        CategoryIcons.fromName(
-                                          category.icon,
-                                        ),
-                                        color: Color(category.color),
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(category.name),
-                                    ],
+                        decoration: InputDecoration(
+                          labelText: l10n.recurringAmount,
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: const <TextInputFormatter>[
+                          DigitNormalizingFormatter(),
+                        ],
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          final minor = Money.tryParseMajorToMinor(
+                            value ?? '',
+                          );
+                          if (minor == null || minor <= 0) {
+                            return l10n.errorRecurringAmountInvalid;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<int>(
+                        key: ValueKey<int?>(dropdownCategoryId),
+                        initialValue: dropdownCategoryId,
+                        decoration: InputDecoration(
+                          labelText: l10n.recurringCategory,
+                        ),
+                        items: <DropdownMenuItem<int>>[
+                          for (final category in categories)
+                            DropdownMenuItem<int>(
+                              value: category.id,
+                              child: Row(
+                                children: <Widget>[
+                                  Icon(
+                                    CategoryIcons.fromName(
+                                      category.icon,
+                                    ),
+                                    color: Color(category.color),
+                                    size: 20,
                                   ),
-                                ),
-                            ],
-                            onChanged: (int? value) =>
-                                setState(() => _categoryId = value),
-                            validator: (int? value) => value == null
-                                ? l10n.errorRecurringCategoryRequired
-                                : null,
-                          ),
-                          const SizedBox(height: 16),
-                          DropdownButtonFormField<int?>(
-                            initialValue: _paymentMethodId,
-                            decoration: InputDecoration(
-                              labelText: l10n.recurringPaymentMethod,
-                              border: const OutlineInputBorder(),
-                            ),
-                            items: <DropdownMenuItem<int?>>[
-                              DropdownMenuItem<int?>(
-                                value: null,
-                                child: Text(l10n.transactionPaymentMethodNone),
+                                  const SizedBox(width: 8),
+                                  Text(category.name),
+                                ],
                               ),
-                              for (final method in methods)
-                                DropdownMenuItem<int?>(
-                                  value: method.id,
-                                  child: Text(method.name),
-                                ),
-                            ],
-                            onChanged: (int? value) => setState(
-                              () => _paymentMethodId = value,
                             ),
+                        ],
+                        onChanged: (int? value) =>
+                            setState(() => _categoryId = value),
+                        validator: (int? value) => value == null
+                            ? l10n.errorRecurringCategoryRequired
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<int?>(
+                        initialValue: _paymentMethodId,
+                        decoration: InputDecoration(
+                          labelText: l10n.recurringPaymentMethod,
+                        ),
+                        items: <DropdownMenuItem<int?>>[
+                          DropdownMenuItem<int?>(
+                            value: null,
+                            child: Text(l10n.transactionPaymentMethodNone),
                           ),
-                          const SizedBox(height: 16),
-                          DropdownButtonFormField<RecurrenceFrequency>(
-                            initialValue: _frequency,
-                            decoration: InputDecoration(
-                              labelText: l10n.recurringFrequency,
-                              border: const OutlineInputBorder(),
+                          for (final method in methods)
+                            DropdownMenuItem<int?>(
+                              value: method.id,
+                              child: Text(method.name),
                             ),
-                            items: <DropdownMenuItem<RecurrenceFrequency>>[
-                              for (final frequency
-                                  in RecurrenceFrequency.values)
-                                DropdownMenuItem<RecurrenceFrequency>(
-                                  value: frequency,
-                                  child: Text(
-                                    _frequencyLabel(l10n, frequency),
-                                  ),
-                                ),
-                            ],
-                            onChanged: (RecurrenceFrequency? value) {
-                              if (value != null) {
-                                setState(() => _frequency = value);
-                              }
-                            },
+                        ],
+                        onChanged: (int? value) => setState(
+                          () => _paymentMethodId = value,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<RecurrenceFrequency>(
+                        initialValue: _frequency,
+                        decoration: InputDecoration(
+                          labelText: l10n.recurringFrequency,
+                        ),
+                        items: <DropdownMenuItem<RecurrenceFrequency>>[
+                          for (final frequency in RecurrenceFrequency.values)
+                            DropdownMenuItem<RecurrenceFrequency>(
+                              value: frequency,
+                              child: Text(
+                                _frequencyLabel(l10n, frequency),
+                              ),
+                            ),
+                        ],
+                        onChanged: (RecurrenceFrequency? value) {
+                          if (value != null) {
+                            setState(() => _frequency = value);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outline,
                           ),
-                          const SizedBox(height: 16),
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(l10n.recurringStartDate),
-                            subtitle: Text(dateFormat.format(_startDate)),
-                            trailing: IconButton(
-                              icon: const Icon(
+                        ),
+                        title: Text(l10n.recurringStartDate),
+                        subtitle: Text(AppDates.format(dateFormat, _startDate)),
+                        trailing: IconButton(
+                          icon: Icon(
+                            Icons.calendar_month_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: _startDate,
+                              firstDate: DateTime.now().subtract(
+                                const Duration(days: 365 * 5),
+                              ),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 365 * 5),
+                              ),
+                            );
+                            if (picked != null) {
+                              setState(() => _startDate = picked);
+                            }
+                          },
+                        ),
+                      ),
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
+                        ),
+                        title: Text(l10n.recurringEndDate),
+                        subtitle: Text(
+                          _endDate == null
+                              ? l10n.recurringEndDateNone
+                              : AppDates.format(dateFormat, _endDate!),
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (_endDate != null)
+                              IconButton(
+                                icon: const Icon(Icons.clear),
+                                tooltip: l10n.recurringEndDateNone,
+                                onPressed: () =>
+                                    setState(() => _endDate = null),
+                              ),
+                            IconButton(
+                              icon: Icon(
                                 Icons.calendar_month_outlined,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.primary,
                               ),
                               onPressed: () async {
                                 final picked = await showDatePicker(
                                   context: context,
-                                  initialDate: _startDate,
-                                  firstDate: DateTime.now().subtract(
-                                    const Duration(days: 365 * 5),
-                                  ),
+                                  initialDate: _endDate ?? _startDate,
+                                  firstDate: _startDate,
                                   lastDate: DateTime.now().add(
-                                    const Duration(days: 365 * 5),
+                                    const Duration(days: 365 * 10),
                                   ),
                                 );
                                 if (picked != null) {
-                                  setState(() => _startDate = picked);
+                                  setState(() => _endDate = picked);
                                 }
                               },
                             ),
-                          ),
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(l10n.recurringEndDate),
-                            subtitle: Text(
-                              _endDate == null
-                                  ? l10n.recurringEndDateNone
-                                  : dateFormat.format(_endDate!),
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                if (_endDate != null)
-                                  IconButton(
-                                    icon: const Icon(Icons.clear),
-                                    tooltip: l10n.recurringEndDateNone,
-                                    onPressed: () =>
-                                        setState(() => _endDate = null),
-                                  ),
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.calendar_month_outlined,
-                                  ),
-                                  onPressed: () async {
-                                    final picked = await showDatePicker(
-                                      context: context,
-                                      initialDate:
-                                          _endDate ?? _startDate,
-                                      firstDate: _startDate,
-                                      lastDate: DateTime.now().add(
-                                        const Duration(days: 365 * 10),
-                                      ),
-                                    );
-                                    if (picked != null) {
-                                      setState(() => _endDate = picked);
-                                    }
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          FilledButton(
-                            onPressed: _save,
-                            child: Text(l10n.commonSave),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    );
-                  },
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: _save,
+                        child: Text(l10n.commonSave),
+                      ),
+                    ],
+                  ),
+                );
+              },
             );
           },
         ),
@@ -336,12 +346,13 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
   String _frequencyLabel(
     AppLocalizations l10n,
     RecurrenceFrequency frequency,
-  ) => switch (frequency) {
-    RecurrenceFrequency.daily => l10n.recurringFrequencyDaily,
-    RecurrenceFrequency.weekly => l10n.recurringFrequencyWeekly,
-    RecurrenceFrequency.monthly => l10n.recurringFrequencyMonthly,
-    RecurrenceFrequency.yearly => l10n.recurringFrequencyYearly,
-  };
+  ) =>
+      switch (frequency) {
+        RecurrenceFrequency.daily => l10n.recurringFrequencyDaily,
+        RecurrenceFrequency.weekly => l10n.recurringFrequencyWeekly,
+        RecurrenceFrequency.monthly => l10n.recurringFrequencyMonthly,
+        RecurrenceFrequency.yearly => l10n.recurringFrequencyYearly,
+      };
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
@@ -353,12 +364,9 @@ class _AddEditRecurringPageState extends State<AddEditRecurringPage> {
       return;
     }
     if (_endDate != null && _endDate!.isBefore(_startDate)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            periodErrorMessage(l10n, 'recurring_end_before_start'),
-          ),
-        ),
+      showErrorSnackBar(
+        context,
+        periodErrorMessage(l10n, 'recurring_end_before_start'),
       );
       return;
     }

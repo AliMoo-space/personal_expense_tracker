@@ -1,7 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/savings_goal.dart';
 import '../../../periods/presentation/widgets/period_error_text.dart';
@@ -18,11 +22,12 @@ Future<bool?> showGoalMovementDialog(
   BuildContext context, {
   required SavingsGoal goal,
   required GoalMovementType type,
-}) => showDialog<bool>(
-  context: context,
-  builder: (BuildContext dialogContext) =>
-      _GoalMovementDialog(goal: goal, type: type),
-);
+}) =>
+    showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) =>
+          _GoalMovementDialog(goal: goal, type: type),
+    );
 
 class _GoalMovementDialog extends StatefulWidget {
   const _GoalMovementDialog({required this.goal, required this.type});
@@ -49,10 +54,7 @@ class _GoalMovementDialogState extends State<_GoalMovementDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDeposit = widget.type == GoalMovementType.deposit;
-    final currencyCode = context
-        .watch<SettingsCubit>()
-        .state
-        .currencyCode;
+    final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
     return AlertDialog(
       title: Text(
         isDeposit ? l10n.savingsDepositTitle : l10n.savingsWithdrawTitle,
@@ -74,13 +76,19 @@ class _GoalMovementDialogState extends State<_GoalMovementDialog> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _amountController,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
               decoration: InputDecoration(
                 labelText: l10n.savingsAmount,
-                border: const OutlineInputBorder(),
               ),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
+              inputFormatters: const <TextInputFormatter>[
+                DigitNormalizingFormatter(),
+              ],
               textInputAction: TextInputAction.next,
               autofocus: true,
             ),
@@ -89,7 +97,6 @@ class _GoalMovementDialogState extends State<_GoalMovementDialog> {
               controller: _noteController,
               decoration: InputDecoration(
                 labelText: l10n.savingsNote,
-                border: const OutlineInputBorder(),
               ),
               textInputAction: TextInputAction.done,
             ),
@@ -107,12 +114,9 @@ class _GoalMovementDialogState extends State<_GoalMovementDialog> {
               _amountController.text,
             );
             if (amountMinor == null || amountMinor <= 0) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(l10n, 'savings_amount_invalid'),
-                  ),
-                ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(l10n, 'savings_amount_invalid'),
               );
               return;
             }
@@ -139,14 +143,11 @@ class _GoalMovementDialogState extends State<_GoalMovementDialog> {
               context.read<StatisticsCubit>().refresh();
               Navigator.of(context).pop(true);
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(
-                      l10n,
-                      cubit.state.errorCode ?? 'error_generic',
-                    ),
-                  ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(
+                  l10n,
+                  cubit.state.errorCode ?? 'error_generic',
                 ),
               );
             }

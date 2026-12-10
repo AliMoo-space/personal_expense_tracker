@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/budget_progress.dart';
@@ -54,10 +55,7 @@ class BudgetsPage extends StatelessWidget {
               body: l10n.budgetsEmptyBody,
             );
           }
-          final categories = context
-              .watch<CategoriesCubit>()
-              .state
-              .categories;
+          final categories = context.watch<CategoriesCubit>().state.categories;
           final selected = state.selectedPeriod;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -66,7 +64,6 @@ class BudgetsPage extends StatelessWidget {
                 initialValue: state.selectedPeriodId,
                 decoration: InputDecoration(
                   labelText: l10n.transactionsFilterPeriod,
-                  border: const OutlineInputBorder(),
                 ),
                 items: <DropdownMenuItem<int>>[
                   for (final period in state.periods)
@@ -114,7 +111,10 @@ class BudgetsPage extends StatelessWidget {
                 const SizedBox(height: 24),
                 Text(
                   l10n.budgetsHistoryTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 8),
                 for (final entry in state.history)
@@ -123,7 +123,12 @@ class BudgetsPage extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         entry.period.name,
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
                       const SizedBox(height: 8),
                       for (final progress in entry.progress)
@@ -208,9 +213,7 @@ class _BudgetRow extends StatelessWidget {
     final budget = progress.budget;
     final category = budget.categoryId == null
         ? null
-        : categories
-              .where((c) => c.id == budget.categoryId)
-              .firstOrNull;
+        : categories.where((c) => c.id == budget.categoryId).firstOrNull;
     final name = budget.isOverall
         ? l10n.budgetsOverall
         : (category?.name ?? l10n.transactionUnknownCategory);
@@ -218,7 +221,7 @@ class _BudgetRow extends StatelessWidget {
     final color = switch (progress.status) {
       BudgetStatus.overLimit => Theme.of(context).colorScheme.error,
       BudgetStatus.nearLimit => Theme.of(context).colorScheme.secondary,
-      BudgetStatus.onTrack => Theme.of(context).colorScheme.primary,
+      BudgetStatus.onTrack => AppTheme.incomeOf(context),
     };
     final statusText = switch (progress.status) {
       BudgetStatus.overLimit => l10n.budgetsOverLimit,
@@ -233,16 +236,28 @@ class _BudgetRow extends StatelessWidget {
           Row(
             children: <Widget>[
               if (category != null)
-                Icon(
-                  CategoryIcons.fromName(category.icon),
-                  color: Color(category.color),
-                  size: 20,
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest,
+                  child: Icon(
+                    CategoryIcons.fromName(category.icon),
+                    color: Color(category.color),
+                    size: 18,
+                  ),
                 )
               else
-                Icon(
-                  Icons.account_balance_wallet_outlined,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 20,
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest,
+                  child: Icon(
+                    Icons.account_balance_wallet_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 18,
+                  ),
                 ),
               const SizedBox(width: 8),
               Expanded(
@@ -254,9 +269,9 @@ class _BudgetRow extends StatelessWidget {
               Text(
                 statusText,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                ),
+                      color: color,
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
               if (editable) ...<Widget>[
                 IconButton(
@@ -279,29 +294,47 @@ class _BudgetRow extends StatelessWidget {
                 child: Text(
                   '${l10n.budgetsSpent}: '
                   '${Money.format(progress.spentMinor, currencyCode: currencyCode)}',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                 ),
               ),
               Text(
                 '${l10n.budgetsLimit}: '
                 '${Money.format(budget.limitMinor, currencyCode: currencyCode)}',
                 textAlign: TextAlign.end,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
               ),
             ],
           ),
           const SizedBox(height: 4),
           LinearProgressIndicator(
             value: progress.usageRatio.clamp(0.0, 1.0),
+            minHeight: 6,
+            borderRadius: BorderRadius.circular(4),
             backgroundColor: color.withValues(alpha: 0.15),
             color: color,
           ),
           const SizedBox(height: 4),
           Row(
             children: <Widget>[
-              Expanded(child: Text('$percent%')),
+              Expanded(
+                child: Text(
+                  '$percent%',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                ),
+              ),
               Text(
                 '${l10n.budgetsRemaining}: '
                 '${Money.format(progress.remainingMinor, currencyCode: currencyCode)}',
                 textAlign: TextAlign.end,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
               ),
             ],
           ),
@@ -336,6 +369,10 @@ class _BudgetRow extends StatelessWidget {
             child: Text(l10n.commonCancel),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.commonDelete),
           ),

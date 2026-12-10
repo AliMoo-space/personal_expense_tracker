@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/di/injection.dart';
@@ -92,9 +93,15 @@ class SettingsPage extends StatelessWidget {
               ),
               _SectionHeader(l10n.settingsCategories),
               ListTile(
-                leading: const Icon(Icons.category_outlined),
+                leading: Icon(
+                  Icons.category_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 title: Text(l10n.categoriesTitle),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const CategoriesPage(),
@@ -102,9 +109,15 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.payments_outlined),
+                leading: Icon(
+                  Icons.payments_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 title: Text(l10n.paymentMethodsTitle),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const PaymentMethodsPage(),
@@ -112,9 +125,15 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.savings_outlined),
+                leading: Icon(
+                  Icons.savings_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 title: Text(l10n.settingsSavingsGoals),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const SavingsGoalsPage(),
@@ -122,9 +141,15 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.event_repeat_outlined),
+                leading: Icon(
+                  Icons.event_repeat_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 title: Text(l10n.settingsRecurring),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const RecurringPage(),
@@ -133,9 +158,15 @@ class SettingsPage extends StatelessWidget {
               ),
               _SectionHeader(l10n.settingsDataManagement),
               ListTile(
-                leading: const Icon(Icons.backup_outlined),
+                leading: Icon(
+                  Icons.backup_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 title: Text(l10n.dataManagementTitle),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const DataManagementPage(),
@@ -144,7 +175,10 @@ class SettingsPage extends StatelessWidget {
               ),
               _SectionHeader(l10n.settingsSecurity),
               SwitchListTile(
-                secondary: const Icon(Icons.fingerprint),
+                secondary: Icon(
+                  Icons.fingerprint,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 title: Text(l10n.settingsBiometricLock),
                 subtitle: Text(l10n.settingsBiometricLockBody),
                 value: state.settings.biometricLockEnabled,
@@ -171,9 +205,7 @@ class SettingsPage extends StatelessWidget {
     final service = getIt<BiometricLockService>();
     if (!await service.isAvailable()) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.settingsBiometricUnavailable)),
-        );
+        showErrorSnackBar(context, l10n.settingsBiometricUnavailable);
       }
       return;
     }

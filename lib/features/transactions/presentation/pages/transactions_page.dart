@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
+import '../../../../core/utils/app_dates.dart';
 import '../../../../domain/entities/category.dart';
 import '../../../../domain/entities/financial_period.dart';
 import '../../../../domain/entities/payment_method.dart';
@@ -29,10 +30,7 @@ class TransactionsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currencyCode = context
-        .watch<SettingsCubit>()
-        .state
-        .currencyCode;
+    final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.transactionsTitle),
@@ -46,27 +44,27 @@ class TransactionsPage extends StatelessWidget {
                     context.read<TransactionsCubit>().setSort(sort),
                 itemBuilder: (BuildContext context) =>
                     <PopupMenuEntry<TransactionSort>>[
-                      _sortItem(
-                        l10n.transactionsSortDateDesc,
-                        TransactionSort.dateDesc,
-                        state.filter.sort,
-                      ),
-                      _sortItem(
-                        l10n.transactionsSortDateAsc,
-                        TransactionSort.dateAsc,
-                        state.filter.sort,
-                      ),
-                      _sortItem(
-                        l10n.transactionsSortAmountDesc,
-                        TransactionSort.amountDesc,
-                        state.filter.sort,
-                      ),
-                      _sortItem(
-                        l10n.transactionsSortAmountAsc,
-                        TransactionSort.amountAsc,
-                        state.filter.sort,
-                      ),
-                    ],
+                  _sortItem(
+                    l10n.transactionsSortDateDesc,
+                    TransactionSort.dateDesc,
+                    state.filter.sort,
+                  ),
+                  _sortItem(
+                    l10n.transactionsSortDateAsc,
+                    TransactionSort.dateAsc,
+                    state.filter.sort,
+                  ),
+                  _sortItem(
+                    l10n.transactionsSortAmountDesc,
+                    TransactionSort.amountDesc,
+                    state.filter.sort,
+                  ),
+                  _sortItem(
+                    l10n.transactionsSortAmountAsc,
+                    TransactionSort.amountAsc,
+                    state.filter.sort,
+                  ),
+                ],
               );
             },
           ),
@@ -91,14 +89,9 @@ class TransactionsPage extends StatelessWidget {
               body: l10n.transactionsNoPeriod,
             );
           }
-          final categories = context
-              .watch<CategoriesCubit>()
-              .state
-              .categories;
-          final methods = context
-              .watch<PaymentMethodsCubit>()
-              .state
-              .activeMethods;
+          final categories = context.watch<CategoriesCubit>().state.categories;
+          final methods =
+              context.watch<PaymentMethodsCubit>().state.activeMethods;
           final filtered = state.filteredTransactions;
           final groups = TransactionStats.groupByDay(filtered);
           return Column(
@@ -135,25 +128,21 @@ class TransactionsPage extends StatelessWidget {
                                   transaction: transaction,
                                   category: categories
                                       .where(
-                                        (c) =>
-                                            c.id ==
-                                            transaction.categoryId,
+                                        (c) => c.id == transaction.categoryId,
                                       )
                                       .firstOrNull,
                                   paymentMethod: methods
                                       .where(
                                         (m) =>
-                                            m.id ==
-                                            transaction.paymentMethodId,
+                                            m.id == transaction.paymentMethodId,
                                       )
                                       .firstOrNull,
                                   currencyCode: currencyCode,
                                   onTap: () => Navigator.of(context).push(
                                     MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          TransactionDetailsPage(
-                                            transaction: transaction,
-                                          ),
+                                      builder: (_) => TransactionDetailsPage(
+                                        transaction: transaction,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -173,16 +162,17 @@ class TransactionsPage extends StatelessWidget {
     String label,
     TransactionSort value,
     TransactionSort current,
-  ) => PopupMenuItem<TransactionSort>(
-    value: value,
-    child: Row(
-      children: <Widget>[
-        if (value == current) const Icon(Icons.check, size: 18),
-        if (value == current) const SizedBox(width: 8),
-        Text(label),
-      ],
-    ),
-  );
+  ) =>
+      PopupMenuItem<TransactionSort>(
+        value: value,
+        child: Row(
+          children: <Widget>[
+            if (value == current) const Icon(Icons.check, size: 18),
+            if (value == current) const SizedBox(width: 8),
+            Text(label),
+          ],
+        ),
+      );
 }
 
 class _FilterBar extends StatelessWidget {
@@ -213,7 +203,6 @@ class _FilterBar extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: l10n.transactionsSearchHint,
                   prefixIcon: const Icon(Icons.search),
-                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
                 onChanged: cubit.setQuery,
@@ -242,58 +231,110 @@ class _FilterBar extends StatelessWidget {
                         cubit.setTypeFilter(TransactionType.expense),
                   ),
                   const SizedBox(width: 4),
-                  DropdownButton<int?>(
-                    value: filter.periodId,
-                    hint: Text(l10n.transactionsFilterPeriod),
-                    underline: const SizedBox.shrink(),
-                    items: <DropdownMenuItem<int?>>[
-                      DropdownMenuItem<int?>(
-                        child: Text(l10n.transactionsFilterAllPeriods),
-                      ),
-                      for (final period in periods)
-                        DropdownMenuItem<int?>(
-                          value: period.id,
-                          child: Text(period.name),
+                  SizedBox(
+                    width: 180,
+                    child: DropdownButtonFormField<int?>(
+                      initialValue: filter.periodId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        hintText: l10n.transactionsFilterPeriod,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
                         ),
-                    ],
-                    onChanged: (int? value) =>
-                        cubit.setPeriodFilter(value),
+                      ),
+                      items: <DropdownMenuItem<int?>>[
+                        DropdownMenuItem<int?>(
+                          child: Text(
+                            l10n.transactionsFilterAllPeriods,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                        for (final period in periods)
+                          DropdownMenuItem<int?>(
+                            value: period.id,
+                            child: Text(
+                              period.name,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                      ],
+                      onChanged: (int? value) => cubit.setPeriodFilter(value),
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  DropdownButton<int?>(
-                    value: filter.categoryId,
-                    hint: Text(l10n.transactionsFilterCategory),
-                    underline: const SizedBox.shrink(),
-                    items: <DropdownMenuItem<int?>>[
-                      DropdownMenuItem<int?>(
-                        child: Text(l10n.commonAll),
-                      ),
-                      for (final category in categories)
-                        DropdownMenuItem<int?>(
-                          value: category.id,
-                          child: Text(category.name),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 180,
+                    child: DropdownButtonFormField<int?>(
+                      initialValue: filter.categoryId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        hintText: l10n.transactionsFilterCategory,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
                         ),
-                    ],
-                    onChanged: (int? value) =>
-                        cubit.setCategoryFilter(value),
+                      ),
+                      items: <DropdownMenuItem<int?>>[
+                        DropdownMenuItem<int?>(
+                          child: Text(
+                            l10n.commonAll,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                        for (final category in categories)
+                          DropdownMenuItem<int?>(
+                            value: category.id,
+                            child: Text(
+                              category.name,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                      ],
+                      onChanged: (int? value) => cubit.setCategoryFilter(value),
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  DropdownButton<int?>(
-                    value: filter.paymentMethodId,
-                    hint: Text(l10n.transactionsFilterPaymentMethod),
-                    underline: const SizedBox.shrink(),
-                    items: <DropdownMenuItem<int?>>[
-                      DropdownMenuItem<int?>(
-                        child: Text(l10n.commonAll),
-                      ),
-                      for (final method in methods)
-                        DropdownMenuItem<int?>(
-                          value: method.id,
-                          child: Text(method.name),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 180,
+                    child: DropdownButtonFormField<int?>(
+                      initialValue: filter.paymentMethodId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        hintText: l10n.transactionsFilterPaymentMethod,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
                         ),
-                    ],
-                    onChanged: (int? value) =>
-                        cubit.setPaymentMethodFilter(value),
+                      ),
+                      items: <DropdownMenuItem<int?>>[
+                        DropdownMenuItem<int?>(
+                          child: Text(
+                            l10n.commonAll,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                        for (final method in methods)
+                          DropdownMenuItem<int?>(
+                            value: method.id,
+                            child: Text(
+                              method.name,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                      ],
+                      onChanged: (int? value) =>
+                          cubit.setPaymentMethodFilter(value),
+                    ),
                   ),
                   const SizedBox(width: 4),
                   TextButton.icon(
@@ -317,8 +358,8 @@ class _FilterBar extends StatelessWidget {
                     label: Text(
                       filter.from == null
                           ? l10n.transactionsFilterDateFrom
-                          : '${dateFormat.format(filter.from!)}'
-                                ' — ${dateFormat.format(filter.to ?? filter.from!)}',
+                          : '${AppDates.format(dateFormat, filter.from!)}'
+                              ' — ${AppDates.format(dateFormat, filter.to ?? filter.from!)}',
                     ),
                   ),
                   if (!filter.isEmpty)

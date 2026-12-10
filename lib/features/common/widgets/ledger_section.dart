@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A ledger section: sentence-case title, content, hairline below.
+/// A ledger section: sentence-case title in Primary, content,
+/// hairline below.
 ///
 /// The shared building block of the frontend-design direction:
 /// sections are separated by hairlines and spacing, not by identical
@@ -29,7 +30,10 @@ class LedgerSection extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             if (trailing != null) trailing!,

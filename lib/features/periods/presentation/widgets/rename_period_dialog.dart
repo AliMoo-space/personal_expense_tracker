@@ -50,7 +50,6 @@ class _RenamePeriodDialogState extends State<_RenamePeriodDialog> {
           controller: _nameController,
           decoration: InputDecoration(
             labelText: l10n.periodName,
-            border: const OutlineInputBorder(),
           ),
           maxLength: 120,
           autofocus: true,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../core/utils/category_icons.dart';
 import '../../../../domain/entities/payment_method.dart';
@@ -33,11 +34,8 @@ class PaymentMethodsPage extends StatelessWidget {
       body: BlocListener<PaymentMethodsCubit, PaymentMethodsState>(
         listener: (BuildContext context, PaymentMethodsState state) {
           if (state.errorCode != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(periodErrorMessage(l10n, state.errorCode!)),
-              ),
-            );
+            showErrorSnackBar(
+                context, periodErrorMessage(l10n, state.errorCode!));
             context.read<PaymentMethodsCubit>().clearError();
           }
         },
@@ -62,40 +60,61 @@ class PaymentMethodsPage extends StatelessWidget {
               itemCount: state.methods.length,
               itemBuilder: (BuildContext context, int index) {
                 final method = state.methods[index];
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primaryContainer,
-                    child: Icon(
-                      CategoryIcons.paymentMethodIcon(method.type.name),
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
+                final theme = Theme.of(context);
+                final muted = !method.isActive;
+                return Column(
+                  children: <Widget>[
+                    ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: muted
+                            ? theme.colorScheme.surfaceContainerHighest
+                            : theme.colorScheme.primaryContainer,
+                        child: Icon(
+                          CategoryIcons.paymentMethodIcon(method.type.name),
+                          color: muted
+                              ? theme.colorScheme.onSurfaceVariant
+                              : theme.colorScheme.onPrimaryContainer,
+                        ),
+                      ),
+                      title: Text(
+                        method.name,
+                        style: muted
+                            ? TextStyle(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              )
+                            : null,
+                      ),
+                      subtitle: Text(
+                        [
+                          paymentMethodTypeLabel(l10n, method.type),
+                          if (!method.isActive) l10n.paymentMethodsDisabled,
+                        ].join(' · '),
+                        style: muted
+                            ? TextStyle(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              )
+                            : null,
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          IconButton(
+                            icon: const Icon(Icons.edit_outlined),
+                            tooltip: l10n.commonEdit,
+                            onPressed: () =>
+                                _showFormDialog(context, existing: method),
+                          ),
+                          Switch(
+                            value: method.isActive,
+                            onChanged: (bool value) => context
+                                .read<PaymentMethodsCubit>()
+                                .setActive(method.id, value),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  title: Text(method.name),
-                  subtitle: Text(
-                    [
-                      paymentMethodTypeLabel(l10n, method.type),
-                      if (!method.isActive) l10n.paymentMethodsDisabled,
-                    ].join(' · '),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      IconButton(
-                        icon: const Icon(Icons.edit_outlined),
-                        tooltip: l10n.commonEdit,
-                        onPressed: () =>
-                            _showFormDialog(context, existing: method),
-                      ),
-                      Switch(
-                        value: method.isActive,
-                        onChanged: (bool value) => context
-                            .read<PaymentMethodsCubit>()
-                            .setActive(method.id, value),
-                      ),
-                    ],
-                  ),
+                    const Divider(height: 1),
+                  ],
                 );
               },
             );
@@ -115,7 +134,8 @@ class PaymentMethodsPage extends StatelessWidget {
     );
     if (saved == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.paymentMethodsSaved)),
+        SnackBar(
+            content: Text(AppLocalizations.of(context)!.paymentMethodsSaved)),
       );
     }
   }

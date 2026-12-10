@@ -112,6 +112,8 @@ class _AppShellState extends State<AppShell> {
         ),
         floatingActionButton: hasActivePeriod
             ? FloatingActionButton.extended(
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 onPressed: () async {
                   final saved = await Navigator.of(context).push<bool>(
                     MaterialPageRoute<bool>(

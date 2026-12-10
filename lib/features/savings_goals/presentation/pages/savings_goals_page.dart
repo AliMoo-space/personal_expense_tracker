@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_dates.dart';
 import '../../../../core/utils/category_icons.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../domain/entities/savings_goal.dart';
@@ -67,8 +68,8 @@ class SavingsGoalsPage extends StatelessWidget {
           }
           final locale = Localizations.localeOf(context).languageCode;
           final dateFormat = DateFormat.yMMMd(locale);
-          final pine = Theme.of(context).colorScheme.primary;
-          final brass = Theme.of(context).colorScheme.secondary;
+          final primary = Theme.of(context).colorScheme.primary;
+          final income = AppTheme.incomeOf(context);
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: <Widget>[
@@ -80,14 +81,16 @@ class SavingsGoalsPage extends StatelessWidget {
               Text(
                 Money.format(state.totalSavedMinor, currencyCode: currencyCode),
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: pine,
-                  fontFeatures: AppTheme.tabularFigures,
-                ),
+                      color: income,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
               ),
               const SizedBox(height: 12),
               Text(
                 l10n.savingsInfoBody,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
               const SizedBox(height: 16),
               const Divider(height: 1),
@@ -96,8 +99,8 @@ class SavingsGoalsPage extends StatelessWidget {
                   goal: goal,
                   currencyCode: currencyCode,
                   dateFormat: dateFormat,
-                  pine: pine,
-                  brass: brass,
+                  primary: primary,
+                  income: income,
                 ),
                 const Divider(height: 1),
               ],
@@ -126,15 +129,15 @@ class _GoalRow extends StatelessWidget {
     required this.goal,
     required this.currencyCode,
     required this.dateFormat,
-    required this.pine,
-    required this.brass,
+    required this.primary,
+    required this.income,
   });
 
   final SavingsGoal goal;
   final String currencyCode;
   final DateFormat dateFormat;
-  final Color pine;
-  final Color brass;
+  final Color primary;
+  final Color income;
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +169,7 @@ class _GoalRow extends StatelessWidget {
                   ).colorScheme.surfaceContainerHighest,
                   child: Icon(
                     CategoryIcons.fromName(goal.icon ?? 'savings'),
-                    color: pine,
+                    color: primary,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -181,7 +184,7 @@ class _GoalRow extends StatelessWidget {
                       Text(
                         goal.targetDate == null
                             ? l10n.savingsTargetDateNone
-                            : dateFormat.format(goal.targetDate!),
+                            : AppDates.format(dateFormat, goal.targetDate!),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -191,15 +194,14 @@ class _GoalRow extends StatelessWidget {
                   Text(
                     l10n.savingsCompleted,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: brass,
-                      fontWeight: FontWeight.bold,
-                    ),
+                          color: income,
+                          fontWeight: FontWeight.bold,
+                        ),
                   )
                 else
                   Text(
                     '$percent%',
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontFeatures: AppTheme.tabularFigures,
                         ),
                   ),
@@ -208,8 +210,10 @@ class _GoalRow extends StatelessWidget {
             const SizedBox(height: 10),
             LinearProgressIndicator(
               value: goal.progressRatio,
-              backgroundColor: pine.withValues(alpha: 0.15),
-              color: goal.isCompleted ? brass : pine,
+              minHeight: 6,
+              borderRadius: BorderRadius.circular(4),
+              backgroundColor: primary.withValues(alpha: 0.15),
+              color: goal.isCompleted ? income : primary,
             ),
             const SizedBox(height: 6),
             Row(
@@ -219,15 +223,15 @@ class _GoalRow extends StatelessWidget {
                   '${l10n.savingsSaved}: '
                   '${Money.format(goal.savedMinor, currencyCode: currencyCode)}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontFeatures: AppTheme.tabularFigures,
-                  ),
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                 ),
                 Text(
                   '${l10n.savingsTarget}: '
                   '${Money.format(goal.targetMinor, currencyCode: currencyCode)}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontFeatures: AppTheme.tabularFigures,
-                  ),
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                 ),
               ],
             ),

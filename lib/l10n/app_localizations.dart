@@ -95,6 +95,12 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
+  /// No description provided for @actualBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual balance'**
+  String get actualBalance;
+
   /// No description provided for @appLockBody.
   ///
   /// In en, this message translates to:
@@ -870,6 +876,18 @@ abstract class AppLocalizations {
   /// **'Expenses'**
   String get homeExpensesChart;
 
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
   /// No description provided for @homeHistoryButton.
   ///
   /// In en, this message translates to:
@@ -906,11 +924,11 @@ abstract class AppLocalizations {
   /// **'Start your first financial period'**
   String get homeStartPeriodButton;
 
-  /// No description provided for @homeTitle.
+  /// No description provided for @homeSummaryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Home'**
-  String get homeTitle;
+  /// **'Money summary'**
+  String get homeSummaryTitle;
 
   /// No description provided for @homeViewAll.
   ///
@@ -1829,12 +1847,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get themeSystem;
-
-  /// No description provided for @totalBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Total balance'**
-  String get totalBalance;
 
   /// No description provided for @transactionAddCategory.
   ///

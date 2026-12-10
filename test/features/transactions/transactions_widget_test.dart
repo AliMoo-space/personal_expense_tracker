@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Period summary card.
-    expect(find.text('الرصيد الإجمالي'), findsOneWidget);
+    expect(find.text('الرصيد الفعلي'), findsOneWidget);
     expect(find.text('P1'), findsOneWidget);
     // Expenses chart, from real data.
     expect(find.byType(BarChart), findsOneWidget);

@@ -13,6 +13,14 @@ import '../../test_helpers.dart';
 /// Phase 7 gap: the dashboard (§18 widget tests) had no dedicated
 /// widget test, and no screen was ever pumped at a real phone size —
 /// the test surface is 800x4000 by default, which hides overflow.
+/// The greeting the header shows for the current device time:
+/// morning before noon, evening from noon (decision D2).
+String expectedGreetingAr() =>
+    DateTime.now().hour < 12 ? 'صباح الخير' : 'مساء الخير';
+
+String expectedGreetingEn() =>
+    DateTime.now().hour < 12 ? 'Good morning' : 'Good evening';
+
 void main() {
   late AppDatabase db;
 
@@ -63,6 +71,14 @@ void main() {
     db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
     await tester.pumpAndSettle();
 
+    // In-body header (Phase 3): app name + time-based greeting +
+    // "ملخص أموالك", no AppBar title.
+    expect(find.text('تتبّع المصاريف'), findsOneWidget);
+    expect(find.text(expectedGreetingAr()), findsOneWidget);
+    expect(find.text('ملخص أموالك'), findsOneWidget);
+    // Hero label is "الرصيد الفعلي" (D5), never the old label.
+    expect(find.text('الرصيد الفعلي'), findsOneWidget);
+    expect(find.text('الرصيد الإجمالي'), findsNothing);
     // Opening 1,000,000 + net (1,000,000 − 25,000) = 1,975,000.
     expect(
       find.text(Money.format(1975000, currencyCode: 'EGP')),
@@ -82,6 +98,17 @@ void main() {
     expect(find.text('الدورات السابقة'), findsOneWidget);
   });
 
+  testWidgets('header and hero appear on the first-run welcome too',
+      (WidgetTester tester) async {
+    db = await pumpTestApp(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('تتبّع المصاريف'), findsOneWidget);
+    expect(find.text(expectedGreetingAr()), findsOneWidget);
+    expect(find.text('ملخص أموالك'), findsOneWidget);
+    expect(find.text('ابدأ تتبّع مصروفك'), findsOneWidget);
+  });
+
   testWidgets('dashboard does not overflow on a 360x640 phone screen',
       (WidgetTester tester) async {
     db = await pumpTestApp(tester, seed: seedPeriodWithTransactions);
@@ -94,6 +121,36 @@ void main() {
 
     // Scroll through the whole dashboard: any overflow anywhere
     // surfaces as a FlutterError on pump.
+    final list = find.byType(ListView).first;
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(list, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('dashboard in English (LTR) shows the header and hero',
+      (WidgetTester tester) async {
+    db = await pumpTestApp(
+      tester,
+      seed: seedPeriodWithTransactions,
+      localeCode: 'en',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Expense Tracker'), findsOneWidget);
+    expect(find.text(expectedGreetingEn()), findsOneWidget);
+    expect(find.text('Money summary'), findsOneWidget);
+    expect(find.text('Actual balance'), findsOneWidget);
+    expect(find.text('Total balance'), findsNothing);
+    expect(find.text('P1'), findsOneWidget);
+    expect(find.text('Lunch'), findsOneWidget);
+
+    // LTR layout does not overflow on a 360x640 phone screen.
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     final list = find.byType(ListView).first;
     for (var i = 0; i < 6; i++) {
       await tester.drag(list, const Offset(0, -400));

@@ -1,11 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_dates.dart';
+import '../../../../core/utils/digits.dart';
 import '../../../../core/utils/money.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../presentation/cubit/periods_cubit.dart';
@@ -46,10 +49,7 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
     final dateFormat = DateFormat.yMMMd(locale);
-    final currencyCode = context
-        .watch<SettingsCubit>()
-        .state
-        .currencyCode;
+    final currencyCode = context.watch<SettingsCubit>().state.currencyCode;
     final cubit = context.read<PeriodsCubit>();
     final earliest = cubit.earliestNewStartDate;
     return Scaffold(
@@ -57,11 +57,8 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
       body: BlocListener<PeriodsCubit, PeriodsState>(
         listener: (BuildContext context, PeriodsState state) {
           if (state.errorCode != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(periodErrorMessage(l10n, state.errorCode!)),
-              ),
-            );
+            showErrorSnackBar(
+                context, periodErrorMessage(l10n, state.errorCode!));
             context.read<PeriodsCubit>().clearError();
           }
           if (state.justReset) {
@@ -83,8 +80,7 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
             // Default new start: the day after the active period ends.
             final effectiveStart = _newStartDate ?? earliest;
             final adjustmentMinor =
-                Money.tryParseMajorToMinor(_adjustmentController.text) ??
-                0;
+                Money.tryParseMajorToMinor(_adjustmentController.text) ?? 0;
             ResetPreview? preview;
             String? previewError;
             try {
@@ -113,15 +109,23 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                   controller: _nameController,
                   decoration: InputDecoration(
                     labelText: l10n.periodName,
-                    border: const OutlineInputBorder(),
                   ),
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 16),
                 ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                  ),
                   title: Text(l10n.resetNewStartDate),
-                  subtitle: Text(dateFormat.format(effectiveStart)),
-                  trailing: const Icon(Icons.calendar_today_outlined),
+                  subtitle: Text(AppDates.format(dateFormat, effectiveStart)),
+                  trailing: Icon(
+                    Icons.calendar_today_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: context,
@@ -137,11 +141,17 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                   },
                 ),
                 ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                  ),
                   title: Text(l10n.resetNewEndDate),
                   subtitle: Text(
                     _newEndDate == null
                         ? l10n.periodOpenEnded
-                        : dateFormat.format(_newEndDate!),
+                        : AppDates.format(dateFormat, _newEndDate!),
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -149,10 +159,12 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                       if (_newEndDate != null)
                         IconButton(
                           icon: const Icon(Icons.clear),
-                          onPressed: () =>
-                              setState(() => _newEndDate = null),
+                          onPressed: () => setState(() => _newEndDate = null),
                         ),
-                      const Icon(Icons.calendar_today_outlined),
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ],
                   ),
                   onTap: () async {
@@ -172,14 +184,20 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _adjustmentController,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                   decoration: InputDecoration(
                     labelText: l10n.resetOpeningAdjustment,
-                    border: const OutlineInputBorder(),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                     signed: true,
                   ),
+                  inputFormatters: const <TextInputFormatter>[
+                    DigitNormalizingFormatter(),
+                  ],
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 16),
@@ -187,7 +205,6 @@ class _ResetPeriodPageState extends State<ResetPeriodPage> {
                   controller: _notesController,
                   decoration: InputDecoration(
                     labelText: l10n.periodNotes,
-                    border: const OutlineInputBorder(),
                   ),
                   maxLines: 3,
                 ),
@@ -262,17 +279,25 @@ class _SummaryCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+        ),
         const SizedBox(height: 12),
         _AmountRow(
           label: l10n.periodIncome,
           minor: incomeMinor,
           currencyCode: currencyCode,
+          color: AppTheme.incomeOf(context),
         ),
         _AmountRow(
           label: l10n.periodExpense,
           minor: expenseMinor,
           currencyCode: currencyCode,
+          color: Theme.of(context).colorScheme.error,
         ),
         const Divider(),
         _AmountRow(
@@ -310,7 +335,10 @@ class _ImpactCard extends StatelessWidget {
       children: <Widget>[
         Text(
           l10n.resetImpactTitle,
-          style: Theme.of(context).textTheme.titleMedium,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
         ),
         const SizedBox(height: 12),
         _AmountRow(
@@ -338,7 +366,7 @@ class _ImpactCard extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           '${l10n.resetImpactPreviousEnd}: '
-          '${dateFormat.format(preview.previousEndDate)}',
+          '${AppDates.format(dateFormat, preview.previousEndDate)}',
         ),
         const SizedBox(height: 12),
         const Divider(height: 1),
@@ -353,20 +381,25 @@ class _AmountRow extends StatelessWidget {
     required this.minor,
     required this.currencyCode,
     this.bold = false,
+    this.color,
   });
 
   final String label;
   final int minor;
   final String currencyCode;
   final bool bold;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final style = bold
         ? Theme.of(context).textTheme.bodyLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          )
-        : Theme.of(context).textTheme.bodyLarge;
+              fontWeight: FontWeight.bold,
+              fontFeatures: AppTheme.tabularFigures,
+            )
+        : Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontFeatures: AppTheme.tabularFigures,
+            );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -375,7 +408,7 @@ class _AmountRow extends StatelessWidget {
           Expanded(child: Text(label, style: style)),
           Text(
             Money.format(minor, currencyCode: currencyCode),
-            style: style?.copyWith(fontFeatures: AppTheme.tabularFigures),
+            style: style?.copyWith(color: color),
           ),
         ],
       ),

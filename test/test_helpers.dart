@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_expense_tracker/app.dart';
+import 'package:personal_expense_tracker/core/constants/app_constants.dart';
 import 'package:personal_expense_tracker/core/di/injection.dart';
 import 'package:personal_expense_tracker/data/database/app_database.dart';
 import 'package:personal_expense_tracker/data/repositories/category_repository_impl.dart';
@@ -36,9 +37,12 @@ Future<AppDatabase> pumpTestApp(
   WidgetTester tester, {
   Future<void> Function(AppDatabase db)? seed,
   BiometricLockService? biometricLockService,
+  String? localeCode,
 }) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  SharedPreferences.setMockInitialValues(<String, Object>{});
+  SharedPreferences.setMockInitialValues(<String, Object>{
+    if (localeCode != null) AppConstants.prefsLocaleKey: localeCode,
+  });
   final prefs = await SharedPreferences.getInstance();
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   await getIt.reset();

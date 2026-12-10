@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:personal_expense_tracker/l10n/app_localizations.dart';
+import '../../../common/widgets/app_snack_bar.dart';
 
 import '../../../../core/utils/category_icons.dart';
 import '../../../../domain/entities/category.dart';
@@ -14,13 +15,14 @@ Future<bool?> showCategoryFormDialog(
   BuildContext context, {
   required CategoryType type,
   Category? existing,
-}) => showDialog<bool>(
-  context: context,
-  builder: (BuildContext dialogContext) => _CategoryFormDialog(
-    type: type,
-    existing: existing,
-  ),
-);
+}) =>
+    showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => _CategoryFormDialog(
+        type: type,
+        existing: existing,
+      ),
+    );
 
 class _CategoryFormDialog extends StatefulWidget {
   const _CategoryFormDialog({required this.type, this.existing});
@@ -67,7 +69,6 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
               controller: _nameController,
               decoration: InputDecoration(
                 labelText: l10n.categoriesName,
-                border: const OutlineInputBorder(),
               ),
               textInputAction: TextInputAction.done,
               autofocus: true,
@@ -119,8 +120,8 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                             ? Border.all(
                                 color: Theme.of(
                                   context,
-                                ).colorScheme.onSurface,
-                                width: 2,
+                                ).colorScheme.primary,
+                                width: 3,
                               )
                             : null,
                       ),
@@ -140,12 +141,9 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
           onPressed: () async {
             final name = _nameController.text.trim();
             if (name.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(l10n, 'category_name_required'),
-                  ),
-                ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(l10n, 'category_name_required'),
               );
               return;
             }
@@ -166,15 +164,12 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
             if (ok) {
               Navigator.of(context).pop(true);
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    periodErrorMessage(
-                      l10n,
-                      context.read<CategoriesCubit>().state.errorCode ??
-                          'error_generic',
-                    ),
-                  ),
+              showErrorSnackBar(
+                context,
+                periodErrorMessage(
+                  l10n,
+                  context.read<CategoriesCubit>().state.errorCode ??
+                      'error_generic',
                 ),
               );
             }
